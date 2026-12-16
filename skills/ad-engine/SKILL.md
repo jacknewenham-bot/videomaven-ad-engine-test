@@ -17,7 +17,7 @@ All commands run from the repo root. `RUN` is the run folder, for example `runs/
 
 ## 1. Research inputs
 
-Follow `skills/customer-research` for `primary-research`: Mom Test interviews plus sales call recordings of three kinds: won, lost, and stalled (moved forward but didn't buy), analyzed together. Save `RUN/research/primary-research.md`, then mark `primary-research` done.
+Follow `skills/customer-research` for `primary-research`: customer interviews plus sales call recordings of three kinds: won, lost, and stalled (moved forward but didn't buy), analyzed together. Save `RUN/research/primary-research.md`, then mark `primary-research` done.
 
 Then follow `skills/own-ads-audit` for `ads-audit`. Ask for ad data at kickoff, best option first: connect the ad account (Atria or Business Manager analyst access), else an Ads Manager export plus video files (`templates/ads-export-checklist.md`), with an Ad Library link only as an extra. Run `python -m engine audit RUN/research/ads-export.csv --out RUN/research/ads-audit.md`, watch and tag winners and losers, and record the baseline. If they've never run ads, mark it done with "no ads".
 

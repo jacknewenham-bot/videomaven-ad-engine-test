@@ -10,7 +10,7 @@ See the process, with original vs proposed side by side: open `docs/process.html
 
 ```mermaid
 flowchart TD
-  A[Primary research: Mom Test interviews + sales call recordings] --> AA[Own ads audit: their campaigns, videos, performance]
+  A[Primary research: customer interviews + sales call recordings] --> AA[Own ads audit: their campaigns, videos, performance]
   AA --> C{{Founder picks closest competitors}}
   C --> D[Scrape their negative reviews]
   D --> E[meta-ad-concepts: building blocks]
@@ -115,7 +115,7 @@ python -m engine lint examples/sample/scripts/C1.md
 | Skill | Use |
 | --- | --- |
 | `ad-engine` | The whole process, in order |
-| `customer-research` | Primary research: Mom Test interviews and sales calls (won, lost, and stalled) |
+| `customer-research` | Primary research: customer interviews and sales calls (won, lost, and stalled) |
 | `own-ads-audit` | Their own campaigns, videos, and performance |
 | `competitor-reviews` | Named competitors and their negative reviews |
 | `opportunity-research` | Keywords (DataForSEO), Reddit, competitor ads (Meta Ad Library, Atria), outlier videos (Sandcastles), video review (Gemini), ranking |

@@ -1,15 +1,15 @@
 ---
 name: customer-research
-description: Use for primary research: plan, run, or analyze Mom Test customer interviews and sales call recordings together, and turn them into buying reasons, objections, and verbatim phrases for ads.
+description: Use for primary research: plan, run, or analyze customer interviews and sales call recordings together, and turn them into buying reasons, objections, and verbatim phrases for ads.
 ---
 
 # Primary research
 
-Buyers' own words beat every other source. Primary research has two inputs, analyzed together: Mom Test interviews and sales call recordings.
+Buyers' own words beat every other source. Primary research has two inputs, analyzed together: customer interviews and sales call recordings.
 
-## Mom Test interviews
+## Customer interviews
 
-The Mom Test (Rob Fitzpatrick) has three rules: talk about their life, not your idea; ask about specifics in the past, not opinions about the future; talk less and listen more.
+Three rules: talk about their life, not your idea; ask about specifics in the past, not opinions about the future; talk less and listen more.
 
 1. Recruit five to eight people: recent customers, people who didn't buy, and people who fit the target but haven't heard of you.
 2. Use `templates/interview-guide.md`. Never pitch. Never ask "would you buy this?"

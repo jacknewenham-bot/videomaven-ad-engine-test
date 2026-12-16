@@ -1,4 +1,4 @@
-# Mom Test interview guide
+# Customer interview guide
 
 20 minutes. Record with permission. Ask about the past, not the future. Never pitch.
 
