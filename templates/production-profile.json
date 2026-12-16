@@ -1,0 +1,13 @@
+{
+  "on_camera": {"available": false, "who": []},
+  "human_voiceover": {"available": false, "who": ""},
+  "ai_voice_allowed": false,
+  "screen_recordings": false,
+  "screenshots": false,
+  "existing_footage": [],
+  "client_testimonials": {"available": false, "permission": false},
+  "ai_visuals": "none",
+  "statics_ok": true,
+  "filming_days": 1,
+  "notes": ""
+}

@@ -37,7 +37,7 @@ python -m engine decide RUN <checkpoint> <checkpoint>-decision.json
 | --- | --- | --- | --- | --- |
 | cp1 | Founder | Avatars from the building blocks | problem, awareness, value, beliefs to shift, offer | 2 to 4 |
 | cp2 | Ads expert | Reference ads and videos, plus complaint themes | type, format, hook, label, source | 3 to 8 |
-| cp3 | Ads expert + founder | Concepts from the concept matrix | avatar, desire, awareness, format, messenger, proof | 2 to 3 |
+| cp3 | Ads expert + founder | Concepts from the concept matrix, all producible per production.json | avatar, desire, awareness, format, messenger, proof, production | 2 to 3 |
 | cp4 | Ads expert | Finished scripts | length, best hook, proof, lint alerts left | all that pass |
 | cp5 | Ads expert | Live concepts with results | hook rate, hold rate, cost per lead, action | any |
 

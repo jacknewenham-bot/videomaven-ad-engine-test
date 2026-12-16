@@ -18,7 +18,8 @@ flowchart TD
   F --> G[Collect evidence: keywords, Reddit, competitor ads, outlier videos, video review]
   G --> CP2{{Checkpoint 2: ads expert}}
   CP2 --> H[Rank angles]
-  H --> I[meta-ad-concepts: concept matrix + diversity test]
+  H --> P{{Production check: on camera? voiceover? screen recordings?}}
+  P --> I[meta-ad-concepts: concept matrix + diversity test + feasibility]
   I --> CP3{{Checkpoint 3: pick what to test}}
   CP3 --> J[Gather real assets]
   J --> K[meta-ad-copy: hooks, scripts, ad copy]
@@ -35,6 +36,10 @@ flowchart TD
 - `plan.md`: checkpoint decisions, brand brief, building blocks, competitor complaints, the concept matrix, and every script.
 - `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description.
 - `reviews/<checkpoint>.html`: a decision page for each checkpoint.
+
+## Production check
+
+Before concepts are built, the founder answers what they can produce: people on camera, human voiceover, screen recordings, screenshots, existing footage, client clips, AI visuals, and filming time. The answers become `production.json`. The AI plans only what it allows, and `feasible` blocks any concept that needs something the brand can't make.
 
 ## Decision pages at every checkpoint
 
@@ -94,6 +99,8 @@ python -m engine lint examples/sample/scripts/C1.md
 | `themes reviews.csv --out complaints.md` | Group competitor complaints into themes |
 | `score angles.csv` | Rank angles |
 | `diversity concepts.json` | Run the concept diversity test |
+| `production [profile.json]` | Show the production questions, or the limits to give the AI |
+| `feasible concepts.json profile.json` | Flag concepts the brand can't produce |
 | `lint script.md` | Run the four Vale layers on a script |
 | `export RUN` | Build `RUN/plan.md` |
 

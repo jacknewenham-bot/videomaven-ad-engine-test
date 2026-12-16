@@ -1,0 +1,121 @@
+"""The production profile: what the brand can actually film, record, and show.
+
+Asked before the concept matrix. Concepts and scripts may only use formats the
+profile allows. `limits_text` turns the profile into plain rules for the AI.
+
+production.json:
+{
+  "on_camera": {"available": true, "who": ["founder"]},
+  "human_voiceover": {"available": true, "who": "founder"},
+  "ai_voice_allowed": false,
+  "screen_recordings": true,
+  "screenshots": true,
+  "existing_footage": ["product shots"],
+  "client_testimonials": {"available": false, "permission": false},
+  "ai_visuals": "none",            # "none", "b-roll only", or "yes"
+  "statics_ok": true,
+  "filming_days": 1,
+  "notes": ""
+}
+"""
+
+import json
+from pathlib import Path
+
+QUESTIONS = [
+    ("on_camera", "Will anyone appear on camera? Who (founder, team, customers, hired creators)?"),
+    ("human_voiceover", "Can someone record voiceovers in their own voice? Who?"),
+    ("ai_voice_allowed", "Is an AI voice ever acceptable? (Default: no.)"),
+    ("screen_recordings", "Can you screen-record the product or real work?"),
+    ("screenshots", "Can you share screenshots (results, reviews, messages), with details blurred?"),
+    ("existing_footage", "What footage already exists (product shots, UGC, past ads, events)?"),
+    ("client_testimonials", "Do you have client clips or quotes you have permission to use?"),
+    ("ai_visuals", "Are AI-generated visuals allowed: none, B-roll only, or yes?"),
+    ("statics_ok", "Are static image ads and carousels OK?"),
+    ("filming_days", "How much filming time is realistic per batch (days)?"),
+]
+
+
+def _has(profile: dict, key: str) -> bool:
+    v = profile.get(key)
+    if isinstance(v, dict):
+        return bool(v.get("available")) and v.get("permission", True) is not False
+    if isinstance(v, list):
+        return len(v) > 0
+    if isinstance(v, str):
+        return v.strip().lower() not in ("", "none", "no", "false")
+    return bool(v)
+
+
+def capabilities(profile: dict) -> dict:
+    return {
+        "on_camera": _has(profile, "on_camera"),
+        "voice": _has(profile, "human_voiceover") or bool(profile.get("ai_voice_allowed")),
+        "human_voice": _has(profile, "human_voiceover"),
+        "screen": _has(profile, "screen_recordings"),
+        "screenshots": _has(profile, "screenshots"),
+        "footage": _has(profile, "existing_footage") or str(profile.get("ai_visuals", "none")).lower() != "none",
+        "testimonials": _has(profile, "client_testimonials"),
+        "statics": _has(profile, "statics_ok"),
+    }
+
+
+# Keywords found in a concept's format, and what each needs. Any one option in a list is enough.
+FORMAT_NEEDS = [
+    (("talking head", "founder", "ugc", "green screen", "reply", "podcast", "interview", "selfie"), [["on_camera"]]),
+    (("testimonial", "customer story", "case study"), [["testimonials"]]),
+    (("demo", "walkthrough", "screen"), [["screen"], ["on_camera"]]),
+    (("vsl", "voiceover", "explainer", "documentary"), [["voice", "footage"], ["voice", "screen"], ["on_camera"]]),
+    (("b-roll", "montage", "lifestyle"), [["footage"]]),
+    (("static", "carousel", "image", "text-heavy"), [["statics"]]),
+]
+
+
+def needs_for(fmt: str) -> list:
+    f = (fmt or "").lower()
+    for words, options in FORMAT_NEEDS:
+        if any(w in f for w in words):
+            return options
+    return []
+
+
+def feasible(concepts: list, profile: dict) -> list:
+    caps = capabilities(profile)
+    out = []
+    for c in concepts:
+        options = needs_for(c.get("format", ""))
+        ok = not options or any(all(caps[n] for n in opt) for opt in options)
+        missing = [] if ok else sorted({n for opt in options for n in opt if not caps[n]})
+        out.append({"id": c.get("id"), "format": c.get("format", ""), "ok": ok, "missing": missing})
+    return out
+
+
+def limits_text(profile: dict) -> str:
+    caps = capabilities(profile)
+    yes = lambda b: "Yes" if b else "No"
+    who = profile.get("on_camera", {}).get("who", []) if isinstance(profile.get("on_camera"), dict) else []
+    vo = profile.get("human_voiceover", {}).get("who", "") if isinstance(profile.get("human_voiceover"), dict) else ""
+    lines = [
+        "Production limits. Plan and write only what these allow. Never invent footage, people, voices, results, or quotes.",
+        f"- People on camera: {yes(caps['on_camera'])}" + (f" ({', '.join(who)})" if who else ""),
+        f"- Human voiceover: {yes(caps['human_voice'])}" + (f" ({vo})" if vo else ""),
+        f"- AI voice allowed: {yes(bool(profile.get('ai_voice_allowed')))}",
+        f"- Screen recordings: {yes(caps['screen'])}",
+        f"- Screenshots: {yes(caps['screenshots'])}",
+        f"- Existing footage: {', '.join(profile.get('existing_footage') or []) or 'none'}",
+        f"- Client testimonials with permission: {yes(caps['testimonials'])}",
+        f"- AI visuals: {profile.get('ai_visuals', 'none')}",
+        f"- Static ads and carousels: {yes(caps['statics'])}",
+        f"- Filming time per batch: {profile.get('filming_days', 'not set')} day(s)",
+    ]
+    if not caps["on_camera"]:
+        lines.append("- No one on camera: use screen recordings, screenshots, existing footage, text-led video, and statics.")
+    if not caps["voice"]:
+        lines.append("- No voice: use on-screen text and captions carrying the script, with music only.")
+    if profile.get("notes"):
+        lines.append(f"- Notes: {profile['notes']}")
+    return "\n".join(lines)
+
+
+def load(path) -> dict:
+    return json.loads(Path(path).read_text())

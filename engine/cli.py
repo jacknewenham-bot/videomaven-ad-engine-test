@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import diversity, export, lint, review_page, reviews, scoring
+from . import diversity, export, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 
@@ -29,6 +29,10 @@ def main(argv=None) -> int:
     s = sub.add_parser("score", help="Rank angles from a CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20)
 
     s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
+
+    s = sub.add_parser("production", help="Show the production questions, or the limits for a profile"); s.add_argument("profile", nargs="?", default="")
+
+    s = sub.add_parser("feasible", help="Check concepts against the production profile"); s.add_argument("concepts"); s.add_argument("profile")
 
     s = sub.add_parser("themes", help="Group negative reviews into complaint themes"); s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category")
 
@@ -67,6 +71,17 @@ def main(argv=None) -> int:
                 print(f"{r['score']:6}  {r.get('id', '')}  {r.get('avatar', '')} / {r.get('awareness', '')}  {r.get('angle', '')}")
         elif a.cmd == "diversity":
             print(json.dumps(diversity.check(json.loads(Path(a.concepts).read_text())), indent=2))
+        elif a.cmd == "production":
+            if a.profile:
+                print(production.limits_text(production.load(a.profile)))
+            else:
+                for key, q in production.QUESTIONS:
+                    print(f"{key:20} {q}")
+        elif a.cmd == "feasible":
+            rows = production.feasible(json.loads(Path(a.concepts).read_text()), production.load(a.profile))
+            for r in rows:
+                print(f"{'OK     ' if r['ok'] else 'BLOCKED'} {r['id']:6} {r['format']}" + (f"  (needs: {', '.join(r['missing'])})" if r["missing"] else ""))
+            return 0 if all(r["ok"] for r in rows) else 1
         elif a.cmd == "themes":
             tm = json.loads(Path(a.themes).read_text()) if a.themes else None
             md = reviews.to_markdown(reviews.themes(reviews.load(a.csv), theme_map=tm))

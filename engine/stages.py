@@ -27,6 +27,7 @@ STAGES = [
     Stage("evidence", "Collect evidence", "step", "system", "opportunity-research"),
     Stage("cp2", "Checkpoint 2: review the evidence", "checkpoint", "ads expert"),
     Stage("rank", "Rank angles", "step", "system", "opportunity-research"),
+    Stage("production", "Production check: what can you film, record, or show?", "input", "founder"),
     Stage("concepts", "Concept matrix", "step", "system", "meta-ad-concepts"),
     Stage("cp3", "Checkpoint 3: choose what to test", "checkpoint", "ads expert + founder", must_have=True),
     Stage("assets", "Gather real assets", "step", "founder"),

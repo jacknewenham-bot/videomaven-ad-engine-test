@@ -132,3 +132,21 @@ def test_cli_review_and_decide(tmp_path, capsys):
     assert main(["decide", str(folder), "cp3", str(decision)]) == 0
     assert json.loads((folder / "state.json").read_text())["stages"]["cp3"]["picks"] == ["C1", "C4"]
     assert main(["done", str(folder), "copy"]) == 0  # assets not done yet is fine; gates are checkpoints only
+
+
+def test_production_profile_blocks_unproducible_formats():
+    from engine import production
+    concepts = json.loads((SAMPLE / "concepts.json").read_text())
+    no_people = {"on_camera": {"available": False}, "human_voiceover": {"available": False}, "statics_ok": True, "screenshots": True}
+    rows = {r["id"]: r for r in production.feasible(concepts, no_people)}
+    assert not rows["C2"]["ok"] and "on_camera" in rows["C2"]["missing"]
+    assert rows["C3"]["ok"]  # carousel static
+    sample = production.load(SAMPLE / "production.json")
+    assert all(r["ok"] for r in production.feasible(concepts, sample))
+    text = production.limits_text(no_people)
+    assert "No one on camera" in text and "No voice" in text
+
+
+def test_production_stage_sits_before_concepts():
+    ids = [s.id for s in STAGES]
+    assert ids.index("rank") < ids.index("production") < ids.index("concepts")

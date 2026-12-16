@@ -40,7 +40,20 @@ Follow `skills/opportunity-research` for `plan`, `evidence`, and `rank`.
 
 Before ranking, write `RUN/proposals/cp2.json` with the reference ads and videos, complaint themes, and keywords as options. Run checkpoint 2 the same way. The ads expert keeps three to five references and ranks complaints.
 
-After ranking, run `skills/meta-ad-concepts` steps 3 to 5 to build `RUN/concepts.json` (five to 10 concepts). Run `python -m engine diversity RUN/concepts.json` and fix every gap or variation it reports. Mark `concepts` done.
+## 3b. Production check (human input)
+
+Before any concept is built, ask the founder what they can actually produce. Run `python -m engine production` for the questions:
+
+- Will anyone appear on camera? Who?
+- Can someone record voiceovers in their own voice? Is an AI voice ever acceptable?
+- Can they screen-record the product or work? Share screenshots?
+- What footage already exists? Client clips or quotes with permission?
+- Are AI visuals allowed (none, B-roll only, yes)? Statics and carousels?
+- How much filming time per batch?
+
+Save the answers as `RUN/production.json` (start from `templates/production-profile.json`) and mark `production` done. Then print the limits with `python -m engine production RUN/production.json` and follow them for every later step: concepts, assets, and scripts. If nobody can be on camera, plan screen recordings, screenshots, existing footage, text-led video, and statics instead.
+
+After ranking and the production check, run `skills/meta-ad-concepts` steps 3 to 5 to build `RUN/concepts.json` (five to 10 concepts). Run `python -m engine diversity RUN/concepts.json` and fix every gap or variation it reports. Run `python -m engine feasible RUN/concepts.json RUN/production.json` and replace any concept whose format the brand can't produce. Mark `concepts` done.
 
 ## 4. Checkpoint 3 (must have): choose what to test
 
@@ -49,7 +62,7 @@ Write `RUN/proposals/cp3.json`: each concept is an option with its avatar, desir
 ## 5. Assets, scripts, and the writing check
 
 1. `assets`: for each picked concept, fill `templates/asset-checklist.md` with what exists. Missing assets are recorded by people or the shot is dropped. Save `RUN/assets.md`.
-2. `copy`: follow `skills/meta-ad-copy` and write one file per concept at `RUN/scripts/<concept-id>.md` using `templates/script.md`. Write the founder's on-camera questions first, then shape the script from how real people talk.
+2. `copy`: follow `skills/meta-ad-copy` within the production limits, and write one file per concept at `RUN/scripts/<concept-id>.md` using `templates/script.md`. Write the founder's on-camera questions first, then shape the script from how real people talk.
 3. `lint`: follow `skills/script-lint`. Run `python -m engine lint RUN/scripts/<id>.md`, rewrite flagged lines, and repeat up to three passes.
 
 ## 6. Checkpoint 4 (must have): expert review
@@ -73,6 +86,7 @@ Use the same research. Follow `skills/organic-content` for the organic flow, and
 ## Rules
 
 - Never pass a checkpoint without a recorded decision. The engine enforces this.
+- Never plan a shot, voice, or person the production profile doesn't allow.
 - Every option on a decision page shows its evidence. No evidence, no recommendation.
 - Write in plain, punchy American English with Oxford commas, and no em dashes.
 - Keep private customer data and recordings out of any public repo. Runs live in `runs/`, which git ignores.

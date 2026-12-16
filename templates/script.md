@@ -7,6 +7,7 @@
 - Offer:
 - Messenger brief (who, setting, wardrobe):
 - Ad name: <concept>_<avatar>_<format>_<hook>
+- Production: who's on camera, who records the voice, which screen recordings or footage (from production.json)
 
 ## On-camera questions for the founder
 Ask these first, film the answers, then shape the script from the best real lines.

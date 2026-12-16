@@ -1,0 +1,13 @@
+{
+  "on_camera": {"available": true, "who": ["head roaster"]},
+  "human_voiceover": {"available": true, "who": "head roaster"},
+  "ai_voice_allowed": false,
+  "screen_recordings": false,
+  "screenshots": true,
+  "existing_footage": ["roastery footage", "product shots"],
+  "client_testimonials": {"available": false, "permission": false},
+  "ai_visuals": "none",
+  "statics_ok": true,
+  "filming_days": 1,
+  "notes": "Fictional example. No customers on camera yet."
+}
