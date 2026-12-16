@@ -11,11 +11,28 @@ You are guiding a person through the whole process. They should always know thre
 
 ## How to guide (apply at every stage)
 
-1. **Say where we are.** Run `python -m engine next RUN` and relay it in two or three plain lines: the stage, what happens, and what you need from them. Point to `RUN/journey.html` (the visual map) the first time and at the start of each phase.
+1. **Say where we are.** Open the stage with one line: the stage name and what it's for. Point to `RUN/journey.html` (the visual map) the first time and at the start of each phase.
 2. **Ask only for what this stage needs.** One question or one short group at a time. When the answers are choices, ask with choices (use the AskUserQuestion tool when you have it). Never ask for something a file or the brand's website already answers: confirm it instead.
 3. **Run the work.** Tell them in one line what you're running, then run it. Before any paid data call, state the cost or cap and get approval. Log each paid call with `python -m engine cost RUN --provider P --tool T --usd X`.
 4. **Show the result.** Summarize what you found in a short table or a few bullets, with the file path. Never dump raw output.
-5. **Close the stage.** `python -m engine done RUN <stage>` (or record the decision at a checkpoint). That rebuilds the map and prints the next step. Relay it.
+5. **Close the stage.** `python -m engine done RUN <stage>` (or record the decision at a checkpoint). That rebuilds the map.
+6. **End with the next-step block, set apart.** Every message that finishes a stage ends with this block, after a blank line and a horizontal rule, so it never blends into the results above it:
+
+```
+(results above)
+
+
+---
+
+### Next step: <stage name>
+
+**What happens:** <one line>
+**What you do:** <one line, or "Nothing. I'll handle this one.">
+
+**Reply "next" to continue**, or tell me what to change.
+```
+
+Use the wording from `python -m engine next RUN`. Keep the block to these lines: no extra explanation inside it. If the next stage needs something from them (a file, an answer, a decision), the "What you do" line says exactly what to send.
 
 If the person stops, nothing is lost. When they come back, run `python -m engine next RUN` and continue from there.
 

@@ -24,22 +24,30 @@ def spend(folder: Path) -> float:
         return round(sum(float(r.get("usd") or 0) for r in csv.DictReader(f)), 2)
 
 
+RULE = "-" * 48
+
+
 def next_card(run: Run) -> str:
+    """The next-step block. Always set apart from the stage's results by a divider."""
     stage = run.next_stage()
     statuses = dict((s.id, st) for s, st in run.status())
     done = sum(1 for st in statuses.values() if st in (DONE, APPROVED))
     if stage is None:
-        return f"All {len(STAGES)} stages done. Run: python -m engine export {run.folder}"
+        return "\n".join([RULE, "NEXT STEP", "", f"All {len(STAGES)} stages done.",
+                           f"Reply \"export\" to build the final plan: python -m engine export {run.folder}", RULE])
     rejected = statuses.get(stage.id) == REJECTED
     lines = [
-        f"Progress: {done} of {len(STAGES)} stages · {stage.phase}",
-        f"Next: {stage.name}" + (" (sent back, redo it)" if rejected else ""),
+        RULE,
+        f"NEXT STEP  ·  {done} of {len(STAGES)} done  ·  {stage.phase}",
+        "",
+        f"{stage.name}" + ("  (sent back, redo it)" if rejected else ""),
+        "",
         f"What happens: {stage.what}",
-        f"What you do: {stage.you_do}" if stage.you_do else "What you do: nothing. Claude handles this one.",
+        f"What you do:  {stage.you_do}" if stage.you_do else "What you do:  nothing. Claude handles this one.",
     ]
     if stage.output:
-        lines.append(f"Output: {run.folder}/{stage.output}")
-    lines.append(f"Map: {run.folder}/journey.html")
+        lines.append(f"You'll get:   {run.folder}/{stage.output}")
+    lines += ["", "Reply \"next\" to continue, or tell me what to change.", f"Map: {run.folder}/journey.html", RULE]
     return "\n".join(lines)
 
 

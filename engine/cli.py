@@ -27,7 +27,7 @@ def starter_files(folder: Path, brand: str) -> list:
 def _after_change(folder) -> None:
     """Rebuild the journey map and print what's next."""
     journey.build(folder)
-    print()
+    print("\n")
     print(journey.next_card(Run(folder)))
 
 

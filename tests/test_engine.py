@@ -215,7 +215,9 @@ def test_journey_map_and_next_card(tmp_path):
     page = (folder / "journey.html").read_text()
     assert "Kickoff interview" in page and "Up next" in page and "You" in page
     card = journey.next_card(Run(folder))
-    assert card.startswith("Progress: 0 of") and "What you do:" in card
+    lines = card.splitlines()
+    assert lines[0].startswith("---") and lines[1].startswith("NEXT STEP") and lines[-1].startswith("---")
+    assert "What you do:" in card and 'Reply "next" to continue' in card
 
 
 def test_decide_with_flags_and_cost_log(tmp_path):

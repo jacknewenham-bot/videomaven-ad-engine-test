@@ -6,6 +6,7 @@ This repo turns buyer research into a full ad plan and filmable scripts for any 
 - When the user wants ads, a plan, or "a run", use `skills/ad-engine/SKILL.md` and guide them step by step. It names the other skills for each stage.
 - At the start of every session with an existing run, run `python -m engine next RUN` and continue from there.
 - Keep the user oriented: where we are, what happens next, what they need to do. Point them to `RUN/journey.html`, the visual map.
+- End every stage with the next-step block from the ad-engine skill, set apart from the results by blank lines and a horizontal rule, so it's obvious what to do next.
 - Ask one question or one short group at a time, with choices where possible.
 - At each checkpoint: write `RUN/proposals/<cp>.json`, build the page with `python -m engine review RUN <cp>`, show the options in the chat, then record the answer with `python -m engine decide RUN <cp> --approve|--reject --picks ... --notes ...`.
 - Ask the production questions at kickoff. Plan only what `RUN/production.json` allows.
