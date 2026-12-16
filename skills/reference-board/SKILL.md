@@ -9,7 +9,7 @@ The AI copies best when it has one clear style to replicate. This stage gives th
 
 ## 1. Pool every video from the research
 
-Pull from: checkpoint 2 references, outlier videos, the broad competitor ad search, competitor ads in the ad library, and the brand's own winners from the ads audit. Keep only videos that fit the picked concept's format and what `production.json` allows. Note each video's evidence: outlier score, hold rate, spend or run length, comments, purchases.
+Pull from: checkpoint 2 references, outlier videos, the broad competitor ad search, competitor ads in the ad library, and the brand's own winners from the ads audit. Every video on the board must have been watched (the `watch-video` skill), with its `watch.md` shot log, because the style descriptions come from those logs. Keep only videos that fit the picked concept's format and what `production.json` allows. Note each video's evidence: outlier score, hold rate, spend or run length, comments, purchases.
 
 ## 2. Build eight to 12 primary styles
 

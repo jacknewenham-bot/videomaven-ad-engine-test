@@ -1,0 +1,111 @@
+"""Watch a video properly: frames, cuts, and audio, so Claude reviews the video itself.
+
+    python -m engine watch VIDEO --out RUN/research/watch/<name> [--every 1]
+
+Writes:
+- frames/f_001.jpg ...    one frame every N seconds (default 1)
+- sheet.jpg               a contact sheet of those frames, in order, left to right
+- cuts.json               the timestamps where the shot changes, and cuts per 10 seconds
+- audio.wav               the soundtrack, ready for transcription
+- watch.md                a shot log to fill in from the frames and transcript
+
+Claude then reads sheet.jpg (and single frames where it needs detail), transcribes
+audio.wav, and fills the shot log. Never ask the user to describe a video.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+
+def _ffmpeg() -> str:
+    exe = shutil.which("ffmpeg")
+    if not exe:
+        raise RuntimeError("ffmpeg isn't installed. Install it (brew install ffmpeg), or use Claude in Chrome to watch the video.")
+    return exe
+
+
+def duration(video) -> float:
+    out = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video)], capture_output=True, text=True).stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", out)
+    if not m:
+        raise ValueError(f"Can't read {video}. Is it a video file?")
+    h, mnt, s = m.groups()
+    return int(h) * 3600 + int(mnt) * 60 + float(s)
+
+
+def has_audio(video) -> bool:
+    out = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video)], capture_output=True, text=True).stderr
+    return "Audio:" in out
+
+
+def cuts(video, threshold: float = 0.3) -> list:
+    """Timestamps (seconds) where the picture changes enough to count as a cut."""
+    p = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video), "-vf", f"select='gt(scene,{threshold})',showinfo",
+                        "-an", "-f", "null", "-"], capture_output=True, text=True)
+    return [round(float(t), 2) for t in re.findall(r"pts_time:([\d.]+)", p.stderr)]
+
+
+def watch(video, out_dir, every: float = 1.0) -> dict:
+    video, out = Path(video), Path(out_dir)
+    if not video.exists():
+        raise FileNotFoundError(f"{video} not found. Get the file first: connector, Claude in Chrome, or ask for an upload.")
+    ff = _ffmpeg()
+    frames = out / "frames"
+    frames.mkdir(parents=True, exist_ok=True)
+    for old in frames.glob("f_*.jpg"):
+        old.unlink()
+    length = duration(video)
+    subprocess.run([ff, "-v", "error", "-y", "-i", str(video), "-vf", f"fps=1/{every},scale=360:-2", "-q:v", "4",
+                    str(frames / "f_%03d.jpg")], check=True)
+    shots = sorted(frames.glob("f_*.jpg"))
+    cols = 6
+    rows = max(1, -(-len(shots) // cols))
+    subprocess.run([ff, "-v", "error", "-y", "-start_number", "1", "-i", str(frames / "f_%03d.jpg"),
+                    "-vf", f"tile={cols}x{rows}:padding=6:margin=6:color=white", "-frames:v", "1", "-q:v", "4",
+                    str(out / "sheet.jpg")], check=True)
+    cut_times = cuts(video)
+    audio = None
+    if has_audio(video):
+        audio = out / "audio.wav"
+        subprocess.run([ff, "-v", "error", "-y", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(audio)], check=True)
+    info = {
+        "video": str(video), "seconds": round(length, 2), "frame_every_s": every, "frames": len(shots),
+        "sheet": str(out / "sheet.jpg"), "sheet_layout": f"{cols} across, read left to right, top to bottom; frame k is at {every}*(k-1) seconds",
+        "cuts_at_s": cut_times, "cuts_per_10s": round(10 * len(cut_times) / length, 1) if length else 0,
+        "audio": str(audio) if audio else None,
+    }
+    (out / "cuts.json").write_text(json.dumps(info, indent=2) + "\n")
+    rows_md = "\n".join(f"| {round(every * i, 1)}s | | | |" for i in range(len(shots)))
+    (out / "watch.md").write_text(f"""# Watched: {video.name}
+
+{round(length, 1)} seconds · {len(cut_times)} cuts ({info['cuts_per_10s']} per 10 seconds) · {'has audio' if audio else 'no audio'}
+
+Filled from the frames in `sheet.jpg` and the transcript of `audio.wav`, not from anyone's description.
+
+## Transcript
+
+(paste the transcript of audio.wav here, with timestamps)
+
+## Shot log
+
+| Time | What's on screen | On-screen text | What's said |
+| --- | --- | --- | --- |
+{rows_md}
+
+## Labels
+
+- Hook (first 3 seconds):
+- Format:
+- Messenger:
+- Awareness:
+- Desire:
+- Pacing: {info['cuts_per_10s']} cuts per 10 seconds
+- Captions:
+- Proof shown:
+- Call to action:
+- Sound:
+""")
+    return info

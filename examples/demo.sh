@@ -80,6 +80,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
   cat > "$RUN/cuts/C1.json" <<JSON
 {"concept":"C1","clips":[{"file":"footage/hook.mp4","in":0,"out":3,"caption":"Check the roast date on your coffee"},{"file":"footage/proof.mp4","in":0,"out":3,"caption":"Ours was roasted yesterday"}]}
 JSON
+  $E watch "$RUN/footage/hook.mp4" --out "$RUN/research/watch/hook" | head -1
   step record
   $E edit "$RUN" "$RUN/cuts/C1.json"
 else

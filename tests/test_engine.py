@@ -385,3 +385,26 @@ def test_every_stage_can_have_a_visual(tmp_path):
     assert main(["done", str(folder), "kickoff"]) == 0
     assert (folder / "visuals" / "kickoff.html").exists()
     assert "See what happened" in (folder / "journey.html").read_text()
+
+
+@pytest.mark.skipif(not __import__("shutil").which("ffmpeg"), reason="needs ffmpeg")
+def test_watch_extracts_frames_sheet_cuts_and_audio(tmp_path):
+    import subprocess
+    from engine import watch
+    video = tmp_path / "ad.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=30", "-f", "lavfi", "-i",
+                    "smptebars=size=320x180:rate=30", "-f", "lavfi", "-i", "sine=frequency=330", "-filter_complex",
+                    "[0:v]trim=0:3,setpts=PTS-STARTPTS[a];[1:v]trim=0:3,setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1[v]",
+                    "-map", "[v]", "-map", "2:a", "-t", "6", str(video)], check=True)
+    info = watch.watch(video, tmp_path / "w")
+    assert info["frames"] >= 5 and (tmp_path / "w" / "sheet.jpg").exists()
+    assert any(2.5 <= t <= 3.5 for t in info["cuts_at_s"])
+    assert (tmp_path / "w" / "audio.wav").exists()
+    assert "Shot log" in (tmp_path / "w" / "watch.md").read_text()
+
+
+def test_no_skill_asks_the_user_to_describe_a_video():
+    text = (ROOT / "skills" / "watch-video" / "SKILL.md").read_text()
+    assert "Never ask the user to describe" in text or "never ask the user to explain or describe" in text.lower()
+    assert "watch-video" in (ROOT / "skills" / "own-ads-audit" / "SKILL.md").read_text()
+    assert "Never ask the user to describe a video" in (ROOT / "CLAUDE.md").read_text()

@@ -9,6 +9,10 @@ You are guiding a person through the whole process. They should always know thre
 
 `RUN` is the run folder, for example `runs/acme`. Run every command from the repo root.
 
+## Videos: always watch them yourself
+
+Whenever a stage needs to understand a video, use the `watch-video` skill. Get the video through a connector, then Claude in Chrome, then by asking the user to upload the file. **Never ask the user to describe or explain what happens in a video.**
+
 ## How to guide (apply at every stage)
 
 1. **Say where we are.** Open the stage with one line: the stage name and what it's for. Point to `RUN/journey.html` (the visual map) the first time and at the start of each phase.

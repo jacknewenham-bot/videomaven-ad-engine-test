@@ -11,7 +11,7 @@ Pick the first option you can do.
 2. Columns: Campaign name, Ad name, Ad ID, Amount spent, Impressions, Link clicks, CTR (link click-through rate), Results, Cost per result, 3-second video plays, ThruPlays, Video plays at 25%, 50%, 75%, 95%, and 100%, Video average play time.
 3. Export as CSV. Name it `ads-export.csv`.
 4. Export the same report again with **Breakdown > By Delivery > Age and Gender**, then once more by **Placement**.
-5. Put every ad's video or image file in one shared folder, each named exactly like its ad name in the export.
+5. Put every ad's video or image file in one shared folder, each named exactly like its ad name in the export. Claude watches each file itself, so this folder is what makes the audit work. Without it, Claude opens the ads in Ads Manager through the browser instead.
 
 ## Option 3 (extra only): Ad Library link
 Share your Ad Library page link. It shows live creative but no performance, and usually no paused ads.

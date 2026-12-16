@@ -10,7 +10,7 @@ Learn from what the brand already ran before planning anything new. Skip this st
 ## 1. Get the data (ask at kickoff, best option first)
 
 1. **Connect the ad account (best).** Through Atria's ad-account connection, or by giving analyst access in Meta Business Manager. You get every ad, including paused ones, each with its video, metrics, and age, gender, and placement breakdowns. Atria can also tag and transcribe each creative.
-2. **Export plus video files (good).** Follow `templates/ads-export-checklist.md`: an ad-level Ads Manager export, a breakdown export, and the video files in a shared folder named exactly like the ad names.
+2. **Export plus video files (good).** The video files are required, not optional: Claude watches each ad itself. Follow `templates/ads-export-checklist.md`: an ad-level Ads Manager export, a breakdown export, and the video files in a shared folder named exactly like the ad names.
 3. **Ad Library link (weakest, extra only).** Outside the EU it mostly shows only active ads, has no performance numbers, and its IDs don't match Ads Manager. Use it to see live creative, never as the main source.
 
 Record which option they used in `RUN/brand.md`.
@@ -23,7 +23,7 @@ This computes hook rate (3-second plays / impressions), hold rate (ThruPlays / 3
 
 ## 3. Watch and tag
 
-Watch every winner and loser. For each, record format, hook, messenger, awareness level, desire, length, and editing traits (pacing, captions, B-roll). Add these to `RUN/research/ads-audit.md`.
+Watch every winner and loser **yourself**, using the `watch-video` skill: pull the video through the ad account connection, or open it in Ads Manager with Claude in Chrome, or ask the user to upload the file. Never ask the user to describe what happens in an ad. For each, record format, hook, messenger, awareness level, desire, length, and editing traits (pacing, captions, B-roll). Add these to `RUN/research/ads-audit.md`.
 
 ## 4. Conclude
 
