@@ -253,3 +253,8 @@ def test_edit_builds_both_formats(tmp_path):
     bad.write_text(json.dumps({"clips": [{"file": "footage/missing.mp4", "in": 1, "out": 0}]}))
     with pytest.raises(ValueError):
         edit.build(tmp_path, bad)
+
+
+def test_every_skill_is_linked_for_claude_code():
+    for skill in (ROOT / "skills").iterdir():
+        assert (ROOT / ".claude" / "skills" / skill.name / "SKILL.md").exists(), skill.name
