@@ -4,7 +4,8 @@ Claude asks these one group at a time, with choices where possible, and writes t
 
 ## 1. The business
 - What do you sell, in one sentence?
-- What's the offer: what someone gets, for how much, and any guarantee?
+- Which product or offer are these ads promoting? (If you have several, pick one per run.)
+- What's the offer exactly: what someone gets, for how much, and any guarantee?
 - What should an ad get people to do: book a call, buy, start a trial, or sign up?
 - Which market and language?
 

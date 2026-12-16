@@ -1,6 +1,6 @@
 {
   "checkpoint": "cp3",
-  "question": "Which concepts should we test first?",
+  "question": "Which one concept should VideoClaw make first?",
   "path": [
     {
       "step": "Angles ranked",
@@ -8,25 +8,25 @@
     },
     {
       "step": "Concept matrix",
-      "detail": "N concepts, diversity test passed"
+      "detail": "N concepts"
     },
     {
-      "step": "Production check",
-      "detail": "all concepts producible"
+      "step": "Shortlist",
+      "detail": "2 or 3 candidates, one reference each"
     }
   ],
   "columns": [
     "avatar",
-    "desire",
     "awareness",
     "format",
-    "messenger",
+    "reference to model",
+    "draft hook",
     "proof",
     "production"
   ],
   "pick": {
-    "min": 2,
-    "max": 3
+    "min": 1,
+    "max": 1
   },
   "options": [
     {
@@ -38,10 +38,10 @@
       "risks": "",
       "fields": {
         "avatar": "",
-        "desire": "",
         "awareness": "",
         "format": "",
-        "messenger": "",
+        "reference to model": "link",
+        "draft hook": "",
         "proof": "",
         "production": ""
       },

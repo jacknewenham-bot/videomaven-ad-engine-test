@@ -24,7 +24,7 @@ Three rules: talk about their life, not your idea; ask about specifics in the pa
 
 ## Sales call recordings
 
-1. Collect recordings or transcripts of three kinds of calls, at least two or three of each:
+1. Collect recordings or transcripts of six calls, two of each kind:
    - **Won:** they bought.
    - **Lost:** they said no early.
    - **Stalled:** they moved forward (second call, proposal, trial) but didn't buy.

@@ -72,7 +72,8 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 <div class="lane l"><button class="nd ghost" data-id="l0"><span class="t">Original</span><b>Customer notes only</b><span class="s">No research step of its own</span></button></div>
 <div class="lane"><button class="nd chk" data-id="kick"><span class="t h">You · new</span><b>Kickoff interview</b><span class="s">Claude asks about the brand, a few questions at a time</span></button><i class="ar"></i>
 <button class="nd chk" data-id="prod"><span class="t h">You · new</span><b>Production check, asked early</b><span class="s">Can you film people, record voice, screen-record?</span></button><i class="ar"></i>
-<button class="nd new" data-id="primary"><span class="t n">New</span><b>Primary research</b><span class="s">Customer interviews; won, lost, and stalled sales calls</span></button><i class="ar"></i>
+<button class="nd new" data-id="listen"><span class="t n">New · layer 1</span><b>Open social listening (fuzzy)</b><span class="s">Reddit and Google, no ICP filter: who shows up?</span></button><i class="ar"></i>
+<button class="nd new" data-id="primary"><span class="t n">New</span><b>Primary research</b><span class="s">Customer interviews; two won, two lost, two stalled calls</span></button><i class="ar"></i>
 <button class="nd new" data-id="audit"><span class="t n">New</span><b>Own ads audit</b><span class="s">Their campaigns, videos, and performance</span></button><i class="ar"></i>
 <button class="nd chk" data-id="pick"><span class="t h">Human input</span><b>You enter your direct competitors</b><span class="s">Three to five names, for a review audit</span></button><i class="ar"></i>
 <button class="nd new" data-id="scrape"><span class="t n">New · automatic</span><b>Audit competitors' negative reviews</b><span class="s">Where they lose: complaints become hooks</span></button><i class="ar"></i>
@@ -90,18 +91,23 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 <button class="nd" data-id="l2a"><span class="t">Original</span><b>Competitor ads</b><span class="s">Meta Ad Library and Atria</span></button><i class="ar"></i>
 <button class="nd" data-id="l2o"><span class="t">Original</span><b>Organic outlier videos</b><span class="s">Sandcastles, 5x or more views</span></button><i class="ar"></i>
 <button class="nd" data-id="l2v"><span class="t">Original</span><b>AI video review</b><span class="s">Gemini labels each clip</span></button></div>
-<div class="lane"><button class="nd new" data-id="r2k"><span class="t n">Changed</span><b>Google keyword volume</b><span class="s">Terms buyers search, not shoppers</span></button><i class="ar"></i>
-<button class="nd new" data-id="r2r"><span class="t n">Changed</span><b>Reddit threads</b><span class="s">Where buyers talk, not shoppers</span></button><i class="ar"></i>
-<button class="nd new" data-id="r2a"><span class="t n">Changed</span><b>Competitor ads</b><span class="s">Named competitors only, as a check</span></button><i class="ar"></i>
+<div class="lane"><button class="nd new" data-id="r2k"><span class="t n">Layer 2 · enrich known ICPs</span><b>Google keyword volume</b><span class="s">Filtered through the ICP's own words, not ours</span></button><i class="ar"></i>
+<button class="nd new" data-id="r2r"><span class="t n">Layer 2 · enrich known ICPs</span><b>Reddit threads</b><span class="s">Where each known ICP talks</span></button><i class="ar"></i>
+<button class="nd new" data-id="r2a"><span class="t n">Changed</span><b>Competitor ads</b><span class="s">Broad keyword search, Gemini keeps ICP matches</span></button><i class="ar"></i>
 <button class="nd" data-id="r2o"><span class="t">Kept</span><b>Organic outlier videos</b><span class="s">Plus creators the team picks</span></button><i class="ar"></i>
-<button class="nd new" data-id="r2v"><span class="t n">Changed</span><b>AI video review</b><span class="s">AI labels, expert verifies</span></button><i class="ar"></i>
-<button class="nd chk" data-id="cp2"><span class="t h">Checkpoint 2 · ads expert</span><b>Review the evidence</b><span class="s">20 to 30 minutes</span></button></div>
+<button class="nd new" data-id="r2v"><span class="t n">Changed · in progress</span><b>AI video review</b><span class="s">AI labels; expert spot-checks a sample</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp2"><span class="t h">Checkpoint 2 · ads expert</span><b>Review the evidence</b><span class="s">Spot-check a random sample of labels</span></button></div>
 
-<div class="ph">Stage 3: rank and choose</div>
+<div class="ph">Stage 3: rank</div>
 <div class="lane l"><button class="nd" data-id="l3"><span class="t">Original</span><b>Rank, then choose</b><span class="s">Score combinations, pick angles</span></button></div>
-<div class="lane"><button class="nd" data-id="r3"><span class="t">Kept, adjusted</span><b>Rank angles</b><span class="s">Buyer evidence counts most</span></button><i class="ar"></i>
-<button class="nd" data-id="matrix"><span class="t k">Meta skill</span><b>meta-ad-concepts: concept matrix</b><span class="s">Steps three to five, diversity test</span></button><i class="ar"></i>
-<button class="nd chk" data-id="cp3"><span class="t h">Checkpoint 3 · must have</span><b>Choose what to test</b><span class="s">Expert and founder, 20 minutes</span></button></div>
+<div class="lane"><button class="nd" data-id="r3"><span class="t">Adjusted · in progress</span><b>Rank angles</b><span class="s">Buyer 50, complaint 25, demand 25 with a bar</span></button><i class="ar"></i>
+<button class="nd" data-id="matrix"><span class="t k">Meta skill</span><b>meta-ad-concepts: concept matrix</b><span class="s">Steps three to five, diversity test</span></button></div>
+
+<div class="ph">Choose what to test</div>
+<div class="lane l"><button class="nd ghost" data-id="lchoose"><span class="t">Original</span><b>No narrowing step</b><span class="s">Scores went straight to scripts</span></button></div>
+<div class="lane"><button class="nd new" data-id="shortlist"><span class="t n">New</span><b>Shortlist two or three</b><span class="s">Each matched to one reference asset</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp3"><span class="t h">Checkpoint 3 · must have</span><b>Pick one concept</b><span class="s">Expert and founder, 20 minutes</span></button><i class="ar"></i>
+<button class="nd new" data-id="vbrief"><span class="t n">New</span><b>The VideoClaw brief</b><span class="s">One concept, one reference, script, skill</span></button></div>
 
 <div class="ph">Stage 4: hand off</div>
 <div class="lane l"><button class="nd" data-id="l4"><span class="t">Original</span><b>Hand off</b><span class="s">Stops before scripts</span></button></div>
@@ -169,26 +175,26 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 <p class="lede">Stop any time. Next session, Claude picks up where you left off.</p>
 <h2>Where you come in</h2>
 <p class="lede">Everything else, Claude runs. These are your moments, phase by phase.</p>
-<div class="yous"><div class='yp'><h3>1. Kickoff</h3><ul><li><b>Kickoff interview</b><span>Answer the questions, one group at a time. About 10 minutes.</span></li><li><b>Production check: what can you film, record, or show?</b><span>Answer the production questions. About 5 minutes.</span></li></ul></div><div class='yp'><h3>2. Research</h3><ul><li><b>Primary research: customer interviews and sales calls</b><span>Share interview transcripts or recordings, and two or three sales calls of each kind. Claude can give you the interview guide first.</span></li><li><b>Own ads audit: your campaigns, videos, and performance</b><span>Connect your ad account, or share an Ads Manager export plus the video files. Skip if you&#x27;ve never run ads.</span></li><li><b>Enter your direct competitors</b><span>Name them, with each website.</span></li></ul></div><div class='yp'><h3>3. Strategy</h3><ul><li><b>Checkpoint 1</b><span>Approve or change the recommended avatars. About 15 minutes.</span></li><li><b>Collect market evidence</b><span>Approve the budget for paid data calls before Claude runs them.</span></li><li><b>Checkpoint 2</b><span>Keep three to five references, fix labels, rank complaints. 20 to 30 minutes.</span></li></ul></div><div class='yp'><h3>4. Concepts</h3><ul><li><b>Checkpoint 3</b><span>Pick from the recommendations. About 20 minutes.</span></li></ul></div><div class='yp'><h3>5. Scripts</h3><ul><li><b>Gather real assets</b><span>Fill in the asset checklist: what you have, and what you&#x27;ll record.</span></li><li><b>Checkpoint 4</b><span>Read each script aloud and approve or send back. About 15 minutes per script.</span></li></ul></div><div class='yp'><h3>6. Video</h3><ul><li><b>Record with real people</b><span>Film, then put the footage and audio in the run&#x27;s footage folder.</span></li><li><b>Checkpoint 5</b><span>Watch each cut with the sound off and on. Approve or list fixes.</span></li></ul></div><div class='yp'><h3>7. Launch</h3><ul><li><b>Launch, one campaign per concept</b><span>Upload the approved cuts and copy to Meta. Claude gives you names and copy.</span></li><li><b>Checkpoint 6</b><span>Share the weekly results, then approve the recommended actions.</span></li></ul></div></div>
+<div class="yous"><div class='yp'><h3>1. Kickoff</h3><ul><li><b>Kickoff interview</b><span>Answer the questions, one group at a time. About 10 minutes.</span></li><li><b>Production check: what can you film, record, or show?</b><span>Answer the production questions. About 5 minutes.</span></li></ul></div><div class='yp'><h3>2. Research</h3><ul><li><b>Primary research: customer interviews and sales calls</b><span>Share interview transcripts or recordings, and six sales calls: two won, two lost, and two that moved forward but didn&#x27;t close. Claude can give you the interview guide first.</span></li><li><b>Own ads audit: your campaigns, videos, and performance</b><span>Connect your ad account, or share an Ads Manager export plus the video files. Skip if you&#x27;ve never run ads.</span></li><li><b>Enter your direct competitors</b><span>Name them, with each website.</span></li></ul></div><div class='yp'><h3>3. Strategy</h3><ul><li><b>Checkpoint 1</b><span>Approve or change the recommended avatars. About 15 minutes.</span></li><li><b>Layer two: enrich known ICPs</b><span>Approve the budget for paid data calls before Claude runs them.</span></li><li><b>Checkpoint 2</b><span>Keep three to five references, spot-check a random sample of labels, rank complaints. 20 to 30 minutes.</span></li></ul></div><div class='yp'><h3>4. Concepts</h3><ul><li><span>Nothing. Claude handles this phase.</span></li></ul></div><div class='yp'><h3>5. Choose what to test</h3><ul><li><b>Checkpoint 3</b><span>Pick one from the shortlist. About 20 minutes.</span></li></ul></div><div class='yp'><h3>6. Scripts</h3><ul><li><b>Gather real assets</b><span>Fill in the asset checklist: what you have, and what you&#x27;ll record.</span></li><li><b>Checkpoint 4</b><span>Read each script aloud and approve or send back. About 15 minutes per script.</span></li></ul></div><div class='yp'><h3>7. Video</h3><ul><li><b>Record with real people</b><span>Film, then put the footage and audio in the run&#x27;s footage folder.</span></li><li><b>Checkpoint 5</b><span>Watch each cut with the sound off and on. Approve or list fixes.</span></li></ul></div><div class='yp'><h3>8. Launch</h3><ul><li><b>Launch, one campaign per concept</b><span>Upload the approved cuts and copy to Meta. Claude gives you names and copy.</span></li><li><b>Checkpoint 6</b><span>Share the weekly results, then approve the recommended actions.</span></li></ul></div></div>
 </section>
 <section aria-label="What a checkpoint looks like">
 <h2>Every checkpoint gets a decision page</h2>
 <p class="lede">The reviewer sees how the system decided, the scores, and every option with its evidence. Recommendations come pre-ticked. Claude also shows the options in the chat, so you can just answer there. Example below uses a fictional coffee brand.</p>
 <div class="dp">
-<p class="q">Which concepts should we test first?</p>
+<p class="q">Which one concept should VideoClaw make first?</p>
 <div class="bar"><span>C1 · Beans roasted yesterday</span><i class="r" style="width:100%"></i><span>73.6</span></div>
-<div class="bar"><span>C4 · Check your roast date</span><i class="r" style="width:83%"></i><span>61.3</span></div>
-<div class="bar"><span>C2 · The $6 latte habit</span><i class="r" style="width:62%"></i><span>45.7</span></div>
+<div class="bar"><span>C4 · Check your roast date</span><i style="width:83%"></i><span>61.3</span></div>
+<div class="bar"><span>C2 · The $6 latte habit</span><i style="width:62%"></i><span>45.7</span></div>
 <div class="bar"><span>C3 · A gift that keeps arriving</span><i style="width:38%"></i><span>27.6</span></div>
 <div class="scroll"><table>
 <thead><tr><th>Pick</th><th>Concept</th><th>Avatar</th><th>Format</th><th>Evidence</th></tr></thead>
 <tbody>
 <tr class="r"><td><span class="tick"></span></td><td>C1 · Beans roasted yesterday</td><td>Home espresso owner</td><td>Founder demo</td><td>5 of 6 interviews; top competitor complaint</td></tr>
-<tr class="r"><td><span class="tick"></span></td><td>C4 · Check your roast date</td><td>Home espresso owner</td><td>Reply bubble</td><td>Competitor reviews: "weeks old"</td></tr>
-<tr class="r"><td><span class="tick"></span></td><td>C2 · The $6 latte habit</td><td>Remote worker</td><td>UGC talking head</td><td>Interview 5 quote</td></tr>
+<tr><td><span class="tick"></span></td><td>C4 · Check your roast date</td><td>Home espresso owner</td><td>Reply bubble</td><td>Competitor reviews: "weeks old"</td></tr>
+<tr><td><span class="tick"></span></td><td>C2 · The $6 latte habit</td><td>Remote worker</td><td>UGC talking head</td><td>Interview 5 quote</td></tr>
 <tr><td><span class="tick"></span></td><td>C3 · A gift that keeps arriving</td><td>Gift buyer</td><td>Carousel</td><td>2 interviews; seasonal</td></tr>
 </tbody></table></div>
-<div class="act"><span>Approve these picks</span><span>Send back</span><span>Save decision</span></div>
+<div class="act"><span>Approve this pick</span><span>Send back</span><span>Save decision</span></div>
 </div>
 </section>
 <section aria-label="Organic content process">
@@ -233,7 +239,7 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 {
 const D={
 l0:["What","No research step. Used whatever customer notes existed.","Run 1","CRM call summaries, plus assumptions to fill gaps."],
-primary:["What","Customer interviews plus sales calls: won, lost, and stalled (moved forward but didn't buy).","Why","Real buying reasons and objections, in buyers' words. Stalled calls show what's missing at the moment of decision.","How","Five to eight 20-minute interviews, plus two or three calls of each kind. Claude pulls patterns and quotes."],
+primary:["What","Customer interviews plus six sales calls: two won, two lost, and two that moved forward but didn't close.","Why","Real buying reasons and objections, in buyers' words. Stalled calls show what's missing at the moment of decision.","How","Five to eight 20-minute interviews. Claude pulls patterns and quotes."],
 audit:["Get the data","Best: connect the ad account (Atria or Business Manager analyst access). Good: Ads Manager export plus the video files. Extra only: Ad Library link.","What","Hook rate, hold rate, CTR, and cost per result for every ad. Winners and losers watched and tagged.","Why","Repeat what won, drop what lost, fill missing formats. Sets the baseline to beat."],
 pick:["What","You enter your three to five direct competitors.","Why","The system audits their reviews to find where they lose. Run 1 guessed one wrong.","How","Five-minute list at kickoff, with each one's website."],
 scrape:["What","Automatic audit of competitors' one- to three-star reviews on Trustpilot, G2, Google, and Reddit.","Why","Shows where they lose. Their customers' complaints become our hooks.","How","Scraped via Treg, grouped into complaint themes with quotes."],
@@ -247,18 +253,22 @@ l2r:["Source","Reddit, searched via Treg, scored by upvotes.","Run 1","13 thread
 l2a:["Source","Meta Ad Library and Atria.","Run 1","76 ads. One search matched the wrong company."],
 l2o:["Source","Sandcastles: Instagram and TikTok videos at 5x their creator's usual views.","Run 1","302 found, 32 shortlisted."],
 l2v:["Source","Videos pulled via Treg, labeled by Gemini.","Run 1","28 clips, one full match, most labeled \"General.\""],
-r2k:["Change","Search what the buyer types, not their customers.","Why","Shopper volume doesn't predict who buys from us."],
-r2r:["Change","Search where buyers talk: r/PPC, r/facebookads, r/ecommerce.","Why","Buyer questions make hooks. Shopper threads skew results."],
-r2a:["Change","Only the named competitors, used as a check.","Why","Ad libraries are months old and everyone copies them."],
+r2k:["Change","Search volume filtered through the ICP's own words, not ours.","Why","Seller language measures the wrong thing. The ICP's words come from listening, interviews, and calls."],
+r2r:["Layer 2","Targeted searches where each known ICP talks, once checkpoint 1 has set the ICPs.","Why","Layer 1 already looked broadly. This layer adds depth: their questions and objections, word for word."],
+r2a:["Change","Search the Ad Library broadly by keyword. Gemini sorts each ad by whether it fits the ICP and niche, and only matches are kept. Named competitors are one input, not the only one.","Why","Named competitors only was too narrow.","How","Keyword and advertiser searches in the Meta Ad Library and Atria. Gemini labels each ad fit or no fit, with a reason. The expert checks the matches at checkpoint 2."],
 r2o:["Kept","Sandcastles outliers.","Added","Creators the team picks, including outside the niche."],
-r2v:["Change","AI labels each clip; the expert checks the labels.","Why","Run 1 labels were often wrong, and unchecked."],
-cp2:["Expert does","Keeps three to five references, fixes labels, ranks complaints.","Why","AI mislabeled most ads.","Sees","A decision page with each reference and complaint. 20 to 30 minutes."],
+r2v:["Change","AI labels each clip. The expert spot-checks a random sample instead of checking every label.","Status","In progress. Labeling needs work before you scale: below 90% accuracy on the sample, fix the labeling and re-check.","How","The engine picks the random sample and scores the expert's answers."],
+cp2:["Expert does","Keeps three to five references, spot-checks a random sample of labels, ranks complaints.","Why","Checking every label doesn't scale. A sample shows whether the labels can be trusted.","Time","20 to 30 minutes."],
 l3:["What","Scores every combination, picks angles.","Run 1","1,200 combinations to four picks, then straight to scripts."],
-r3:["Change","Buyer-raised angles and complaint matches score higher.","Why","Search demand alone shouldn't carry an angle."],
-kick:["What","Claude asks about the business, offer, customers, proof, ad data, and competitors, one short group at a time, with choices where it can.","Why","Run 1 started without the real business context.","You","About 10 minutes of answers."],
+r3:["Weights","Buyer evidence up to 50 points (10 per interview or call that raised it, up to five). Complaint match 25. Search demand up to 25, but only if at least two buyers raised it.","Then","Multiplied by value, confidence, and awareness, and lowered for angles already run.","Status","In progress: draft numbers until tuned on results."],
+kick:["What","Claude asks about the business, the offer these ads promote, customers, proof, ad data, and competitors, one short group at a time.","Why","Run 1 started without the real business context.","You","About 10 minutes of answers."],
+listen:["What","Searches Reddit and Google around the problem with no ICP filter, and reports which groups of people show up.","Why","The old flow set the ICP before anyone looked outward, so ICPs nobody had tried never surfaced.","Then","New groups go to checkpoint 1 as candidate ICPs. Layer 2 later enriches the ICPs you pick."],
 prod:["Asks","Can anyone be on camera? Who records voice? Can you screen-record or share screenshots? What footage and client clips exist?","Why","Asked at kickoff because it reshapes the whole plan. No one on camera means screen recordings, screenshots, and text-led video instead.","How","Answers become a production profile. The AI only plans what's on it, and concepts you can't produce are blocked."],
 matrix:["What","Five to 10 distinct concepts, each with avatar, desire, format, and messenger.","Why","Meta treats look-alike ads as one ad. Diversity reaches new people.","How","meta-ad-concepts, steps three to five, plus the diversity test."],
-cp3:["Expert and founder do","Pick two or three concepts to test.","Why","Someone asks: would this stop a founder scrolling?","Sees","A decision page: score chart, concept table, top picks pre-ticked. 20 minutes."],
+cp3:["Expert and founder do","Pick one concept and its one reference asset.","Why","VideoClaw needs one narrow direction, not a pile of data.","Time","20 minutes."],
+shortlist:["What","Two or three candidate concepts, each matched to one reference asset from checkpoint 2, with a draft hook.","Rule","Closest to buying, strongest proof, fewest beliefs to shift, easiest to produce."],
+vbrief:["What","One brief VideoClaw can act on: one video concept, one reference asset to model, the script wording, and which skill to apply (concepts or copy).","Why","Right now VideoClaw gets lots of enriched data with no narrow direction.","Plus","The offer, the proof to show, production notes, and target length."],
+lchoose:["What happened","Picks went from scores straight to scripts, with no single brief."],
 l4:["What","Cited thread and demo per pick. Stops before scripts."],
 assets:["What","Founder takes, client clips, screen recordings, organic winners.","Why","Run 1's AI tool invented missing footage.","How","Checklist per concept. Missing means record it or cut it."],
 l5:["What","Full scripts with timed voiceover.","Problem","Read like written copy."],

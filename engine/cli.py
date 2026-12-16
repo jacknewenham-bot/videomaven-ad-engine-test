@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import ads_audit, costs, diversity, doctor, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, listening, spotcheck, costs, diversity, doctor, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -60,9 +60,15 @@ def main(argv=None) -> int:
     s = sub.add_parser("cost", help="Log a paid data call"); s.add_argument("folder")
     s.add_argument("--provider", required=True); s.add_argument("--tool", required=True); s.add_argument("--usd", type=float, required=True); s.add_argument("--note", default="")
     s = sub.add_parser("audit", help="Audit your own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0); s.add_argument("--out", default="")
+    s = sub.add_parser("adfit", help="Keep only competitor ads that fit the ICP and niche"); s.add_argument("csv"); s.add_argument("--named", default="", help="File listing the named competitors, one per line"); s.add_argument("--out", default="")
+    s = sub.add_parser("spotcheck", help="Sample AI video labels for the expert, or score a filled sample")
+    s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--n", type=int, default=0); s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--score", action="store_true", help="Score a filled spot-check sheet")
+    s = sub.add_parser("listen", help="Open social listening: which groups show up around the problem"); s.add_argument("csv"); s.add_argument("--known", default="", help="Comma-separated known ICPs"); s.add_argument("--out", default="")
+    s = sub.add_parser("brief", help="Build the single VideoClaw brief from brief.json"); s.add_argument("folder"); s.add_argument("json")
     s = sub.add_parser("themes", help="Group reviews into themes"); s.add_argument("csv"); s.add_argument("--out", default="")
     s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category"); s.add_argument("--positive", action="store_true", help="Own reviews: keep 4 and 5 stars, find where you win")
-    s = sub.add_parser("score", help="Rank angles from a CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20)
+    s = sub.add_parser("score", help="Rank angles from a CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20); s.add_argument("--explain", action="store_true", help="Show the points behind each score")
     s = sub.add_parser("production", help="Show the production questions, or the limits for a profile"); s.add_argument("profile", nargs="?", default="")
     s = sub.add_parser("feasible", help="Check concepts against the production profile"); s.add_argument("concepts"); s.add_argument("profile")
     s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
@@ -130,12 +136,31 @@ def main(argv=None) -> int:
             print(f"Logged ${a.usd:.4f}. Run total: ${total:.2f}")
         elif a.cmd == "audit":
             _write_or_print(ads_audit.to_markdown(ads_audit.audit(ads_audit.load(a.csv), a.min_spend)), a.out)
+        elif a.cmd == "adfit":
+            named = [l.strip("-* ").split(",")[0].strip() for l in Path(a.named).read_text().splitlines() if l.strip() and not l.startswith("#")] if a.named else []
+            _write_or_print(adfit.to_markdown(adfit.sort(adfit.load(a.csv), named)), a.out)
+        elif a.cmd == "spotcheck":
+            if a.score:
+                r = spotcheck.score(a.csv)
+                print(spotcheck.verdict(r))
+                return 0 if r["passes"] else 1
+            out = a.out or str(Path(a.csv).with_name("spotcheck.csv"))
+            picked = spotcheck.sample(a.csv, out, a.n, a.seed)
+            print(f"Spot-check sheet with {len(picked)} random clips: {out}\nThe expert marks each 'correct' yes or no, then: python -m engine spotcheck {out} --score")
+        elif a.cmd == "listen":
+            _write_or_print(listening.to_markdown(listening.groups(listening.load(a.csv), [k for k in a.known.split(",") if k.strip()])), a.out)
+        elif a.cmd == "brief":
+            print(f"VideoClaw brief: {brief.build(a.folder, a.json)}")
         elif a.cmd == "themes":
             tm = json.loads(Path(a.themes).read_text()) if a.themes else (reviews.WIN_THEMES if a.positive else None)
             _write_or_print(reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive), a.out)
         elif a.cmd == "score":
+            print(f"Scoring weights: {scoring.STATUS}. Buyer evidence up to 50, complaint match 25, demand up to 25 (only with 2+ buyer mentions).")
             for r in scoring.rank_file(a.csv)[: a.top]:
                 print(f"{r['score']:6}  {r.get('id', '')}  {r.get('avatar', '')} / {r.get('awareness', '')}  {r.get('angle', '')}")
+                if a.explain:
+                    x = scoring.explain(r)
+                    print(f"        buyer {x['buyer']} + complaint {x['complaint']} + demand {x['demand']}{'' if x['demand_counted'] else ' (not counted: below buyer bar)'} = {x['points']} x {x['multiplier']}")
         elif a.cmd == "production":
             if a.profile:
                 print(production.limits_text(production.load(a.profile)))

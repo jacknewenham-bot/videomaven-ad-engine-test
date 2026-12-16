@@ -1,0 +1,6 @@
+id,advertiser,source,url,text,fit_icp,fit_niche,reason
+M1,Brand A,Meta Ad Library,https://example.com/a1,Fresh beans every month for home espresso,yes,yes,Home espresso owners buying beans by subscription
+M2,Big Grocery,Meta Ad Library,https://example.com/a2,Weekly specials on snacks,no,no,Grocery deals for general shoppers
+M3,Brand B,Meta Ad Library,https://example.com/a3,Cafe coffee at your desk,yes,yes,Remote workers replacing cafe runs
+M4,Espresso Gear Co,Atria,https://example.com/a4,Grinders built for home baristas,yes,no,Same buyer but sells equipment not beans
+M5,Brand C,Meta Ad Library,https://example.com/a5,Gift a coffee subscription,,,

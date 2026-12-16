@@ -7,10 +7,10 @@ See the process, original vs proposed: open `docs/process.html` in a browser.
 ## How a run feels
 
 1. You say: "Run the ad-engine skill for runs/my-brand."
-2. Claude asks the kickoff questions, a few at a time: the business, **what you can film and record**, customers, proof, ad data, competitors.
+2. Claude asks the kickoff questions, a few at a time: the business, **the offer these ads promote**, **what you can film and record**, customers, proof, ad data, competitors.
 3. At every stage Claude tells you where you are, what happens next, and what it needs from you. Then it runs the work and shows you the result.
 4. At every checkpoint you get a decision page (options, evidence, recommendations pre-ticked) and answer in the chat.
-5. `runs/my-brand/journey.html` updates after every step: a map of all seven phases, what's done, what's next, and every place you come in.
+5. `runs/my-brand/journey.html` updates after every step: a map of all eight phases, what's done, what's next, and every place you come in.
 6. You end with a plan, filmable scripts, and captioned first cuts in 9:16 and 4:5.
 
 Stop any time. Next session, Claude picks up where you left off.
@@ -23,37 +23,43 @@ flowchart TD
     K{{Kickoff interview}} --> PR{{Production check: can you film, record, screen-record?}}
   end
   subgraph P2[2. Research]
-    A[Primary research: customer interviews + sales calls] --> AA[Own ads audit]
+    OL[Layer 1: open social listening, no ICP filter] --> A[Primary research: customer interviews + sales calls]
+    A --> AA[Own ads audit]
     AA --> C{{You enter your direct competitors}}
     C --> D[Competitors' negative reviews: where they lose]
     D --> D2[Your own reviews: where you win]
     D2 --> E[meta-ad-concepts: building blocks]
   end
   subgraph P3[3. Strategy]
-    CP1{{Checkpoint 1: founder}} --> F[Plan the research]
-    F --> G[Evidence: keywords, Reddit, competitor ads, outlier videos, video review]
-    G --> CP2{{Checkpoint 2: ads expert}}
+    CP1{{Checkpoint 1: founder}} --> F[Plan layer 2]
+    F --> G[Layer 2, enrich known ICPs: keywords in ICP words, Reddit, broad competitor ads sorted for ICP fit, outlier videos, video review]
+    G --> CP2{{Checkpoint 2: ads expert, spot-check labels}}
     CP2 --> H[Rank angles]
   end
   subgraph P4[4. Concepts]
-    I[meta-ad-concepts: concept matrix + diversity + feasibility] --> CP3{{Checkpoint 3: pick what to test}}
+    I[meta-ad-concepts: concept matrix + diversity + feasibility]
   end
-  subgraph P5[5. Scripts]
+  subgraph P5[5. Choose what to test]
+    SL[Shortlist 2 or 3, one reference each] --> CP3{{Checkpoint 3: pick one}}
+    CP3 --> VB[VideoClaw brief: one concept, one reference, script wording, skill]
+  end
+  subgraph P6[6. Scripts]
     J[Gather real assets] --> L[meta-ad-copy: hooks, scripts, ad copy]
     L --> V[Vale linters: ai-tells, Fiction, Voices, AvoidAIWriting]
     V --> CP4{{Checkpoint 4: script review}}
   end
-  subgraph P6[6. Video]
+  subgraph P7[7. Video]
     R{{Record with real people}} --> X[First cut: 9:16 and 4:5 with captions]
     X --> CP5{{Checkpoint 5: cut review}}
   end
-  subgraph P7[7. Launch]
+  subgraph P8[8. Launch]
     N{{Launch: one campaign per concept}} --> CP6{{Checkpoint 6: weekly results}}
   end
-  PR --> A
+  PR --> OL
   E --> CP1
   H --> I
-  CP3 --> J
+  I --> SL
+  VB --> J
   CP4 --> R
   CP5 --> N
   CP6 -.-> A
@@ -82,7 +88,9 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 - `journey.html`: the visual map of the run, rebuilt after every step
 - `reviews/<checkpoint>.html`: a decision page per checkpoint
 - `research/`: primary research, the ads audit, where competitors lose, where you win, evidence, and ranked angles
+- `research/listening.md`: which groups of people talk about the problem, including new ones
 - `concepts.json`: five to 10 distinct, producible concepts
+- `videoclaw-brief.md`: the single brief VideoClaw acts on: one concept, one reference asset, the script wording, and which skill to apply
 - `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description
 - `cuts/<concept>-9x16.mp4`, `-4x5.mp4`, `.srt`: captioned first cuts from real footage
 - `plan.md`: everything above in one document
@@ -101,10 +109,14 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 | `decide RUN cpN --approve --picks C1,C4 --notes "why"` | Record a decision (or `--reject`, or a decision file) |
 | `reopen RUN STAGE` | Send a stage back |
 | `cost RUN --provider --tool --usd` | Log a paid data call |
+| `adfit competitor-ads.csv --named competitors.md` | Keep only competitor ads that fit the ICP and niche |
 | `audit ads-export.csv` | Score your own ads: winners, losers, baseline |
 | `themes reviews.csv` | Competitors' negative reviews: where they lose |
 | `themes own-reviews.csv --positive` | Your positive reviews: where you win |
-| `score angles.csv` | Rank angles |
+| `listen listening.csv --known ...` | Open social listening: which groups show up, which are new |
+| `spotcheck video-labels.csv` | Random sample of AI labels for the expert; `--score` reports accuracy |
+| `score angles.csv --explain` | Rank angles, showing the points (weights in progress) |
+| `brief RUN brief.json` | Write the single VideoClaw brief |
 | `production [profile.json]` | The production questions, or the limits to give the AI |
 | `feasible concepts.json profile.json` | Flag concepts you can't produce |
 | `diversity concepts.json` | Run the concept diversity test |
@@ -117,10 +129,12 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 | Skill | Use |
 | --- | --- |
 | `ad-engine` | Guides the whole run, step by step |
+| `social-listening` | Layer one: open listening on Reddit and Google, no ICP filter |
 | `customer-research` | Primary research: customer interviews and sales calls (won, lost, and stalled) |
 | `own-ads-audit` | Your own campaigns, videos, and performance |
 | `competitor-reviews` | Review audit: where competitors lose, where you win |
-| `opportunity-research` | Keywords (DataForSEO), Reddit, competitor ads (Meta Ad Library, Atria), outlier videos (Sandcastles), video review (Gemini), ranking |
+| `opportunity-research` | Layer two, enrich known ICPs: keywords in the ICP's words (DataForSEO), Reddit, broad competitor ads sorted for ICP fit (Meta Ad Library, Atria, Gemini), outlier videos (Sandcastles), video review with spot checks, ranking |
+| `choose-test` | Shortlist, pick one, and write the VideoClaw brief |
 | `meta-ad-concepts` | Building blocks and the concept matrix |
 | `meta-ad-copy` | Hooks, scripts, and ad copy |
 | `script-lint` | The four Vale linters |

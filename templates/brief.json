@@ -1,0 +1,11 @@
+{
+  "concept": {"id": "C1", "angle": "One-line angle", "avatar": "", "awareness": "problem", "desire": "", "format": "", "messenger": ""},
+  "offer": "What this ad promotes: product, price, and any guarantee",
+  "reference": {"url": "https://", "advertiser": "", "what_to_model": "Structure, pacing, opening", "what_not_to_copy": "Their words, footage, and branding"},
+  "script": {"hook": "First line, in buyer words", "lines": ["Problem, in their words", "Proof", "Way out"], "cta": "The offer and what to do next"},
+  "skill": "meta-ad-copy",
+  "skill_reason": "Concept is set; write the script and ad copy",
+  "production": "Who's on camera, voice, footage, from production.json",
+  "proof": "",
+  "length": "20 seconds"
+}

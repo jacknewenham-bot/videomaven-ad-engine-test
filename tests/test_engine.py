@@ -115,7 +115,7 @@ def test_review_page_renders_recommendations_and_escapes(tmp_path):
     proposal["options"][0]["title"] = "<script>alert(1)</script>"
     html = review_page.render(proposal)
     assert "Recommended" in html and "<script>alert(1)</script>" not in html.split('id="proposal"')[0]
-    assert html.count("' checked>") == 3
+    assert html.count("' checked>") == 1  # one concept recommended
 
 
 def test_cli_review_and_decide(tmp_path, capsys):
@@ -232,7 +232,7 @@ def test_decide_with_flags_and_cost_log(tmp_path):
 
 
 def test_prior_concepts_lower_the_score():
-    base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 4, "confidence": 0.7, "demand": 50}
+    base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 4, "confidence": 0.7, "demand": 50, "buyer_mentions": 3}
     assert scoring.score_angle(dict(base, prior=1)) < scoring.score_angle(base)
 
 
@@ -258,3 +258,69 @@ def test_edit_builds_both_formats(tmp_path):
 def test_every_skill_is_linked_for_claude_code():
     for skill in (ROOT / "skills").iterdir():
         assert (ROOT / ".claude" / "skills" / skill.name / "SKILL.md").exists(), skill.name
+
+
+def test_adfit_keeps_only_icp_and_niche_matches():
+    from engine import adfit
+    result = adfit.sort(adfit.load(SAMPLE / "research" / "competitor-ads.csv"), ["Brand A", "Brand B", "Brand C"])
+    assert [a["id"] for a in result["kept"]] == ["M1", "M3"]
+    assert [a["id"] for a in result["dropped"]] == ["M2", "M4"]
+    assert [a["id"] for a in result["unlabeled"]] == ["M5"]
+    assert result["named_kept"] == 2
+    assert "Label these before checkpoint 2: M5" in adfit.to_markdown(result)
+
+
+
+def test_listening_surfaces_new_groups():
+    from engine import listening
+    rows = listening.groups(listening.load(SAMPLE / "research" / "listening.csv"), ["home espresso owner", "remote worker"])
+    new = {r["group"] for r in rows if not r["known"]}
+    assert new == {"office manager", "new parent"}
+    assert "New groups worth a look" in listening.to_markdown(rows)
+
+
+def test_listening_comes_first_and_choose_section_sits_between_rank_and_scripts():
+    ids = [s.id for s in STAGES]
+    assert ids.index("production") < ids.index("listening") < ids.index("primary-research") < ids.index("building-blocks")
+    assert ids.index("concepts") < ids.index("shortlist") < ids.index("cp3") < ids.index("brief") < ids.index("assets")
+
+
+def test_videoclaw_brief_has_one_of_everything(tmp_path):
+    from engine import brief
+    good = json.loads((SAMPLE / "brief.json").read_text())
+    out = brief.build(tmp_path, SAMPLE / "brief.json").read_text()
+    for part in ("1. The video concept", "2. The reference to model", "3. Script wording", "4. Skill to apply", "Offer:"):
+        assert part in out
+    bad = dict(good, skill="anything", reference=[good["reference"], good["reference"]])
+    assert brief.validate(bad)
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(bad))
+    with pytest.raises(ValueError):
+        brief.build(tmp_path, path)
+
+
+def test_spotcheck_samples_and_scores(tmp_path):
+    import csv
+    from engine import spotcheck
+    sheet = tmp_path / "sc.csv"
+    picked = spotcheck.sample(SAMPLE / "research" / "video-labels.csv", sheet, seed=3)
+    assert len(picked) == 10
+    rows = list(csv.DictReader(sheet.open()))
+    for i, r in enumerate(rows):
+        r["correct"] = "yes" if i < 8 else "no"
+    with sheet.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    result = spotcheck.score(sheet)
+    assert result["accuracy"] == 0.8 and not result["passes"]
+    assert "needs work before you scale" in spotcheck.verdict(result)
+
+
+def test_scoring_weights_are_visible_and_demand_needs_buyer_evidence():
+    base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 5, "confidence": 1, "demand": 100, "buyer_mentions": 1, "complaint_match": 0}
+    x = scoring.explain(base)
+    assert x["demand"] == 0 and not x["demand_counted"]
+    y = scoring.explain(dict(base, buyer_mentions=2))
+    assert y["demand"] == 25 and y["buyer"] == 20
+    assert scoring.STATUS == "in progress"

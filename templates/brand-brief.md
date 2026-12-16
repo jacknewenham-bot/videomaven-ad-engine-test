@@ -6,7 +6,8 @@ Fill in what you know. Mark anything unconfirmed with (unconfirmed).
 - What you sell, in one plain sentence:
 - Website:
 - Market and language:
-- Price and offer (what someone gets, for how much, and any guarantee):
+- The offer these ads promote (one per run):
+- Price and terms (what someone gets, for how much, and any guarantee):
 - The next step you want from an ad (book a call, buy, start a trial, sign up):
 
 ## Who buys

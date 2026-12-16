@@ -39,38 +39,46 @@ The engine blocks every step past an undecided checkpoint. Never work around it.
 
 ### Phase 2. Research
 
-- **`primary-research`**: follow `skills/customer-research`. If they have no interviews yet, give them `templates/interview-guide.md` and pause until they do. Ask for two or three sales calls of each kind: won, lost, and stalled.
+- **`listening`** (layer one, fuzzy): follow `skills/social-listening`. Search Reddit and Google around the problem with no ICP filter, then show which groups of people show up, and flag the new ones.
+
+- **`primary-research`**: follow `skills/customer-research`. If they have no interviews yet, give them `templates/interview-guide.md` and pause until they do. Ask for six sales calls: two won, two lost, and two that moved forward but didn't close.
 - **`ads-audit`**: follow `skills/own-ads-audit`. Ask how they'll share ad data, best option first. Run `python -m engine audit ...`, then show winners and losers in a small table. Skip with a note if they've never run ads.
 - **`competitors`**: ask for three to five direct competitors with websites. Never guess.
 - **`reviews`** and **`own-reviews`**: follow `skills/competitor-reviews`. Both run automatically. Show the top three themes from each: where they lose and where you win.
-- **`building-blocks`**: run `skills/meta-ad-concepts` steps 1 and 2 on everything above, within the production limits.
+- **`building-blocks`**: run `skills/meta-ad-concepts` steps 1 and 2 on everything above, within the production limits. Include any new groups from listening as candidate avatars.
 
 ### Phase 3. Strategy
 
-- **`cp1`**: founder approves avatars, value scores, and the offer.
-- **`plan`** and **`evidence`**: follow `skills/opportunity-research`. Get budget approval first. Show what you found per source.
-- **`cp2`**: ads expert keeps references, fixes labels, and ranks complaints and wins.
-- **`rank`**: `python -m engine score RUN/research/angles.csv`. Show the top five.
+- **`cp1`**: founder approves avatars (known and any new ones from listening), value scores, and the offer.
+- **`plan`** and **`evidence`** (layer two: enrich known ICPs): follow `skills/opportunity-research`. Get budget approval first. Search volume through the ICP's own words; a broad competitor ad search sorted by Gemini for ICP fit (`python -m engine adfit`); video labels with a spot-check sample. Show what you found per source.
+- **`cp2`**: ads expert keeps references, spot-checks a random sample of labels (`python -m engine spotcheck`), and ranks complaints and wins.
+- **`rank`**: `python -m engine score RUN/research/angles.csv --explain`. Show the top five with their points, and say the weights are still in progress.
 
 ### Phase 4. Concepts
 
 - **`concepts`**: run `skills/meta-ad-concepts` steps 3 to 5. Then `python -m engine diversity RUN/concepts.json` and `python -m engine feasible RUN/concepts.json RUN/production.json`. Fix every gap, variation, or blocked concept before moving on.
-- **`cp3`** (must have): expert and founder pick two or three concepts to test.
 
-### Phase 5. Scripts
+### Phase 5. Choose what to test
 
-- **`assets`**: for each picked concept, go through `templates/asset-checklist.md` with them: what exists, and what they'll record. Save `RUN/assets.md`.
+Follow `skills/choose-test`. This phase narrows everything to one brief VideoClaw can act on.
+- **`shortlist`**: two or three candidates, each matched to one reference asset, with a draft hook.
+- **`cp3`** (must have): expert and founder pick one concept and its reference.
+- **`brief`**: one concept, one reference asset, the script wording, and which skill to apply. `python -m engine brief RUN RUN/brief.json` writes `RUN/videoclaw-brief.md`.
+
+### Phase 6. Scripts
+
+- **`assets`**: for the picked concept, go through `templates/asset-checklist.md` with them: what exists, and what they'll record. Save `RUN/assets.md`.
 - **`copy`**: follow `skills/meta-ad-copy` within the production limits. Write on-camera questions first. One file per concept at `RUN/scripts/<id>.md` using `templates/script.md`.
 - **`lint`**: follow `skills/script-lint` (four Vale linters, up to three passes).
 - **`cp4`** (must have): script review before anyone films.
 
-### Phase 6. Video
+### Phase 7. Video
 
 - **`record`**: give them a shot list per approved script: the hooks to film, the questions to answer, and the screen recordings to capture. Ask them to put files in `RUN/footage/`. Pause until they confirm.
 - **`edit`**: follow `skills/video-edit`. Build a cut list per script and run `python -m engine edit RUN RUN/cuts/<id>.json`. Point them to the 9:16 and 4:5 files.
 - **`cp5`** (must have): cut review, sound off and on.
 
-### Phase 7. Launch
+### Phase 8. Launch
 
 - **`launch`**: give them, per concept, the campaign name, ad names, primary text, headlines, descriptions, and CTA, ready to paste. One campaign per concept.
 - **`cp6`**: weekly. Ask for results, compare with the audit baseline, and recommend scale, fix, or stop per concept.
