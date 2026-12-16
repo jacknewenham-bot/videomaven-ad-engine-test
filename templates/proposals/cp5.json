@@ -1,0 +1,47 @@
+{
+  "checkpoint": "cp5",
+  "question": "What should we do with each live concept this week?",
+  "path": [
+    {
+      "step": "Live campaigns",
+      "detail": "N concepts, N days"
+    },
+    {
+      "step": "Baseline",
+      "detail": "cost per result, hook rate, hold rate from the audit"
+    }
+  ],
+  "columns": [
+    "spend",
+    "cost per result",
+    "hook rate",
+    "hold rate",
+    "action"
+  ],
+  "pick": {
+    "min": 0,
+    "max": 10
+  },
+  "options": [
+    {
+      "id": "C1",
+      "title": "Concept one-line angle",
+      "score": 0,
+      "recommended": true,
+      "why": "Beats baseline on cost per result",
+      "fields": {
+        "spend": "",
+        "cost per result": "",
+        "hook rate": "",
+        "hold rate": "",
+        "action": "scale / iterate / stop"
+      },
+      "evidence": [
+        "Ads Manager, last 7 days"
+      ]
+    }
+  ],
+  "notes": [
+    "Ticked means: do the recommended action."
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "checkpoint": "cp3",
+  "question": "Which concepts should we test first?",
+  "path": [
+    {
+      "step": "Angles ranked",
+      "detail": "N angles"
+    },
+    {
+      "step": "Concept matrix",
+      "detail": "N concepts, diversity test passed"
+    },
+    {
+      "step": "Production check",
+      "detail": "all concepts producible"
+    }
+  ],
+  "columns": [
+    "avatar",
+    "desire",
+    "awareness",
+    "format",
+    "messenger",
+    "proof",
+    "production"
+  ],
+  "pick": {
+    "min": 2,
+    "max": 3
+  },
+  "options": [
+    {
+      "id": "C1",
+      "title": "One-line angle",
+      "score": 0,
+      "recommended": true,
+      "why": "Closest to buying, strongest proof, fewest beliefs to shift",
+      "risks": "",
+      "fields": {
+        "avatar": "",
+        "desire": "",
+        "awareness": "",
+        "format": "",
+        "messenger": "",
+        "proof": "",
+        "production": ""
+      },
+      "evidence": [
+        "Interview N: \"quote\"",
+        "Win theme: \"quote\""
+      ]
+    }
+  ],
+  "notes": []
+}

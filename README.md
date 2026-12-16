@@ -60,21 +60,19 @@ The reviewer adjusts, adds a one-line reason, and downloads a decision file. Rea
 
 ## Quick start
 
-Needs Python 3.10 or later. No other packages for the engine.
+Needs Python 3.10 or later. The engine has no other dependencies.
 
 ```bash
-git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test && cd videomaven-ad-engine-test
-python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell" --market US
-python -m engine status runs/my-brand
+git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test
+cd videomaven-ad-engine-test
+./setup.sh                 # installs Vale if it can, syncs styles, checks your setup
+./examples/demo.sh         # walks every stage with a fictional brand
+python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
 ```
 
-Then ask Claude: "Run the ad-engine skill for runs/my-brand." It stops at each checkpoint for you.
+Fill in `runs/my-brand/brand.md`, then open the folder in Claude Code and say: "Run the ad-engine skill for runs/my-brand." Claude stops at each checkpoint and gives you a decision page to open.
 
-Try the sample decision page (fictional brand):
-
-```bash
-python -m engine review examples/sample cp3   # then open examples/sample/reviews/cp3.html
-```
+Full setup, including which tools to connect and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
 
 ## Writing check (Vale)
 
@@ -96,7 +94,8 @@ python -m engine lint examples/sample/scripts/C1.md
 
 | Command | What it does |
 | --- | --- |
-| `init RUN --brand --offer --market` | Start a run |
+| `doctor` | Check your setup and say what's missing |
+| `init RUN --brand --offer --market` | Start a run, with starter brand.md and production.json |
 | `status RUN` | Show every stage and what's next |
 | `done RUN STAGE` | Mark a step done (blocked past unapproved checkpoints) |
 | `review RUN cpN` | Build the decision page from `RUN/proposals/cpN.json` |

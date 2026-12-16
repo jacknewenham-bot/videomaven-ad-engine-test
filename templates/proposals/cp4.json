@@ -1,0 +1,52 @@
+{
+  "checkpoint": "cp4",
+  "question": "Which scripts are ready to film?",
+  "path": [
+    {
+      "step": "Concepts picked",
+      "detail": "N at checkpoint 3"
+    },
+    {
+      "step": "Scripts written",
+      "detail": "N scripts"
+    },
+    {
+      "step": "Vale linter",
+      "detail": "N alerts left after three passes"
+    }
+  ],
+  "columns": [
+    "length",
+    "best hook",
+    "proof",
+    "lint alerts left",
+    "production"
+  ],
+  "pick": {
+    "min": 1,
+    "max": 10
+  },
+  "options": [
+    {
+      "id": "C1",
+      "title": "Concept one-line angle",
+      "score": 0,
+      "recommended": true,
+      "why": "Why it's ready",
+      "risks": "Lines to watch when filming",
+      "fields": {
+        "length": "20s",
+        "best hook": "",
+        "proof": "",
+        "lint alerts left": "0",
+        "production": "who's on camera, voice, footage"
+      },
+      "evidence": [
+        "Script: RUN/scripts/C1.md"
+      ]
+    }
+  ],
+  "notes": [
+    "Read each script aloud before approving."
+  ]
+}

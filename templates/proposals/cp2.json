@@ -1,0 +1,55 @@
+{
+  "checkpoint": "cp2",
+  "question": "Which references and complaints should shape the concepts?",
+  "path": [
+    {
+      "step": "Keywords",
+      "detail": "N terms, source and market"
+    },
+    {
+      "step": "Communities",
+      "detail": "N threads"
+    },
+    {
+      "step": "Competitor ads",
+      "detail": "N ads"
+    },
+    {
+      "step": "Outlier videos",
+      "detail": "N found, N reviewed"
+    }
+  ],
+  "columns": [
+    "type",
+    "format",
+    "hook",
+    "label",
+    "source"
+  ],
+  "pick": {
+    "min": 3,
+    "max": 8
+  },
+  "options": [
+    {
+      "id": "R1",
+      "title": "Reference ad or video, or a complaint theme",
+      "score": 0,
+      "recommended": true,
+      "why": "What to borrow, or why this complaint matters",
+      "fields": {
+        "type": "reference or complaint",
+        "format": "",
+        "hook": "",
+        "label": "avatar / awareness / desire",
+        "source": "link"
+      },
+      "evidence": [
+        "Link and view count, or review quotes"
+      ]
+    }
+  ],
+  "notes": [
+    "Fix any wrong labels in your reason. Flag formats we're missing."
+  ]
+}

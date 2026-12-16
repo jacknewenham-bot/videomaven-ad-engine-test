@@ -123,7 +123,7 @@ def test_cli_review_and_decide(tmp_path, capsys):
     assert main(["init", str(folder), "--brand", "B"]) == 0
     run = Run(folder)
     _finish_until(run, "cp3")
-    (folder / "proposals").mkdir()
+    (folder / "proposals").mkdir(exist_ok=True)
     (folder / "proposals" / "cp3.json").write_text((SAMPLE / "proposals" / "cp3.json").read_text())
     assert main(["review", str(folder), "cp3"]) == 0
     assert (folder / "reviews" / "cp3.html").exists()
@@ -181,3 +181,20 @@ def test_own_reviews_find_where_we_win():
 def test_review_stages_in_order():
     ids = [s.id for s in STAGES]
     assert ids.index("competitors") < ids.index("reviews") < ids.index("own-reviews") < ids.index("building-blocks")
+
+
+def test_doctor_reports_and_init_creates_starter_files(tmp_path, capsys):
+    from engine import doctor
+    statuses = {item: status for status, item, _ in doctor.checks()}
+    assert statuses["Python 3.10+"] == "ok"
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "Acme"]) == 0
+    assert "Acme" in (folder / "brand.md").read_text()
+    assert (folder / "production.json").exists() and (folder / "proposals").is_dir()
+
+
+def test_every_checkpoint_has_a_renderable_starter_proposal():
+    for cp in ("cp1", "cp2", "cp3", "cp4", "cp5"):
+        proposal = json.loads((ROOT / "templates" / "proposals" / f"{cp}.json").read_text())
+        assert proposal["checkpoint"] == cp
+        assert "Recommended" in review_page.render(proposal)

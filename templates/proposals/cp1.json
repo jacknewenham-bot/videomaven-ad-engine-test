@@ -1,0 +1,53 @@
+{
+  "checkpoint": "cp1",
+  "question": "Which avatars should we build ads for?",
+  "path": [
+    {
+      "step": "Primary research",
+      "detail": "N interviews, N calls (won, lost, stalled)"
+    },
+    {
+      "step": "Own ads audit",
+      "detail": "N ads, winners and losers"
+    },
+    {
+      "step": "Review audit",
+      "detail": "N complaint themes, N win themes"
+    }
+  ],
+  "columns": [
+    "problem",
+    "awareness",
+    "value",
+    "beliefs to shift",
+    "offer"
+  ],
+  "pick": {
+    "min": 2,
+    "max": 4
+  },
+  "options": [
+    {
+      "id": "A1",
+      "title": "Avatar name and use case",
+      "score": 0,
+      "recommended": true,
+      "why": "Why this avatar: who raised it and how often",
+      "risks": "What could go wrong",
+      "fields": {
+        "problem": "",
+        "awareness": "problem",
+        "value": "1 to 5",
+        "beliefs to shift": "",
+        "offer": ""
+      },
+      "evidence": [
+        "Interview N: \"quote\"",
+        "Call N (won): reason"
+      ]
+    }
+  ],
+  "notes": [
+    "Value scores drive every ranking after this. Adjust any that look wrong."
+  ]
+}

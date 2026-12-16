@@ -11,8 +11,9 @@ All commands run from the repo root. `RUN` is the run folder, for example `runs/
 
 ## 0. Start
 
+0. Run `python -m engine doctor`. Tell the user about any FAIL or WARN item and its fallback before starting.
 1. Fill in `templates/brand-brief.md` with the user, or from their site and notes, and save it as `RUN/brand.md`. Ask only for what you can't find. Mark anything unconfirmed.
-2. `python -m engine init RUN --brand "Name" --offer "The offer" --market US`
+2. `python -m engine init RUN --brand "Name" --offer "The offer" --market US` (creates `RUN/brand.md`, `RUN/production.json`, and the folders; skip step 1's save if init made brand.md, and fill that file instead).
 3. Check `python -m engine status RUN` after every step. It tells you what's next and blocks anything past an unapproved checkpoint.
 
 ## 1. Research inputs
@@ -31,7 +32,7 @@ Then run `skills/meta-ad-concepts` steps 1 and 2 on everything above, including 
 
 ## 2. Checkpoint 1: founder approves the building blocks
 
-Write `RUN/proposals/cp1.json` (format in `templates/proposals/`). Options are the avatars, each with its problem, awareness, value score (1 to 5), and the evidence behind it. Recommend the ones with the strongest buyer evidence. Then:
+Write `RUN/proposals/cp1.json`, starting from `templates/proposals/cp1.json` (every checkpoint has a starter file there). Options are the avatars, each with its problem, awareness, value score (1 to 5), and the evidence behind it. Recommend the ones with the strongest buyer evidence. Then:
 
 `python -m engine review RUN cp1`
 

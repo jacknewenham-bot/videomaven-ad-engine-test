@@ -5,8 +5,26 @@ import json
 import sys
 from pathlib import Path
 
-from . import ads_audit, diversity, export, lint, production, review_page, reviews, scoring
+from . import ads_audit, doctor, diversity, export, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
+
+
+TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
+
+
+def starter_files(folder: Path, brand: str) -> list:
+    """Copy the files a run starts from into the run folder."""
+    copied = []
+    pairs = [("brand-brief.md", "brand.md"), ("production-profile.json", "production.json")]
+    for src, dst in pairs:
+        target = folder / dst
+        if not target.exists() and (TEMPLATES / src).exists():
+            text = (TEMPLATES / src).read_text().replace("<brand name>", brand)
+            target.write_text(text)
+            copied.append(dst)
+    for sub in ("research", "proposals", "reviews", "scripts", "decisions"):
+        (folder / sub).mkdir(parents=True, exist_ok=True)
+    return copied
 
 
 def main(argv=None) -> int:
@@ -15,6 +33,8 @@ def main(argv=None) -> int:
 
     s = sub.add_parser("init", help="Start a run for a brand")
     s.add_argument("folder"); s.add_argument("--brand", required=True); s.add_argument("--offer", default=""); s.add_argument("--market", default="US")
+
+    sub.add_parser("doctor", help="Check your setup and say what's missing")
 
     s = sub.add_parser("status", help="Show every stage and what's next"); s.add_argument("folder")
 
@@ -44,9 +64,13 @@ def main(argv=None) -> int:
 
     a = p.parse_args(argv)
     try:
+        if a.cmd == "doctor":
+            return doctor.report()
         if a.cmd == "init":
             Run.init(a.folder, a.brand, a.offer, a.market)
-            print(f"Run started in {a.folder}. Next: python -m engine status {a.folder}")
+            copied = starter_files(Path(a.folder), a.brand)
+            print(f"Run started in {a.folder}. Starter files: {', '.join(copied)}")
+            print(f"Next: fill in {a.folder}/brand.md, then ask Claude to run the ad-engine skill for {a.folder}.")
         elif a.cmd == "status":
             run = Run(a.folder)
             for stage, status in run.status():
