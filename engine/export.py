@@ -40,7 +40,7 @@ def build(run_folder) -> Path:
             parts.append(f"| {s.name} | {st.get('status', '')} | {st.get('reviewer', '')} | {', '.join(st.get('picks', []))} | {st.get('notes', '')} |")
     parts.append("")
 
-    for title, rel in (("Brand brief", "brand.md"), ("Building blocks", "research/building-blocks.md"), ("Competitor complaints", "research/complaints.md")):
+    for title, rel in (("Brand brief", "brand.md"), ("Building blocks", "research/building-blocks.md"), ("Where competitors lose", "research/complaints.md"), ("Where we win", "research/wins.md")):
         body = _read(folder / rel)
         if body:
             parts += [f"## {title}", "", body.split("\n", 1)[-1] if body.startswith("# ") else body, ""]

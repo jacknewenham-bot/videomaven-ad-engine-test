@@ -20,8 +20,9 @@ class Stage:
 STAGES = [
     Stage("primary-research", "Primary research: customer interviews and sales calls", "step", "founder", "customer-research"),
     Stage("ads-audit", "Own ads audit: their campaigns, videos, and performance", "step", "system", "own-ads-audit"),
-    Stage("competitors", "Pick closest competitors", "input", "founder", "competitor-reviews"),
-    Stage("reviews", "Scrape competitor negative reviews", "step", "system", "competitor-reviews"),
+    Stage("competitors", "Enter your direct competitors", "input", "founder", "competitor-reviews"),
+    Stage("reviews", "Audit competitors' negative reviews: where they lose", "step", "system", "competitor-reviews"),
+    Stage("own-reviews", "Scrape your own reviews: where you win", "step", "system", "competitor-reviews"),
     Stage("building-blocks", "Concept building blocks", "step", "system", "meta-ad-concepts"),
     Stage("cp1", "Checkpoint 1: approve building blocks", "checkpoint", "founder"),
     Stage("plan", "Plan the research", "step", "system", "opportunity-research"),

@@ -89,7 +89,7 @@ def test_review_themes():
     assert len(rows) == 7  # the five-star review is dropped
     themes = {t["theme"]: t["count"] for t in reviews.themes(rows)}
     assert themes["slow turnaround"] >= 2
-    assert "Competitor complaint themes" in reviews.to_markdown(reviews.themes(rows))
+    assert "Where competitors lose" in reviews.to_markdown(reviews.themes(rows))
 
 
 def test_lint_extracts_only_spoken_and_ad_copy():
@@ -168,3 +168,16 @@ def test_themes_match_whole_words_only():
     rows = [{"competitor": "X", "rating": "1", "text": "Delivery was late again and I waited."}]
     names = [t["theme"] for t in reviews.themes(rows)]
     assert "looks or sounds AI" not in names and "slow turnaround" in names
+
+
+def test_own_reviews_find_where_we_win():
+    rows = reviews.load(SAMPLE / "research" / "own-reviews.csv", positive=True)
+    assert len(rows) == 4  # the two-star review is dropped
+    themes = {t["theme"]: t["count"] for t in reviews.themes(rows, theme_map=reviews.WIN_THEMES)}
+    assert themes["fast turnaround"] >= 2 and "easy to work with" in themes
+    assert "Where we win" in reviews.to_markdown(reviews.themes(rows, theme_map=reviews.WIN_THEMES), positive=True)
+
+
+def test_review_stages_in_order():
+    ids = [s.id for s in STAGES]
+    assert ids.index("competitors") < ids.index("reviews") < ids.index("own-reviews") < ids.index("building-blocks")

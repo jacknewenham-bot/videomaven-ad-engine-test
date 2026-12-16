@@ -36,7 +36,7 @@ def main(argv=None) -> int:
 
     s = sub.add_parser("feasible", help="Check concepts against the production profile"); s.add_argument("concepts"); s.add_argument("profile")
 
-    s = sub.add_parser("themes", help="Group negative reviews into complaint themes"); s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category")
+    s = sub.add_parser("themes", help="Group negative reviews into complaint themes"); s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category"); s.add_argument("--positive", action="store_true", help="Own reviews: keep 4 and 5 stars, find where you win")
 
     s = sub.add_parser("lint", help="Run Vale on the spoken and written lines of a script"); s.add_argument("brief"); s.add_argument("--config", default=".vale.ini")
 
@@ -91,8 +91,8 @@ def main(argv=None) -> int:
                 print(f"{'OK     ' if r['ok'] else 'BLOCKED'} {r['id']:6} {r['format']}" + (f"  (needs: {', '.join(r['missing'])})" if r["missing"] else ""))
             return 0 if all(r["ok"] for r in rows) else 1
         elif a.cmd == "themes":
-            tm = json.loads(Path(a.themes).read_text()) if a.themes else None
-            md = reviews.to_markdown(reviews.themes(reviews.load(a.csv), theme_map=tm))
+            tm = json.loads(Path(a.themes).read_text()) if a.themes else (reviews.WIN_THEMES if a.positive else None)
+            md = reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive)
             if a.out:
                 Path(a.out).write_text(md); print(f"Wrote {a.out}")
             else:

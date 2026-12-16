@@ -1,8 +1,14 @@
-"""Group competitors' negative reviews into themes that can become hooks.
+"""Group reviews into themes that can become hooks.
+
+Two uses:
+  - Competitors' negative reviews (rated 3 or lower): where they lose.
+  - The brand's own positive reviews (rated 4 or higher): where it wins, and
+    the exact words happy customers use.
 
 Input CSV columns: competitor, source, rating, date, url, text.
-Only reviews rated 3 or lower are used. Themes are matched by keywords, so a
-person should read the samples before trusting the counts (checkpoint 2).
+(For the brand's own reviews, put the brand's name in the competitor column.)
+Themes are matched by whole keywords, so a person should read the samples
+before trusting the counts (checkpoint 2).
 """
 
 import csv
@@ -21,7 +27,18 @@ THEMES = {
 }
 
 
-def load(path) -> list:
+WIN_THEMES = {
+    "fast turnaround": ["fast", "quick", "quickly", "on time", "same day", "next day", "within a day"],
+    "quality": ["quality", "professional", "polished", "beautiful", "great work", "well done", "high quality"],
+    "results": ["sales", "results", "converted", "roas", "leads", "revenue", "paid off", "worth it"],
+    "easy to work with": ["easy", "simple", "smooth", "hassle", "responsive", "helpful", "communication"],
+    "feels real": ["real", "authentic", "natural", "genuine", "human"],
+    "value": ["value", "affordable", "price", "cheaper", "worth"],
+    "trust and care": ["trust", "care", "listened", "understood", "personal"],
+}
+
+
+def load(path, positive: bool = False) -> list:
     with Path(path).open(newline="") as f:
         rows = list(csv.DictReader(f))
     out = []
@@ -30,7 +47,8 @@ def load(path) -> list:
             rating = float(r.get("rating") or 0)
         except ValueError:
             continue
-        if 0 < rating <= 3 and (r.get("text") or "").strip():
+        keep = rating >= 4 if positive else 0 < rating <= 3
+        if keep and (r.get("text") or "").strip():
             out.append(r)
     return out
 
@@ -56,8 +74,11 @@ def themes(reviews: list, samples: int = 3, theme_map: dict = None) -> list:
     return sorted(result, key=lambda x: x["count"], reverse=True)
 
 
-def to_markdown(rows: list) -> str:
-    lines = ["# Competitor complaint themes", "", "Rank these at checkpoint 2. Each theme is a hook candidate.", ""]
+def to_markdown(rows: list, positive: bool = False) -> str:
+    if positive:
+        lines = ["# Where we win", "", "Themes from our own four- and five-star reviews. Use customers' exact words in hooks and ad copy.", ""]
+    else:
+        lines = ["# Where competitors lose", "", "Themes from competitors' one- to three-star reviews. Rank these at checkpoint 2. Each theme is a hook candidate.", ""]
     for r in rows:
         lines.append(f"## {r['theme']} ({r['count']} reviews; {', '.join(r['competitors'])})")
         lines.extend(f"- \"{s}\"" for s in r["samples"])

@@ -11,9 +11,10 @@ See the process, with original vs proposed side by side: open `docs/process.html
 ```mermaid
 flowchart TD
   A[Primary research: customer interviews + sales call recordings] --> AA[Own ads audit: their campaigns, videos, performance]
-  AA --> C{{Founder picks closest competitors}}
-  C --> D[Scrape their negative reviews]
-  D --> E[meta-ad-concepts: building blocks]
+  AA --> C{{You enter your direct competitors}}
+  C --> D[Audit competitors' negative reviews: where they lose]
+  D --> D2[Scrape your own reviews: where you win]
+  D2 --> E[meta-ad-concepts: building blocks]
   E --> CP1{{Checkpoint 1: founder}}
   CP1 --> F[Plan the research]
   F --> G[Collect evidence: keywords, Reddit, competitor ads, outlier videos, video review]
@@ -34,7 +35,7 @@ flowchart TD
 
 ## What you get
 
-- `plan.md`: checkpoint decisions, brand brief, building blocks, competitor complaints, the concept matrix, and every script.
+- `plan.md`: checkpoint decisions, brand brief, building blocks, where competitors lose, where you win, the concept matrix, and every script.
 - `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description.
 - `reviews/<checkpoint>.html`: a decision page for each checkpoint.
 
@@ -102,7 +103,8 @@ python -m engine lint examples/sample/scripts/C1.md
 | `decide RUN cpN decision.json` | Record the reviewer's decision |
 | `reopen RUN STAGE` | Send a stage back |
 | `audit ads-export.csv --out ads-audit.md` | Score their own ads: winners, losers, baseline |
-| `themes reviews.csv --out complaints.md` | Group competitor complaints into themes |
+| `themes reviews.csv --out complaints.md` | Competitors' negative reviews: where they lose |
+| `themes own-reviews.csv --positive --out wins.md` | Your own positive reviews: where you win, in customers' words |
 | `score angles.csv` | Rank angles |
 | `diversity concepts.json` | Run the concept diversity test |
 | `production [profile.json]` | Show the production questions, or the limits to give the AI |
@@ -117,7 +119,7 @@ python -m engine lint examples/sample/scripts/C1.md
 | `ad-engine` | The whole process, in order |
 | `customer-research` | Primary research: customer interviews and sales calls (won, lost, and stalled) |
 | `own-ads-audit` | Their own campaigns, videos, and performance |
-| `competitor-reviews` | Named competitors and their negative reviews |
+| `competitor-reviews` | Review audit: competitors' negative reviews and your own positive ones |
 | `opportunity-research` | Keywords (DataForSEO), Reddit, competitor ads (Meta Ad Library, Atria), outlier videos (Sandcastles), video review (Gemini), ranking |
 | `meta-ad-concepts` | Building blocks and the concept matrix |
 | `meta-ad-copy` | Hooks, scripts, and ad copy |

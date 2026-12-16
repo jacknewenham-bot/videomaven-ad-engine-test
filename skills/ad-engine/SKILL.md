@@ -23,8 +23,9 @@ Then follow `skills/own-ads-audit` for `ads-audit`. Ask for ad data at kickoff, 
 
 Then follow `skills/competitor-reviews`:
 
-- `competitors`: the user names three to five closest competitors. Never guess these. Save `RUN/research/competitors.md`.
-- `reviews`: collect one- to three-star reviews into `RUN/research/reviews.csv`, then `python -m engine themes RUN/research/reviews.csv --out RUN/research/complaints.md`.
+- `competitors`: the user enters three to five direct competitors. Never guess these. Save `RUN/research/competitors.md`.
+- `reviews` (automatic): audit competitors' one- to three-star reviews into `RUN/research/reviews.csv`, then `python -m engine themes RUN/research/reviews.csv --out RUN/research/complaints.md`. This shows where they lose.
+- `own-reviews` (automatic): scrape the brand's own reviews into `RUN/research/own-reviews.csv`, then `python -m engine themes RUN/research/own-reviews.csv --positive --out RUN/research/wins.md`. This shows where the brand wins, in customers' own words.
 
 Then run `skills/meta-ad-concepts` steps 1 and 2 on everything above, including what the audit says won, lost, and is missing. Save `RUN/research/building-blocks.md` and mark `building-blocks` done.
 
