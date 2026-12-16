@@ -121,6 +121,41 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 <style>
 .org{display:grid;grid-template-columns:minmax(0,1fr);max-width:640px;margin-top:20px}
 </style>
+
+<style>
+.dp{border:1px solid var(--rule);border-radius:12px;padding:16px;margin-top:16px;max-width:900px}
+.dp .q{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;margin:0 0 10px}
+.dp .bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.dp .bar i{display:block;height:12px;border-radius:4px;background:var(--rule)}.dp .bar i.r{background:var(--teal)}
+.dp table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}
+.dp th,.dp td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.dp th{font-weight:600}.dp tr.r{background:var(--tint)}
+.dp .tick{display:inline-block;width:16px;height:16px;border:1.5px solid var(--teal);border-radius:3px;vertical-align:-3px}
+.dp tr.r .tick{background:var(--teal)}
+.dp .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dp .act span{font-size:14px;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--teal);color:var(--teal)}
+.dp .act span:first-child{background:var(--teal);color:var(--bg)}
+</style>
+<section aria-label="What a checkpoint looks like">
+<h2>Every checkpoint gets a decision page</h2>
+<p class="lede">The reviewer sees how the system decided, the scores, and every option with its evidence. Recommendations come pre-ticked. They adjust, add a reason, and save. Example below uses a fictional coffee brand.</p>
+<div class="dp">
+<p class="q">Which concepts should we test first?</p>
+<div class="bar"><span>C1 · Beans roasted yesterday</span><i class="r" style="width:100%"></i><span>73.6</span></div>
+<div class="bar"><span>C4 · Check your roast date</span><i class="r" style="width:83%"></i><span>61.3</span></div>
+<div class="bar"><span>C2 · The $6 latte habit</span><i class="r" style="width:62%"></i><span>45.7</span></div>
+<div class="bar"><span>C3 · A gift that keeps arriving</span><i style="width:38%"></i><span>27.6</span></div>
+<div class="scroll"><table>
+<thead><tr><th>Pick</th><th>Concept</th><th>Avatar</th><th>Format</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr class="r"><td><span class="tick"></span></td><td>C1 · Beans roasted yesterday</td><td>Home espresso owner</td><td>Founder demo</td><td>5 of 6 interviews; top competitor complaint</td></tr>
+<tr class="r"><td><span class="tick"></span></td><td>C4 · Check your roast date</td><td>Home espresso owner</td><td>Reply bubble</td><td>Competitor reviews: "weeks old"</td></tr>
+<tr class="r"><td><span class="tick"></span></td><td>C2 · The $6 latte habit</td><td>Remote worker</td><td>UGC talking head</td><td>Interview 5 quote</td></tr>
+<tr><td><span class="tick"></span></td><td>C3 · A gift that keeps arriving</td><td>Gift buyer</td><td>Carousel</td><td>2 interviews; seasonal</td></tr>
+</tbody></table></div>
+<div class="act"><span>Approve these picks</span><span>Send back</span><span>Save decision</span></div>
+</div>
+</section>
 <section aria-label="Organic content process">
 <h2>Organic content runs on the same research</h2>
 <p class="lede">It shares the buyer research, copies formats that already work, and hands its best posts to the ads process.</p>
@@ -169,7 +204,7 @@ scrape:["What","One- to three-star reviews from Trustpilot, G2, and Reddit.","Wh
 blocks:["What","Problems, avatars, awareness, beliefs to shift, offer.","Why","The plan starts from buyers, not guesses.","How","meta-ad-concepts, steps one and two."],
 l1:["What","Sets audiences, desires, formats, hooks, and fit scores.","Run 1","Value scores were guessed."],
 r1:["What","Same job, built from the building blocks.","Why","Better inputs, better rankings."],
-cp1:["Founder does","Approves avatars, offer, value scores, and competitors.","Why","These scores drive every ranking after.","Time","15 minutes."],
+cp1:["Founder does","Approves avatars, offer, value scores, and competitors.","Why","These scores drive every ranking after.","Sees","A decision page: options, evidence, recommendations pre-ticked. 15 minutes."],
 l2k:["Source","Google search volume from DataForSEO, via Treg, US.","Run 1","Brand-owner terms had no data, so shopper terms stood in."],
 l2r:["Source","Reddit, searched via Treg, scored by upvotes.","Run 1","13 threads. Three shopper threads cut for skewing results."],
 l2a:["Source","Meta Ad Library and Atria.","Run 1","76 ads. One search matched the wrong company."],
@@ -180,12 +215,12 @@ r2r:["Change","Search where buyers talk: r/PPC, r/facebookads, r/ecommerce.","Wh
 r2a:["Change","Only the named competitors, used as a check.","Why","Ad libraries are months old and everyone copies them."],
 r2o:["Kept","Sandcastles outliers.","Added","Creators the team picks, including outside the niche."],
 r2v:["Change","AI labels each clip; the expert checks the labels.","Why","Run 1 labels were often wrong, and unchecked."],
-cp2:["Expert does","Keeps three to five references, fixes labels, ranks complaints.","Why","AI mislabeled most ads.","Time","20 to 30 minutes."],
+cp2:["Expert does","Keeps three to five references, fixes labels, ranks complaints.","Why","AI mislabeled most ads.","Sees","A decision page with each reference and complaint. 20 to 30 minutes."],
 l3:["What","Scores every combination, picks angles.","Run 1","1,200 combinations to four picks, then straight to scripts."],
 r3:["Change","Buyer-raised angles and complaint matches score higher.","Why","Search demand alone shouldn't carry an angle."],
-prod:["Asks","On camera? Who? Human voiceover? Screen recordings or screenshots? Existing footage, client clips, permissions?","Why","What you can produce decides which formats, messengers, and scripts are possible.","How","Answers become a production profile. The AI only plans what's on it."],
+prod:["Asks","On camera? Who? Human voiceover? Screen recordings or screenshots? Existing footage, client clips, permissions?","Why","What you can produce decides which formats, messengers, and scripts are possible.","How","Answers become a production profile. The AI only plans what's on it, and concepts it can't produce are blocked."],
 matrix:["What","Five to 10 distinct concepts, each with avatar, desire, format, and messenger.","Why","Meta treats look-alike ads as one ad. Diversity reaches new people.","How","meta-ad-concepts, steps three to five, plus the diversity test."],
-cp3:["Expert and founder do","Pick two or three concepts to test.","Why","Someone asks: would this stop a founder scrolling?","Time","20 minutes."],
+cp3:["Expert and founder do","Pick two or three concepts to test.","Why","Someone asks: would this stop a founder scrolling?","Sees","A decision page: score chart, concept table, top picks pre-ticked. 20 minutes."],
 l4:["What","Cited thread and demo per pick. Stops before scripts."],
 assets:["What","Founder takes, client clips, screen recordings, organic winners.","Why","Run 1's AI tool invented missing footage.","How","Checklist per concept. Missing means record it or cut it."],
 l5:["What","Full scripts with timed voiceover.","Problem","Read like written copy."],
@@ -195,10 +230,10 @@ vale1:["What","Flags AI fingerprints: dashes, triads, clichés.","Why","Removes 
 vale2:["What","Flags filter words and told emotions.","Why","Show the change, don't say it."],
 vale3:["What","Flags hedging, puffery, and stock tics. Human voice setting.","Why","Sounds like a person talking."],
 vale4:["What","75 rules for common AI patterns.","Why","Final sweep, few false alarms.","How","All four layers: flagged lines rewritten, up to three passes."],
-cp4:["Expert does","Reads aloud, checks the first three seconds, cuts to 15 to 25 seconds.","Why","Catches weak hooks before spending.","Time","15 minutes per ad."],
+cp4:["Expert does","Reads aloud, checks the first three seconds, cuts to 15 to 25 seconds.","Why","Catches weak hooks before spending.","Sees","A decision page per script: hooks, length, proof, lint alerts left. 15 minutes each."],
 record:["What","Real people, real voices, real footage. AI for captions only.","Why","Fixes \"sounds AI\" at the source."],
 launch:["What","One campaign per concept, with UGC, green screen, reply bubble, and static versions.","Why","Clean results per concept."],
-cp5:["Expert does","Reads hook rate, hold rate, and cost per lead. Scales, fixes, or stops.","Why","Each run learns from the last."],
+cp5:["Expert does","Reads hook rate, hold rate, and cost per lead. Scales, fixes, or stops.","Why","Each run learns from the last.","Sees","A decision page of results per concept, with a recommended action."],
 o1:["What","Same primary research as ads."],
 o2:["What","Content lead picks creators to watch.","Why","Good formats often come from outside the niche."],
 o3:["What","Videos at 5x their creator's usual views.","Why","Shows what audiences already reward."],
