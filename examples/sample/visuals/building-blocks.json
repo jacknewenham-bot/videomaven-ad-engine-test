@@ -1,0 +1,46 @@
+{
+  "headline": "Two buyer groups, eight angles, all in buyers' own words.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Listening",
+        "Calls and interviews",
+        "Ads audit",
+        "Reviews"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Combined into avatars, problems, and desires"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "Building blocks for checkpoint 1"
+      ]
+    }
+  ],
+  "table": {
+    "title": "Avatars",
+    "columns": [
+      "Avatar",
+      "Problem",
+      "Their words"
+    ],
+    "rows": [
+      [
+        "Home espresso owner",
+        "Flat-tasting shots",
+        "'Spent $700 and it tastes like the office'"
+      ],
+      [
+        "Remote worker",
+        "Caf\u00e9 habit costs too much",
+        "'I miss my caf\u00e9 coffee'"
+      ]
+    ]
+  }
+}

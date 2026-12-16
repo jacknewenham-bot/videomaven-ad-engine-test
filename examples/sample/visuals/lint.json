@@ -1,0 +1,21 @@
+{
+  "headline": "Script passes all four Vale layers after two rewrites.",
+  "chart": {
+    "title": "Alerts per pass",
+    "bars": [
+      {
+        "label": "Draft",
+        "value": 7
+      },
+      {
+        "label": "Rewrite 1",
+        "value": 2
+      },
+      {
+        "label": "Rewrite 2",
+        "value": 0,
+        "highlight": true
+      }
+    ]
+  }
+}

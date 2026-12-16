@@ -1,0 +1,66 @@
+{
+  "headline": "Buyers bought because the coffee tasted 'like the caf\u00e9'. The ones who didn't buy doubted the free bag was really free.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "6 sales calls: 2 won, 2 lost, 2 progressed but didn't close",
+        "4 customer interviews"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Pulled buying reasons, objections, and exact phrases"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/primary.md",
+        "14 verbatim phrases"
+      ]
+    }
+  ],
+  "chart": {
+    "title": "Reasons mentioned",
+    "unit": "mentions",
+    "bars": [
+      {
+        "label": "Tastes like the caf\u00e9",
+        "value": 9,
+        "highlight": true
+      },
+      {
+        "label": "Roast date visible",
+        "value": 7,
+        "highlight": true
+      },
+      {
+        "label": "Price per cup",
+        "value": 4
+      },
+      {
+        "label": "Gift",
+        "value": 2
+      }
+    ]
+  },
+  "table": {
+    "title": "Objections from calls that didn't close",
+    "columns": [
+      "Objection",
+      "Heard in"
+    ],
+    "rows": [
+      [
+        "'What's the catch with free?'",
+        "3 calls"
+      ],
+      [
+        "'I already have a roaster I like'",
+        "2 calls"
+      ]
+    ]
+  }
+}

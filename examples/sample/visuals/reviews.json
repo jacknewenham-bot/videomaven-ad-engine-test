@@ -1,0 +1,58 @@
+{
+  "headline": "Competitors lose on stale beans. That's the gap your roast date fills.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "412 competitor reviews, 1 and 2 stars"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Grouped into complaint themes"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/complaints.md",
+        "6 themes"
+      ]
+    }
+  ],
+  "chart": {
+    "title": "Complaints by theme",
+    "unit": "reviews",
+    "bars": [
+      {
+        "label": "Stale or flat taste",
+        "value": 88,
+        "highlight": true
+      },
+      {
+        "label": "Shipping delays",
+        "value": 51
+      },
+      {
+        "label": "Hard to cancel",
+        "value": 37,
+        "highlight": true
+      },
+      {
+        "label": "Price rise",
+        "value": 22
+      }
+    ]
+  },
+  "choices": [
+    {
+      "choice": "Lead with stale beans",
+      "why": "Most mentions, and the roast date proves the fix"
+    },
+    {
+      "choice": "Answer 'hard to cancel' in the call to action",
+      "why": "Second strongest fear we can remove"
+    }
+  ]
+}

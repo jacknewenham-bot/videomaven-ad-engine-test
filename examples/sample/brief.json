@@ -9,12 +9,7 @@
     "messenger": "Head roaster"
   },
   "offer": "First bag free, then $18 a bag, cancel anytime",
-  "reference": {
-    "url": "https://example.com/a1",
-    "advertiser": "Brand A",
-    "what_to_model": "Opens on a close-up of the bag's date, then one person explains in plain words",
-    "what_not_to_copy": "Their wording, footage, and branding"
-  },
+  "_style": "Filled from RUN/style.json after checkpoint 3b: one primary style, plus any element picks",
   "script": {
     "hook": "You spent $700 on a machine and put two-month-old beans in it.",
     "lines": [

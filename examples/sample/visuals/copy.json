@@ -1,0 +1,21 @@
+{
+  "headline": "Five hooks and a 20-second script, all in buyers' words.",
+  "chart": {
+    "title": "Hooks by buyer-language match",
+    "bars": [
+      {
+        "label": "'$700 machine, two-month-old beans'",
+        "value": 9,
+        "highlight": true
+      },
+      {
+        "label": "'When was your coffee roasted?'",
+        "value": 8
+      },
+      {
+        "label": "'Tastes flat? It's the beans.'",
+        "value": 7
+      }
+    ]
+  }
+}

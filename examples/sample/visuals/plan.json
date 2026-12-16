@@ -1,0 +1,43 @@
+{
+  "headline": "Search and community plan for the two approved avatars.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "2 approved avatars"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Picked terms in their words",
+        "Picked communities"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/plan.md"
+      ]
+    }
+  ],
+  "table": {
+    "columns": [
+      "Avatar",
+      "Search terms",
+      "Communities"
+    ],
+    "rows": [
+      [
+        "Espresso owner",
+        "'why does my espresso taste flat'",
+        "r/espresso, r/coffee"
+      ],
+      [
+        "Remote worker",
+        "'caf\u00e9 coffee at home'",
+        "r/WorkFromHome"
+      ]
+    ]
+  }
+}

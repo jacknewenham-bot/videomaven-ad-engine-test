@@ -1,0 +1,41 @@
+{
+  "headline": "Three candidates for checkpoint 3. C1 is recommended.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "6 concepts"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Ranked by closeness to buying, proof, ease to film"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/shortlist.md"
+      ]
+    }
+  ],
+  "chart": {
+    "title": "Shortlist score",
+    "bars": [
+      {
+        "label": "C1 Roasted yesterday",
+        "value": 82,
+        "highlight": true
+      },
+      {
+        "label": "C2 Caf\u00e9 at home",
+        "value": 71
+      },
+      {
+        "label": "C4 Free bag, no catch",
+        "value": 66
+      }
+    ]
+  }
+}

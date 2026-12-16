@@ -1,0 +1,52 @@
+{
+  "headline": "Offer: first bag free, then $18 a bag. Buyers are home espresso owners who already spent big on a machine.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Founder interview",
+        "Website"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "12 questions, one group at a time",
+        "Confirmed what the site already said"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "brand.md",
+        "Offer, proof, three named competitors"
+      ]
+    }
+  ],
+  "stats": [
+    {
+      "label": "Questions asked",
+      "value": 12
+    },
+    {
+      "label": "Named competitors",
+      "value": 3
+    },
+    {
+      "label": "Proof points",
+      "value": 2
+    }
+  ],
+  "choices": [
+    {
+      "choice": "Promote the free first bag",
+      "why": "It's the offer that removes the risk of trying",
+      "instead_of": "10% off"
+    },
+    {
+      "choice": "Lead proof: roast date on every bag",
+      "why": "Visible and hard for competitors to copy"
+    }
+  ],
+  "next": "Production check"
+}

@@ -1,0 +1,25 @@
+{
+  "headline": "First cut in 9:16 and 4:5 with captions.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Footage",
+        "Cut list"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "ffmpeg first cut"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "cuts/C1-9x16.mp4",
+        "cuts/C1-4x5.mp4"
+      ]
+    }
+  ]
+}

@@ -16,6 +16,7 @@ cp "$S/concepts.json" "$RUN/concepts.json"
 cp "$S/scripts/C1.md" "$RUN/scripts/C1.md"
 cp "$S/brief.json" "$RUN/brief.json"
 cp "$S/research/competitors.md" "$RUN/research/competitors.md"
+mkdir -p "$RUN/visuals" && cp "$S"/visuals/*.json "$RUN/visuals/"
 step () { $E done "$RUN" "$1" >/dev/null; echo "  done: $1"; }
 decide () { out=$($E decide "$RUN" "$1" --approve --picks "$2" --reviewer demo --notes "$3"); echo "  ${out%%$'\n'*}"; }
 
@@ -57,6 +58,11 @@ step shortlist
 cp "$S/proposals/cp3.json" "$RUN/proposals/cp3.json"
 $E review "$RUN" cp3
 decide cp3 "C1" "Strongest proof and buyer evidence"
+cp "$S/proposals/cp3b.json" "$RUN/proposals/cp3b.json"
+$E style "$RUN" --check
+step references
+$E review "$RUN" cp3b
+decide cp3b "S1,H1,CA1" "Closest to our best ad and we can film it"
 $E brief "$RUN" "$RUN/brief.json"
 step brief
 
@@ -89,4 +95,4 @@ decide cp6 "C1" "Beats the audit baseline"
 
 $E export "$RUN"
 echo
-echo "Open $RUN/journey.html (the map), $RUN/reviews/cp3.html (a decision page), $RUN/videoclaw-brief.md, and $RUN/plan.md."
+echo "Open $RUN/journey.html (the map), $RUN/visuals/ (a visual for every stage), $RUN/reviews/cp3b.html (the style pick), $RUN/videoclaw-brief.md, and $RUN/plan.md."

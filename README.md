@@ -1,6 +1,6 @@
 # Ad engine (test)
 
-Buyer research in, approved scripts and first-cut videos out. Works for any brand. Claude guides you step by step, asks only what it needs, shows you a visual map of where you are, and stops for a person to decide at every key point.
+Buyer research in, approved scripts and first-cut videos out. Works for any brand. Claude guides you step by step, asks only what it needs, shows you a visual map of where you are and a visual summary of every stage, and stops for a person to decide at every key point.
 
 See the process, original vs proposed: open `docs/process.html` in a browser.
 
@@ -11,6 +11,7 @@ See the process, original vs proposed: open `docs/process.html` in a browser.
 3. At every stage Claude tells you where you are, what happens next, and what it needs from you. Then it runs the work and shows you the result.
 4. At every checkpoint you get a decision page (options, evidence, recommendations pre-ticked) and answer in the chat.
 5. `runs/my-brand/journey.html` updates after every step: a map of all eight phases, what's done, what's next, and every place you come in.
+6. Every stage gets its own page in `runs/my-brand/visuals/`: what went in, what happened, what came out, a chart of what stood out, and the choices made and why. The map links to each one.
 6. You end with a plan, filmable scripts, and captioned first cuts in 9:16 and 4:5.
 
 Stop any time. Next session, Claude picks up where you left off.
@@ -40,8 +41,9 @@ flowchart TD
     I[meta-ad-concepts: concept matrix + diversity + feasibility]
   end
   subgraph P5[5. Choose what to test]
-    SL[Shortlist 2 or 3, one reference each] --> CP3{{Checkpoint 3: pick one}}
-    CP3 --> VB[VideoClaw brief: one concept, one reference, script wording, skill]
+    SL[Shortlist 2 or 3 concepts] --> CP3{{Checkpoint 3: pick one}}
+    CP3 --> RB[Reference board: 8 to 12 styles plus element picks] --> CP3B{{Checkpoint 3b: one primary style, optional elements}}
+    CP3B --> VB[VideoClaw brief: one concept, one style to copy, script wording, skill]
   end
   subgraph P6[6. Scripts]
     J[Gather real assets] --> L[meta-ad-copy: hooks, scripts, ad copy]
@@ -86,11 +88,13 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 ## What you get
 
 - `journey.html`: the visual map of the run, rebuilt after every step
+- `visuals/<stage>.html`: a visual summary of each stage and the choices made
+- `style.json`: the one primary style to copy, plus any borrowed elements, from checkpoint 3b
 - `reviews/<checkpoint>.html`: a decision page per checkpoint
 - `research/`: primary research, the ads audit, where competitors lose, where you win, evidence, and ranked angles
 - `research/listening.md`: which groups of people talk about the problem, including new ones
 - `concepts.json`: five to 10 distinct, producible concepts
-- `videoclaw-brief.md`: the single brief VideoClaw acts on: one concept, one reference asset, the script wording, and which skill to apply
+- `videoclaw-brief.md`: the single brief VideoClaw acts on: one concept, one primary style to copy plus any borrowed elements, the script wording, and which skill to apply
 - `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description
 - `cuts/<concept>-9x16.mp4`, `-4x5.mp4`, `.srt`: captioned first cuts from real footage
 - `plan.md`: everything above in one document
@@ -104,6 +108,8 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 | `next RUN` | Where you are, what happens next, what you need to do |
 | `status RUN` | Every stage by phase, with where you come in |
 | `journey RUN` | Rebuild the visual map |
+| `visual RUN STAGE` | Build a stage's visual summary from `visuals/STAGE.json` |
+| `style RUN [--check]` | Check the reference board, or write `style.json` from the checkpoint 3b picks |
 | `done RUN STAGE` | Mark a step done (blocked past undecided checkpoints) |
 | `review RUN cpN` | Build the decision page from `RUN/proposals/cpN.json` |
 | `decide RUN cpN --approve --picks C1,C4 --notes "why"` | Record a decision (or `--reject`, or a decision file) |
@@ -135,6 +141,7 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 | `competitor-reviews` | Review audit: where competitors lose, where you win |
 | `opportunity-research` | Layer two, enrich known ICPs: keywords in the ICP's words (DataForSEO), Reddit, broad competitor ads sorted for ICP fit (Meta Ad Library, Atria, Gemini), outlier videos (Sandcastles), video review with spot checks, ranking |
 | `choose-test` | Shortlist, pick one, and write the VideoClaw brief |
+| `reference-board` | Eight to 12 styles to copy, plus videos strong on one element; pick one style at checkpoint 3b |
 | `meta-ad-concepts` | Building blocks and the concept matrix |
 | `meta-ad-copy` | Hooks, scripts, and ad copy |
 | `script-lint` | The four Vale linters |

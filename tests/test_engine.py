@@ -1,3 +1,4 @@
+import html
 import json
 import sys
 from pathlib import Path
@@ -131,7 +132,7 @@ def test_cli_review_and_decide(tmp_path, capsys):
     decision.write_text(json.dumps({"checkpoint": "cp3", "reviewer": "J", "approve": True, "picks": ["C1", "C4"], "notes": "strongest proof"}))
     assert main(["decide", str(folder), "cp3", str(decision)]) == 0
     assert json.loads((folder / "state.json").read_text())["stages"]["cp3"]["picks"] == ["C1", "C4"]
-    assert main(["done", str(folder), "copy"]) == 0  # assets not done yet is fine; gates are checkpoints only
+    assert (folder / "visuals" / "cp3.html").exists()  # checkpoints get a visual automatically
 
 
 def test_production_profile_blocks_unproducible_formats():
@@ -194,7 +195,7 @@ def test_doctor_reports_and_init_creates_starter_files(tmp_path, capsys):
 
 
 def test_every_checkpoint_has_a_renderable_starter_proposal():
-    for cp in ("cp1", "cp2", "cp3", "cp4", "cp5", "cp6"):
+    for cp in ("cp1", "cp2", "cp3", "cp3b", "cp4", "cp5", "cp6"):
         proposal = json.loads((ROOT / "templates" / "proposals" / f"{cp}.json").read_text())
         assert proposal["checkpoint"] == cp
         assert "Recommended" in review_page.render(proposal)
@@ -284,16 +285,19 @@ def test_listening_surfaces_new_groups():
 def test_listening_comes_first_and_choose_section_sits_between_rank_and_scripts():
     ids = [s.id for s in STAGES]
     assert ids.index("production") < ids.index("listening") < ids.index("primary-research") < ids.index("building-blocks")
-    assert ids.index("concepts") < ids.index("shortlist") < ids.index("cp3") < ids.index("brief") < ids.index("assets")
+    assert ids.index("concepts") < ids.index("shortlist") < ids.index("cp3") < ids.index("references") < ids.index("cp3b") < ids.index("brief") < ids.index("assets")
 
 
 def test_videoclaw_brief_has_one_of_everything(tmp_path):
-    from engine import brief
-    good = json.loads((SAMPLE / "brief.json").read_text())
+    from engine import brief, style
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
+    picked = style.resolve(board, ["S1", "H1", "CA1"])
+    (tmp_path / "style.json").write_text(json.dumps(picked))
+    good = dict(json.loads((SAMPLE / "brief.json").read_text()), style=picked)
     out = brief.build(tmp_path, SAMPLE / "brief.json").read_text()
-    for part in ("1. The video concept", "2. The reference to model", "3. Script wording", "4. Skill to apply", "Offer:"):
+    for part in ("1. The video concept", "2. The style to copy", "Copy this closely", "Hook style", "3. Script wording", "4. Skill to apply", "Offer:"):
         assert part in out
-    bad = dict(good, skill="anything", reference=[good["reference"], good["reference"]])
+    bad = dict(good, skill="anything", style=dict(picked, primary=[picked["primary"], picked["primary"]]))
     assert brief.validate(bad)
     path = tmp_path / "bad.json"
     path.write_text(json.dumps(bad))
@@ -326,3 +330,58 @@ def test_scoring_weights_are_visible_and_demand_needs_buyer_evidence():
     y = scoring.explain(dict(base, buyer_mentions=2))
     assert y["demand"] == 25 and y["buyer"] == 20
     assert scoring.STATUS == "in progress"
+
+
+def test_reference_board_gives_a_real_choice_and_one_primary():
+    from engine import style
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
+    assert style.check_board(board) == []
+    assert style.check_board(json.loads((ROOT / "templates" / "proposals" / "cp3b.json").read_text()))  # starter is too thin on purpose
+    with pytest.raises(ValueError):
+        style.resolve(board, ["H1"])  # no primary
+    with pytest.raises(ValueError):
+        style.resolve(board, ["S1", "S2"])  # two primaries
+    with pytest.raises(ValueError):
+        style.resolve(board, ["S1", "H1", "H2"])  # two hooks
+    picked = style.resolve(board, ["S1", "H1"])
+    assert picked["primary"]["id"] == "S1" and len(picked["primary"]["sources"]) >= 2
+    assert picked["elements"][0]["element"] == "hook"
+
+
+def test_grouped_decision_page_has_one_table_per_group():
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
+    html = review_page.render(board)
+    assert "Primary style" in html and "pick exactly one" in html and "optional, pick up to one" in html
+    assert html.count("data-group='primary'") == sum(1 for o in board["options"] if o["group"] == "primary")
+
+
+def test_cli_style_pick_writes_style_json(tmp_path):
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    run = Run(folder)
+    _finish_until(run, "cp3b")
+    (folder / "proposals" / "cp3b.json").write_text((SAMPLE / "proposals" / "cp3b.json").read_text())
+    assert main(["style", str(folder), "--check"]) == 0
+    assert main(["decide", str(folder), "cp3b", "--approve", "--picks", "S1,S2", "--reviewer", "J", "--notes", "x"]) != 0
+    assert main(["decide", str(folder), "cp3b", "--approve", "--picks", "S1,H1", "--reviewer", "J", "--notes", "closest to what we can film"]) == 0
+    assert json.loads((folder / "style.json").read_text())["primary"]["id"] == "S1"
+
+
+def test_every_stage_can_have_a_visual(tmp_path):
+    from engine import visual
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    (folder / "visuals").mkdir(exist_ok=True)
+    data = {"headline": "Stale beans is the top complaint", "flow": [{"label": "Went in", "items": ["412 reviews"]},
+            {"label": "What happened", "items": ["Grouped"]}, {"label": "Came out", "items": ["6 themes"]}],
+            "stats": [{"label": "Reviews", "value": 412}], "chart": {"title": "Themes", "bars": [{"label": "Stale", "value": 88, "highlight": True}]},
+            "choices": [{"choice": "Lead with stale", "why": "Most mentions", "instead_of": "Price"}],
+            "media": [{"url": "javascript:alert(1)", "caption": "x"}]}
+    for s in STAGES:
+        if s.kind != "checkpoint":
+            (folder / "visuals" / f"{s.id}.json").write_text(json.dumps(data))
+            page = visual.render(s.id, data, "B")
+            assert html.escape(s.name, quote=True) in page and "Choices made" in page and "javascript:" not in page
+    assert main(["done", str(folder), "kickoff"]) == 0
+    assert (folder / "visuals" / "kickoff.html").exists()
+    assert "See what happened" in (folder / "journey.html").read_text()

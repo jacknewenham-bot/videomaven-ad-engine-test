@@ -1,0 +1,43 @@
+{
+  "headline": "Your customers say 'tastes like the caf\u00e9' and 'I can see the roast date'. Those become hooks.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "186 own reviews, 4 and 5 stars"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Grouped where you win"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/wins.md"
+      ]
+    }
+  ],
+  "chart": {
+    "title": "Where you win",
+    "unit": "reviews",
+    "bars": [
+      {
+        "label": "Caf\u00e9 taste at home",
+        "value": 61,
+        "highlight": true
+      },
+      {
+        "label": "Roast date",
+        "value": 44,
+        "highlight": true
+      },
+      {
+        "label": "Easy to pause",
+        "value": 19
+      }
+    ]
+  }
+}

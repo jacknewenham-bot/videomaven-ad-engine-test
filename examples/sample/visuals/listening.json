@@ -1,0 +1,58 @@
+{
+  "headline": "Two known buyer groups showed up, plus one nobody's tried: new parents who switched to home coffee.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Reddit and Google around 'stale coffee'",
+        "No ICP filter"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Grouped who's talking",
+        "Matched to known ICPs"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "3 groups",
+        "1 new ICP"
+      ]
+    }
+  ],
+  "chart": {
+    "title": "Who's talking about the problem",
+    "unit": "posts",
+    "bars": [
+      {
+        "label": "Home espresso owners",
+        "value": 64,
+        "highlight": true
+      },
+      {
+        "label": "Remote workers",
+        "value": 31,
+        "highlight": true
+      },
+      {
+        "label": "New parents (new)",
+        "value": 22,
+        "highlight": true
+      },
+      {
+        "label": "Office managers",
+        "value": 6
+      }
+    ]
+  },
+  "choices": [
+    {
+      "choice": "Flag new parents as a candidate ICP",
+      "why": "22 posts with strong language and no brand targeting them",
+      "instead_of": "Ignoring groups outside the brief"
+    }
+  ]
+}

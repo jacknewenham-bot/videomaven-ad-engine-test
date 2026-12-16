@@ -1,0 +1,623 @@
+{
+  "checkpoint": "cp3b",
+  "question": "Which video style should the AI copy for C1, and what else should it borrow?",
+  "path": [
+    {
+      "step": "Concept picked",
+      "detail": "C1: beans roasted yesterday"
+    },
+    {
+      "step": "Research pool",
+      "detail": "26 videos: references, outliers, competitor ads, own winners"
+    },
+    {
+      "step": "Reference board",
+      "detail": "10 primary styles, 17 element picks"
+    }
+  ],
+  "groups": [
+    {
+      "id": "primary",
+      "label": "Primary style: the one the AI copies closely",
+      "min": 1,
+      "max": 1,
+      "columns": [
+        "blend",
+        "look",
+        "copy_closely",
+        "fit"
+      ],
+      "note": "Each option blends two or more videos from the research. Pick one. The AI replicates it shot by shot, so pick the one you'd be happy to see copied closely.",
+      "layout": "cards"
+    },
+    {
+      "id": "hook",
+      "label": "Borrow a hook style",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "script",
+      "label": "Borrow a script structure",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "pacing",
+      "label": "Borrow pacing and editing",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "captions",
+      "label": "Borrow captions and on-screen text",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "messenger",
+      "label": "Borrow a messenger and delivery",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "proof",
+      "label": "Borrow a proof moment",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "cta",
+      "label": "Borrow a call to action",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "sound",
+      "label": "Borrow music and sound",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "S1",
+      "group": "primary",
+      "title": "Roaster at the bench, date close-up first",
+      "score": 88,
+      "recommended": true,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v1",
+        "https://example.com/v4"
+      ],
+      "fields": {
+        "blend": "Video 1's bag-date close-up opening, video 4's single-take bench talk",
+        "look": "Warm tungsten roastery, handheld chest height, one person, natural sound",
+        "copy_closely": "Open on the date stamp, cut to the roaster mid-sentence, two cuts total, captions low center",
+        "fit": "Head roaster on camera, own voice, roastery access",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 1, 4 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S2",
+      "group": "primary",
+      "title": "Kitchen counter side-by-side taste test",
+      "score": 74,
+      "recommended": false,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v2",
+        "https://example.com/v7"
+      ],
+      "fields": {
+        "blend": "Video 2's split-screen pour, video 7's reaction close-ups",
+        "look": "Bright home kitchen, tripod at counter height, two mugs in frame",
+        "copy_closely": "Split screen for the first five seconds, then alternating close-ups, cut every 1.5 seconds",
+        "fit": "Needs a home kitchen and a second person",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 2, 7 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S3",
+      "group": "primary",
+      "title": "Talking head with stamped-bag B-roll",
+      "score": 71,
+      "recommended": false,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v3",
+        "https://example.com/v9",
+        "https://example.com/v12"
+      ],
+      "fields": {
+        "blend": "Video 3's direct-to-camera framing, video 9's B-roll rhythm, video 12's text cards",
+        "look": "Neutral wall, eye-level, B-roll every third line",
+        "copy_closely": "Talking head for lines one and three, B-roll over the rest, bold text cards on the proof",
+        "fit": "Founder on camera, B-roll at the roastery",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 3, 9, 12 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S4",
+      "group": "primary",
+      "title": "Screen-recorded order flow with voiceover",
+      "score": 63,
+      "recommended": false,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v5",
+        "https://example.com/v11"
+      ],
+      "fields": {
+        "blend": "Video 5's phone screen recording, video 11's voiceover pace",
+        "look": "Phone screen, finger taps visible, clean background",
+        "copy_closely": "Screen first, voiceover starts on the second tap, zoom on the price",
+        "fit": "Screenshots and own voice; no one on camera",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 5, 11 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S5",
+      "group": "primary",
+      "title": "Street-style 'when was this roasted?' question",
+      "score": 40,
+      "recommended": false,
+      "why": "Strong format, harder to produce",
+      "risks": "Production profile doesn't cover it",
+      "sources": [
+        "https://example.com/v6",
+        "https://example.com/v10"
+      ],
+      "fields": {
+        "blend": "Video 6's vox-pop opening, video 10's reveal cut",
+        "look": "Outdoor, handheld, mic in frame",
+        "copy_closely": "Question to stranger, answer, cut to the date on our bag",
+        "fit": "Needs strangers on camera; production.json says no",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 6, 10 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S6",
+      "group": "primary",
+      "title": "Slow pour, then founder voiceover",
+      "score": 69,
+      "recommended": false,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v8",
+        "https://example.com/v13"
+      ],
+      "fields": {
+        "blend": "Video 8's macro pour, video 13's calm voiceover",
+        "look": "Macro lens, dark background, steam visible",
+        "copy_closely": "Three macro shots, then voiceover, captions word by word",
+        "fit": "Own voice and roastery footage",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 8, 13 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S7",
+      "group": "primary",
+      "title": "Green-screen founder over customer reviews",
+      "score": 66,
+      "recommended": false,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v14",
+        "https://example.com/v15"
+      ],
+      "fields": {
+        "blend": "Video 14's green-screen layout, video 15's review highlights",
+        "look": "Founder cut out over review screenshots",
+        "copy_closely": "Founder bottom third, review text top, highlight the phrase as it's said",
+        "fit": "Founder on camera, real reviews (own reviews audit)",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 14, 15 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S8",
+      "group": "primary",
+      "title": "Unboxing with the date stamp as the reveal",
+      "score": 72,
+      "recommended": false,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v16",
+        "https://example.com/v2"
+      ],
+      "fields": {
+        "blend": "Video 16's top-down unboxing, video 2's mug finish",
+        "look": "Top-down, daylight, hands only",
+        "copy_closely": "Box, tissue, bag, date stamp held to camera, pour",
+        "fit": "Hands only; easy to film",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 16, 2 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S9",
+      "group": "primary",
+      "title": "Myth vs. fact text-on-screen",
+      "score": 58,
+      "recommended": false,
+      "why": "Strong format, harder to produce",
+      "risks": "Production profile doesn't cover it",
+      "sources": [
+        "https://example.com/v17",
+        "https://example.com/v18"
+      ],
+      "fields": {
+        "blend": "Video 17's two-panel text, video 18's beat-synced cuts",
+        "look": "Text over roastery footage",
+        "copy_closely": "Myth panel, fact panel, three times, beat-synced",
+        "fit": "No one on camera; roastery footage",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 17, 18 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "S10",
+      "group": "primary",
+      "title": "Day-in-the-life roast to doorstep",
+      "score": 61,
+      "recommended": false,
+      "why": "Fits the concept and what you can film",
+      "risks": "",
+      "sources": [
+        "https://example.com/v19",
+        "https://example.com/v20"
+      ],
+      "fields": {
+        "blend": "Video 19's timestamp captions, video 20's doorstep ending",
+        "look": "Handheld, mixed locations",
+        "copy_closely": "Monday roast, Tuesday pack, Wednesday doorstep, each with a timestamp",
+        "fit": "Roastery plus a customer doorstep clip",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Videos 19, 20 from the checkpoint 2 pool"
+      ]
+    },
+    {
+      "id": "H1",
+      "group": "hook",
+      "title": "Price-shock question",
+      "score": 0,
+      "recommended": true,
+      "why": "",
+      "sources": [
+        "https://example.com/v21"
+      ],
+      "fields": {
+        "strong_because": "Held 41% to three seconds, top competitor ad",
+        "take": "Open with a cost question to the viewer"
+      },
+      "evidence": []
+    },
+    {
+      "id": "H2",
+      "group": "hook",
+      "title": "Date stamp held to lens",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v1"
+      ],
+      "fields": {
+        "strong_because": "Outlier, 6x channel median",
+        "take": "Physical object in the first frame"
+      },
+      "evidence": []
+    },
+    {
+      "id": "H3",
+      "group": "hook",
+      "title": "'Stop doing this' callout",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v22"
+      ],
+      "fields": {
+        "strong_because": "Most comments of any hook in the pool",
+        "take": "Direct callout, then the fix"
+      },
+      "evidence": []
+    },
+    {
+      "id": "SC1",
+      "group": "script",
+      "title": "Problem, proof, way out in 20 seconds",
+      "score": 0,
+      "recommended": true,
+      "why": "",
+      "sources": [
+        "https://example.com/v3"
+      ],
+      "fields": {
+        "strong_because": "Three-beat script in five of the top 10 ads",
+        "take": "Three beats, one line each"
+      },
+      "evidence": []
+    },
+    {
+      "id": "SC2",
+      "group": "script",
+      "title": "Objection answered mid-script",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v23"
+      ],
+      "fields": {
+        "strong_because": "Answers 'is it worth it' before it's asked",
+        "take": "Name the objection on line two"
+      },
+      "evidence": []
+    },
+    {
+      "id": "P1",
+      "group": "pacing",
+      "title": "Cut every 1.5 seconds",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v18"
+      ],
+      "fields": {
+        "strong_because": "Highest average watch time in the pool",
+        "take": "Cut rhythm, not the shots"
+      },
+      "evidence": []
+    },
+    {
+      "id": "P2",
+      "group": "pacing",
+      "title": "One long take, one cut",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v4"
+      ],
+      "fields": {
+        "strong_because": "Feels unedited; strong comments on trust",
+        "take": "Keep cuts to two"
+      },
+      "evidence": []
+    },
+    {
+      "id": "CA1",
+      "group": "captions",
+      "title": "Word-by-word, low center",
+      "score": 0,
+      "recommended": true,
+      "why": "",
+      "sources": [
+        "https://example.com/v13"
+      ],
+      "fields": {
+        "strong_because": "Readable with sound off; used by 7 of 10 winners",
+        "take": "Caption style and position"
+      },
+      "evidence": []
+    },
+    {
+      "id": "CA2",
+      "group": "captions",
+      "title": "Bold text cards on numbers",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v9"
+      ],
+      "fields": {
+        "strong_because": "Proof numbers remembered in comments",
+        "take": "Text cards for numbers only"
+      },
+      "evidence": []
+    },
+    {
+      "id": "M1",
+      "group": "messenger",
+      "title": "Calm expert, no smile",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v4"
+      ],
+      "fields": {
+        "strong_because": "Comments call it 'trustworthy'",
+        "take": "Delivery tone and pace"
+      },
+      "evidence": []
+    },
+    {
+      "id": "M2",
+      "group": "messenger",
+      "title": "Customer in their kitchen",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v24"
+      ],
+      "fields": {
+        "strong_because": "Top own-brand ad by purchases",
+        "take": "Real-customer setting"
+      },
+      "evidence": []
+    },
+    {
+      "id": "PR1",
+      "group": "proof",
+      "title": "Date stamp next to a supermarket bag",
+      "score": 0,
+      "recommended": true,
+      "why": "",
+      "sources": [
+        "https://example.com/v25"
+      ],
+      "fields": {
+        "strong_because": "Competitor review gap: no roast date",
+        "take": "Side-by-side proof shot"
+      },
+      "evidence": []
+    },
+    {
+      "id": "PR2",
+      "group": "proof",
+      "title": "Review screenshot read aloud",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v14"
+      ],
+      "fields": {
+        "strong_because": "Own reviews: 'tastes like a caf\u00e9'",
+        "take": "Real review on screen"
+      },
+      "evidence": []
+    },
+    {
+      "id": "CT1",
+      "group": "cta",
+      "title": "Free first bag, cancel line spoken",
+      "score": 0,
+      "recommended": true,
+      "why": "",
+      "sources": [
+        "https://example.com/v26"
+      ],
+      "fields": {
+        "strong_because": "Lowest cost per purchase in own audit",
+        "take": "Say the risk reversal out loud"
+      },
+      "evidence": []
+    },
+    {
+      "id": "CT2",
+      "group": "cta",
+      "title": "Show the checkout for two seconds",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v11"
+      ],
+      "fields": {
+        "strong_because": "Reduces 'how does it work' comments",
+        "take": "Two-second checkout shot"
+      },
+      "evidence": []
+    },
+    {
+      "id": "SO1",
+      "group": "sound",
+      "title": "Natural roastery sound, no music",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v4"
+      ],
+      "fields": {
+        "strong_because": "Stands out in a feed of trending audio",
+        "take": "Room sound only"
+      },
+      "evidence": []
+    },
+    {
+      "id": "SO2",
+      "group": "sound",
+      "title": "Low lo-fi bed under voice",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://example.com/v8"
+      ],
+      "fields": {
+        "strong_because": "Used by three outlier videos",
+        "take": "Quiet music bed"
+      },
+      "evidence": []
+    }
+  ],
+  "notes": [
+    "S5 is a strong format but needs strangers on camera, which production.json rules out.",
+    "Element picks are optional. The primary style wins any conflict."
+  ]
+}

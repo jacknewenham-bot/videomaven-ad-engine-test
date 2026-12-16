@@ -1,0 +1,160 @@
+{
+  "checkpoint": "cp3b",
+  "question": "Which video style should the AI copy, and what else should it borrow?",
+  "path": [
+    {
+      "step": "Concept picked",
+      "detail": "C1 at checkpoint 3"
+    },
+    {
+      "step": "Research pool",
+      "detail": "N videos: references, outliers, competitor ads, own winners"
+    },
+    {
+      "step": "Reference board",
+      "detail": "8 to 12 primary styles, element picks"
+    }
+  ],
+  "groups": [
+    {
+      "id": "primary",
+      "label": "Primary style: the one the AI copies closely",
+      "min": 1,
+      "max": 1,
+      "columns": [
+        "blend",
+        "look",
+        "copy_closely",
+        "fit"
+      ],
+      "note": "Each option blends two or more videos from the research. Pick one. The AI replicates it shot by shot, so pick the one you'd be happy to see copied closely.",
+      "layout": "cards"
+    },
+    {
+      "id": "hook",
+      "label": "Borrow a hook style",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "script",
+      "label": "Borrow a script structure",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "pacing",
+      "label": "Borrow pacing and editing",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "captions",
+      "label": "Borrow captions and on-screen text",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "messenger",
+      "label": "Borrow a messenger and delivery",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "proof",
+      "label": "Borrow a proof moment",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "cta",
+      "label": "Borrow a call to action",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    },
+    {
+      "id": "sound",
+      "label": "Borrow music and sound",
+      "min": 0,
+      "max": 1,
+      "columns": [
+        "strong_because",
+        "take"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "S1",
+      "group": "primary",
+      "title": "Short name for the style",
+      "score": 0,
+      "recommended": true,
+      "why": "Why it suits this concept and what you can produce",
+      "risks": "",
+      "sources": [
+        "https://link-to-video-1",
+        "https://link-to-video-2"
+      ],
+      "fields": {
+        "blend": "Video 1's framing and opening, video 2's pacing",
+        "look": "Shot types, framing, light, color, setting",
+        "copy_closely": "Shot order, cut timing, camera height, caption position",
+        "fit": "Matches production.json: founder on camera, own voice",
+        "dont_copy": "Their words, footage, faces, and branding"
+      },
+      "evidence": [
+        "Outlier: 6x the channel's median views",
+        "Spot-checked at checkpoint 2"
+      ]
+    },
+    {
+      "id": "H1",
+      "group": "hook",
+      "title": "Short name for the hook",
+      "score": 0,
+      "recommended": false,
+      "why": "",
+      "sources": [
+        "https://link-to-video"
+      ],
+      "fields": {
+        "strong_because": "What the research shows: hold rate, outlier score, comments",
+        "take": "Exactly what to borrow: the first two seconds' structure, not the words"
+      },
+      "evidence": []
+    }
+  ],
+  "notes": [
+    "Offer at least 8 primary styles and element picks for at least three elements. Check with: python -m engine style RUN --check",
+    "Element picks are optional. The primary style wins any conflict."
+  ]
+}

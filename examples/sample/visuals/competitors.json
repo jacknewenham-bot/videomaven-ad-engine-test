@@ -1,0 +1,45 @@
+{
+  "headline": "Three direct competitors picked. Their reviews get audited next.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Named at kickoff",
+        "Search for 'fresh coffee subscription'"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Kept the three closest on price and buyer"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/competitors.md"
+      ]
+    }
+  ],
+  "table": {
+    "title": "Direct competitors",
+    "columns": [
+      "Competitor",
+      "Why direct"
+    ],
+    "rows": [
+      [
+        "Brand A",
+        "Same price, same buyer"
+      ],
+      [
+        "Brand B",
+        "Subscription, ships weekly"
+      ],
+      [
+        "Brand C",
+        "Supermarket specialty"
+      ]
+    ]
+  }
+}

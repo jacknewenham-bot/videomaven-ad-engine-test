@@ -1,0 +1,84 @@
+{
+  "headline": "Ten styles to copy for C1, each a blend of real videos, plus 17 videos that are strong on one element.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "26 videos from the research",
+        "C1 picked",
+        "production.json"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Blended into 10 primary styles",
+        "Found videos strong on one element"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "Reference board for checkpoint 3b"
+      ]
+    }
+  ],
+  "stats": [
+    {
+      "label": "Videos in the pool",
+      "value": 26
+    },
+    {
+      "label": "Primary styles",
+      "value": 10
+    },
+    {
+      "label": "Element picks",
+      "value": 17
+    },
+    {
+      "label": "Elements covered",
+      "value": 8
+    }
+  ],
+  "chart": {
+    "title": "Primary styles by fit",
+    "bars": [
+      {
+        "label": "S1 Roaster at the bench",
+        "value": 88,
+        "highlight": true
+      },
+      {
+        "label": "S2 Kitchen taste test",
+        "value": 74
+      },
+      {
+        "label": "S8 Unboxing reveal",
+        "value": 72
+      },
+      {
+        "label": "S3 Talking head with B-roll",
+        "value": 71
+      },
+      {
+        "label": "S6 Slow pour",
+        "value": 69
+      },
+      {
+        "label": "S5 Street question",
+        "value": 40
+      }
+    ]
+  },
+  "choices": [
+    {
+      "choice": "Recommend S1",
+      "why": "Blends your best own ad with the top outlier, and you can film it"
+    },
+    {
+      "choice": "Flag S5 as hard to produce",
+      "why": "Needs strangers on camera"
+    }
+  ]
+}

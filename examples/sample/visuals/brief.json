@@ -1,0 +1,49 @@
+{
+  "headline": "One brief for VideoClaw: C1, copying style S1, with a borrowed hook and captions.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "C1",
+        "Style S1 + hook H1 + captions CA1",
+        "Script wording"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Checked: one concept, one primary style"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "videoclaw-brief.md"
+      ]
+    }
+  ],
+  "table": {
+    "columns": [
+      "Part",
+      "What VideoClaw gets"
+    ],
+    "rows": [
+      [
+        "Concept",
+        "Beans roasted yesterday"
+      ],
+      [
+        "Style to copy",
+        "S1: roaster at the bench, date close-up first"
+      ],
+      [
+        "Borrowed",
+        "Hook H1, captions CA1"
+      ],
+      [
+        "Skill",
+        "meta-ad-copy"
+      ]
+    ]
+  }
+}

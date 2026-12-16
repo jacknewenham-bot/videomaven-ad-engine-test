@@ -9,7 +9,7 @@ import html
 from pathlib import Path
 
 from .run import APPROVED, DONE, REJECTED, Run
-from .stages import PHASES, STAGES
+from .stages import BY_ID as BY_ID_J, PHASES, STAGES
 
 
 def _e(v) -> str:
@@ -60,6 +60,8 @@ h1{font:400 clamp(26px,4vw,40px)/1.1 Georgia,serif;margin:0 0 6px}
 .mute{color:var(--mute)}
 .bar{height:10px;background:var(--rule);border-radius:6px;overflow:hidden;margin:14px 0 6px}
 .bar i{display:block;height:100%;background:var(--teal)}
+.last{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;margin-top:18px}
+.last b{margin-right:8px}
 .next{border:2px solid var(--teal);border-radius:14px;padding:16px;margin:18px 0 26px;background:var(--tint)}
 .next b{display:block;font-size:20px;margin:2px 0 8px}
 .next p{margin:4px 0}
@@ -97,6 +99,12 @@ def build(run_folder) -> Path:
     else:
         next_html = "<div class='next'><b>Run complete</b><p><a href='plan.md'>Open plan.md</a></p></div>"
 
+    done_ids = [s.id for s in STAGES if statuses[s.id] in (DONE, APPROVED) and (folder / "visuals" / f"{s.id}.html").exists()]
+    if done_ids:
+        last = BY_ID_J[done_ids[-1]]
+        next_html = (f"<div class='last'><span class='mute'>Just finished</span> <b>{_e(last.name)}</b> "
+                     f"<a href='visuals/{_e(last.id)}.html'>See the visual summary</a></div>") + next_html
+
     cols = []
     for phase in PHASES:
         items = []
@@ -115,6 +123,9 @@ def build(run_folder) -> Path:
             out = ""
             if s.output and st in (DONE, APPROVED) and (folder / s.output.split(" ")[0]).exists():
                 out = f"<small><a href='{_e(s.output.split(' ')[0])}'>{_e(s.output)}</a></small>"
+            vis = folder / "visuals" / f"{s.id}.html"
+            if vis.exists():
+                out += f"<small><a href='visuals/{_e(s.id)}.html'>See what happened</a></small>"
             note = state["stages"][s.id].get("notes", "")
             note_html = f"<small>Decision: {_e(note)}</small>" if note else ""
             items.append(f"<div class='{' '.join(cls)}'>{tag}<b>{_e(s.name)}</b><small>{_e(s.owner)}</small>{out}{note_html}</div>")

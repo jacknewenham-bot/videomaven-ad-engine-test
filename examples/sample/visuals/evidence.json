@@ -1,0 +1,46 @@
+{
+  "headline": "Search demand backs the espresso angle. Competitor ads sorted for fit: 18 of 140 match your buyer.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Search terms",
+        "Communities",
+        "140 competitor ads"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Volume in buyers' words",
+        "Gemini sorted ads for fit",
+        "Pulled outlier videos"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/evidence.md",
+        "26 videos for the reference pool"
+      ]
+    }
+  ],
+  "stats": [
+    {
+      "label": "Competitor ads searched",
+      "value": 140
+    },
+    {
+      "label": "Fit the buyer",
+      "value": 18
+    },
+    {
+      "label": "Outlier videos",
+      "value": 8
+    },
+    {
+      "label": "Data spend",
+      "value": "$0.02"
+    }
+  ]
+}

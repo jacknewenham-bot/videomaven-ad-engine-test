@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, listening, spotcheck, costs, diversity, doctor, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, visual, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -22,6 +22,15 @@ def starter_files(folder: Path, brand: str) -> list:
     for sub in ("research", "proposals", "reviews", "scripts", "decisions", "footage", "cuts"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
     return copied
+
+
+def _show_visual(folder, stage_id) -> None:
+    """Build the stage's visual page, or say it's missing."""
+    out = visual.build(folder, stage_id)
+    if out:
+        print(f"Visual: {out}")
+    else:
+        print(f"No visual yet. Write {Path(folder) / 'visuals' / (stage_id + '.json')}, then: python -m engine visual {folder} {stage_id}")
 
 
 def _after_change(folder) -> None:
@@ -56,6 +65,7 @@ def main(argv=None) -> int:
     g = s.add_mutually_exclusive_group(); g.add_argument("--approve", action="store_true"); g.add_argument("--reject", action="store_true")
     s.add_argument("--picks", default="", help="Comma-separated option ids, e.g. C1,C4")
     s.add_argument("--reviewer", default=""); s.add_argument("--notes", default="")
+    s = sub.add_parser("visual", help="Build the visual summary page for a stage from RUN/visuals/<stage>.json"); s.add_argument("folder"); s.add_argument("stage")
     s = sub.add_parser("reopen", help="Send a stage back to pending"); s.add_argument("folder"); s.add_argument("stage")
     s = sub.add_parser("cost", help="Log a paid data call"); s.add_argument("folder")
     s.add_argument("--provider", required=True); s.add_argument("--tool", required=True); s.add_argument("--usd", type=float, required=True); s.add_argument("--note", default="")
@@ -65,6 +75,7 @@ def main(argv=None) -> int:
     s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--n", type=int, default=0); s.add_argument("--seed", type=int, default=0)
     s.add_argument("--score", action="store_true", help="Score a filled spot-check sheet")
     s = sub.add_parser("listen", help="Open social listening: which groups show up around the problem"); s.add_argument("csv"); s.add_argument("--known", default="", help="Comma-separated known ICPs"); s.add_argument("--out", default="")
+    s = sub.add_parser("style", help="Check the reference board, or write style.json from the checkpoint 3b picks"); s.add_argument("folder"); s.add_argument("--check", action="store_true", help="Check the board gives a real choice before review")
     s = sub.add_parser("brief", help="Build the single VideoClaw brief from brief.json"); s.add_argument("folder"); s.add_argument("json")
     s = sub.add_parser("themes", help="Group reviews into themes"); s.add_argument("csv"); s.add_argument("--out", default="")
     s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category"); s.add_argument("--positive", action="store_true", help="Own reviews: keep 4 and 5 stars, find where you win")
@@ -104,6 +115,7 @@ def main(argv=None) -> int:
         elif a.cmd == "done":
             Run(a.folder).complete(a.stage, a.output)
             print(f"Done: {a.stage}")
+            _show_visual(a.folder, a.stage)
             _after_change(a.folder)
         elif a.cmd == "review":
             out = review_page.build(a.folder, a.checkpoint)
@@ -120,12 +132,41 @@ def main(argv=None) -> int:
                     raise ValueError("Say --approve or --reject, or pass a decision file.")
                 approve, reviewer, notes = a.approve, a.reviewer, a.notes
                 picks = [x.strip() for x in a.picks.split(",") if x.strip()]
+            board = Path(a.folder) / "proposals" / "cp3b.json"
+            if a.checkpoint == "cp3b" and approve and board.exists():
+                style.resolve(json.loads(board.read_text()), picks)  # one primary, at most one per element
             Run(a.folder).review(a.checkpoint, reviewer or "unnamed", approve, notes, picks)
+            if a.checkpoint == "cp3b" and approve and board.exists():
+                print(f"Wrote {style.build(a.folder)}")
             (Path(a.folder) / "decisions").mkdir(exist_ok=True)
             (Path(a.folder) / "decisions" / f"{a.checkpoint}.json").write_text(json.dumps(
                 {"checkpoint": a.checkpoint, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n")
             print(f"{a.checkpoint}: {'approved' if approve else 'sent back'}" + (f" · picks: {', '.join(picks)}" if picks else ""))
+            _show_visual(a.folder, a.checkpoint)
             _after_change(a.folder)
+        elif a.cmd == "visual":
+            out = visual.build(a.folder, a.stage)
+            if not out:
+                raise ValueError(f"Write {Path(a.folder) / 'visuals' / (a.stage + '.json')} first. See engine/visual.py for the format.")
+            journey.build(a.folder)
+            print(f"Visual: {out}")
+        elif a.cmd == "style":
+            if a.check:
+                proposal = json.loads((Path(a.folder) / "proposals" / "cp3b.json").read_text())
+                problems = style.check_board(proposal)
+                primary = sum(1 for o in proposal.get("options", []) if o.get("group") == "primary")
+                elements = sorted({o.get("group") for o in proposal.get("options", []) if o.get("group") not in (None, "primary")})
+                print(f"Board: {primary} primary styles, element picks for {', '.join(elements) or 'nothing'}.")
+                for x in problems:
+                    print(f"- {x}")
+                print("Ready for review." if not problems else "Fix these before checkpoint 3b.")
+                return 1 if problems else 0
+            out = style.build(a.folder)
+            st = json.loads(out.read_text())
+            print(f"Wrote {out}")
+            print(f"Primary style: {st['primary'].get('title')}")
+            for e in st["elements"]:
+                print(f"  + {e['label']}: {e['title']}")
         elif a.cmd == "reopen":
             Run(a.folder).reopen(a.stage)
             print(f"Reopened: {a.stage}")

@@ -1,0 +1,27 @@
+{
+  "headline": "You have roastery footage and the founder. You'll record two new takes.",
+  "table": {
+    "columns": [
+      "Asset",
+      "Have it?",
+      "Plan"
+    ],
+    "rows": [
+      [
+        "Roastery B-roll",
+        "Yes",
+        "Use"
+      ],
+      [
+        "Founder takes",
+        "No",
+        "Record Thursday"
+      ],
+      [
+        "Date-stamp close-up",
+        "No",
+        "Record Thursday"
+      ]
+    ]
+  }
+}

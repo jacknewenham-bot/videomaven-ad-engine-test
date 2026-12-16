@@ -105,9 +105,11 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 
 <div class="ph">Choose what to test</div>
 <div class="lane l"><button class="nd ghost" data-id="lchoose"><span class="t">Original</span><b>No narrowing step</b><span class="s">Scores went straight to scripts</span></button></div>
-<div class="lane"><button class="nd new" data-id="shortlist"><span class="t n">New</span><b>Shortlist two or three</b><span class="s">Each matched to one reference asset</span></button><i class="ar"></i>
+<div class="lane"><button class="nd new" data-id="shortlist"><span class="t n">New</span><b>Shortlist two or three</b><span class="s">With the references that fit</span></button><i class="ar"></i>
 <button class="nd chk" data-id="cp3"><span class="t h">Checkpoint 3 · must have</span><b>Pick one concept</b><span class="s">Expert and founder, 20 minutes</span></button><i class="ar"></i>
-<button class="nd new" data-id="vbrief"><span class="t n">New</span><b>The VideoClaw brief</b><span class="s">One concept, one reference, script, skill</span></button></div>
+<button class="nd new" data-id="refboard"><span class="t n">New</span><b>Reference board</b><span class="s">8 to 12 styles to copy, plus element picks</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp3b"><span class="t h">Checkpoint 3b · must have</span><b>Pick the style to copy</b><span class="s">One primary style, optional elements</span></button><i class="ar"></i>
+<button class="nd new" data-id="vbrief"><span class="t n">New</span><b>The VideoClaw brief</b><span class="s">One concept, one style to copy, script, skill</span></button></div>
 
 <div class="ph">Stage 4: hand off</div>
 <div class="lane l"><button class="nd" data-id="l4"><span class="t">Original</span><b>Hand off</b><span class="s">Stops before scripts</span></button></div>
@@ -135,6 +137,19 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 </style>
 
 <style>
+.sv{border:1px solid var(--rule);border-radius:12px;padding:16px;margin-top:16px;max-width:900px}
+.sv .hd{font-size:18px;border-left:4px solid var(--teal);padding-left:12px;margin:0 0 14px}
+.sv .fl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:14px}
+.sv .fl div{border:1px solid var(--rule);border-radius:10px;padding:10px;font-size:14px;position:relative}
+.sv .fl div:not(:last-child)::after{content:"\2192";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--teal)}
+.sv .fl div:last-child{border:2px solid var(--teal);background:var(--tint)}
+.sv .fl b{display:block;font-size:12px;color:var(--teal)}
+.sv .ch{font-size:14px;margin-top:12px}.sv .ch b{color:var(--teal)}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.sg div{border:1px solid var(--rule);border-radius:10px;padding:10px;font-size:13px}
+.sg div.r{border:2px solid var(--teal);background:var(--tint)}
+.sg b{display:block;font-size:14px}
+@media(max-width:700px){.sv .fl,.sg{grid-template-columns:minmax(0,1fr)}.sv .fl div:not(:last-child)::after{content:"\2193";right:auto;left:50%;top:auto;bottom:-20px;transform:none}}
 .dp{border:1px solid var(--rule);border-radius:12px;padding:16px;margin-top:16px;max-width:900px}
 .dp .q{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;margin:0 0 10px}
 .dp .bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
@@ -169,14 +184,36 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 <div><em>1</em><b>Where we are</b><span>The stage, what happens, and what it needs from you.</span></div>
 <div><em>2</em><b>Ask</b><span>One question or a short group, with choices.</span></div>
 <div><em>3</em><b>Run</b><span>Claude does the work. Paid data calls need your OK first.</span></div>
-<div><em>4</em><b>Show</b><span>Results as a short table, with the file.</span></div>
+<div><em>4</em><b>Show it visually</b><span>A picture of every stage: what went in, what came out, a chart, and the choices made.</span></div>
 <div><em>5</em><b>Close</b><span>Stage marked done. The map updates.</span></div>
 <div><em>6</em><b>Next step</b><span>A separate block below the results: what's next, what you do, and "reply next."</span></div>
 </div>
 <p class="lede">Stop any time. Next session, Claude picks up where you left off.</p>
 <h2>Where you come in</h2>
 <p class="lede">Everything else, Claude runs. These are your moments, phase by phase.</p>
-<div class="yous"><div class='yp'><h3>1. Kickoff</h3><ul><li><b>Kickoff interview</b><span>Answer the questions, one group at a time. About 10 minutes.</span></li><li><b>Production check: what can you film, record, or show?</b><span>Answer the production questions. About 5 minutes.</span></li></ul></div><div class='yp'><h3>2. Research</h3><ul><li><b>Primary research: customer interviews and sales calls</b><span>Share interview transcripts or recordings, and six sales calls: two won, two lost, and two that moved forward but didn&#x27;t close. Claude can give you the interview guide first.</span></li><li><b>Own ads audit: your campaigns, videos, and performance</b><span>Connect your ad account, or share an Ads Manager export plus the video files. Skip if you&#x27;ve never run ads.</span></li><li><b>Enter your direct competitors</b><span>Name them, with each website.</span></li></ul></div><div class='yp'><h3>3. Strategy</h3><ul><li><b>Checkpoint 1</b><span>Approve or change the recommended avatars. About 15 minutes.</span></li><li><b>Layer two: enrich known ICPs</b><span>Approve the budget for paid data calls before Claude runs them.</span></li><li><b>Checkpoint 2</b><span>Keep three to five references, spot-check a random sample of labels, rank complaints. 20 to 30 minutes.</span></li></ul></div><div class='yp'><h3>4. Concepts</h3><ul><li><span>Nothing. Claude handles this phase.</span></li></ul></div><div class='yp'><h3>5. Choose what to test</h3><ul><li><b>Checkpoint 3</b><span>Pick one from the shortlist. About 20 minutes.</span></li></ul></div><div class='yp'><h3>6. Scripts</h3><ul><li><b>Gather real assets</b><span>Fill in the asset checklist: what you have, and what you&#x27;ll record.</span></li><li><b>Checkpoint 4</b><span>Read each script aloud and approve or send back. About 15 minutes per script.</span></li></ul></div><div class='yp'><h3>7. Video</h3><ul><li><b>Record with real people</b><span>Film, then put the footage and audio in the run&#x27;s footage folder.</span></li><li><b>Checkpoint 5</b><span>Watch each cut with the sound off and on. Approve or list fixes.</span></li></ul></div><div class='yp'><h3>8. Launch</h3><ul><li><b>Launch, one campaign per concept</b><span>Upload the approved cuts and copy to Meta. Claude gives you names and copy.</span></li><li><b>Checkpoint 6</b><span>Share the weekly results, then approve the recommended actions.</span></li></ul></div></div>
+<div class="yous"><div class='yp'><h3>1. Kickoff</h3><ul><li><b>Kickoff interview</b><span>Answer the questions, one group at a time. About 10 minutes.</span></li><li><b>Production check: what can you film, record, or show?</b><span>Answer the production questions. About 5 minutes.</span></li></ul></div><div class='yp'><h3>2. Research</h3><ul><li><b>Primary research: customer interviews and sales calls</b><span>Share interview transcripts or recordings, and six sales calls: two won, two lost, and two that moved forward but didn&#x27;t close. Claude can give you the interview guide first.</span></li><li><b>Own ads audit: your campaigns, videos, and performance</b><span>Connect your ad account, or share an Ads Manager export plus the video files. Skip if you&#x27;ve never run ads.</span></li><li><b>Enter your direct competitors</b><span>Name them, with each website.</span></li></ul></div><div class='yp'><h3>3. Strategy</h3><ul><li><b>Checkpoint 1</b><span>Approve or change the recommended avatars. About 15 minutes.</span></li><li><b>Layer two: enrich known ICPs</b><span>Approve the budget for paid data calls before Claude runs them.</span></li><li><b>Checkpoint 2</b><span>Flag the references worth learning from (no cap), spot-check a random sample of labels, rank complaints. 20 to 30 minutes.</span></li></ul></div><div class='yp'><h3>4. Concepts</h3><ul><li><span>Nothing. Claude handles this phase.</span></li></ul></div><div class='yp'><h3>5. Choose what to test</h3><ul><li><b>Checkpoint 3</b><span>Pick one from the shortlist. About 20 minutes.</span></li><li><b>Checkpoint 3b</b><span>Pick one primary style. Then, if you want, pick up to one video per element. About 20 minutes.</span></li></ul></div><div class='yp'><h3>6. Scripts</h3><ul><li><b>Gather real assets</b><span>Fill in the asset checklist: what you have, and what you&#x27;ll record.</span></li><li><b>Checkpoint 4</b><span>Read each script aloud and approve or send back. About 15 minutes per script.</span></li></ul></div><div class='yp'><h3>7. Video</h3><ul><li><b>Record with real people</b><span>Film, then put the footage and audio in the run&#x27;s footage folder.</span></li><li><b>Checkpoint 5</b><span>Watch each cut with the sound off and on. Approve or list fixes.</span></li></ul></div><div class='yp'><h3>8. Launch</h3><ul><li><b>Launch, one campaign per concept</b><span>Upload the approved cuts and copy to Meta. Claude gives you names and copy.</span></li><li><b>Checkpoint 6</b><span>Share the weekly results, then approve the recommended actions.</span></li></ul></div></div>
+</section>
+<section aria-label="What a stage looks like">
+<h2>Every stage gets a picture</h2>
+<p class="lede">Not text after text. After each stage Claude shows what went in, what happened, what came out, a chart of what stood out, and the choices made and why. Each one is saved as a page the journey map links to.</p>
+<div class="sv">
+<p class="hd">Competitors lose on stale beans. That's the gap your roast date fills.</p>
+<div class="fl"><div><b>Went in</b>412 competitor reviews, 1 and 2 stars</div><div><b>What happened</b>Grouped into complaint themes</div><div><b>Came out</b>6 themes, top two taken forward</div></div>
+<div class="dp" style="border:0;padding:0;margin:0">
+<div class="bar"><span>Stale or flat taste</span><i class="r" style="width:100%"></i><span>88</span></div>
+<div class="bar"><span>Shipping delays</span><i style="width:58%"></i><span>51</span></div>
+<div class="bar"><span>Hard to cancel</span><i class="r" style="width:42%"></i><span>37</span></div>
+</div>
+<p class="ch"><b>Choice:</b> lead with stale beans. Most mentions, and the roast date proves the fix.</p>
+</div>
+<h2>Picking the style to copy</h2>
+<p class="lede">At checkpoint 3b the board shows eight to 12 styles, each a blend of real videos from the research. Pick one for the AI to copy closely. Then borrow single elements from other videos if you want.</p>
+<div class="sg">
+<div class="r"><b>S1 · Roaster at the bench</b>Video 1's date close-up opening, video 4's single-take talk. Fit 88.</div>
+<div><b>S2 · Kitchen taste test</b>Video 2's split-screen pour, video 7's reactions. Fit 74.</div>
+<div><b>S8 · Unboxing reveal</b>Video 16's top-down unboxing, video 2's mug finish. Fit 72.</div>
+</div>
+<p class="ch" style="font-size:14px"><b>Optional borrows:</b> hook, script, pacing, captions, messenger, proof, call to action, sound. Up to one video each.</p>
 </section>
 <section aria-label="What a checkpoint looks like">
 <h2>Every checkpoint gets a decision page</h2>
@@ -259,16 +296,18 @@ r2r:["Layer 2","Targeted searches where each known ICP talks, once checkpoint 1 
 r2a:["Change","Search the Ad Library broadly by keyword. Gemini sorts each ad by whether it fits the ICP and niche, and only matches are kept. Named competitors are one input, not the only one.","Why","Named competitors only was too narrow.","How","Keyword and advertiser searches in the Meta Ad Library and Atria. Gemini labels each ad fit or no fit, with a reason. The expert checks the matches at checkpoint 2."],
 r2o:["Kept","Sandcastles outliers.","Added","Creators the team picks, including outside the niche."],
 r2v:["Change","AI labels each clip. The expert spot-checks a random sample instead of checking every label.","Status","In progress. Labeling needs work before you scale: below 90% accuracy on the sample, fix the labeling and re-check.","How","The engine picks the random sample and scores the expert's answers."],
-cp2:["Expert does","Keeps three to five references, spot-checks a random sample of labels, ranks complaints.","Why","Checking every label doesn't scale. A sample shows whether the labels can be trusted.","Time","20 to 30 minutes."],
+cp2:["Expert does","Flags the references worth learning from, spot-checks a random sample of labels, ranks complaints.","Why","Checking every label doesn't scale. A sample shows whether the labels can be trusted.","Time","20 to 30 minutes."],
 l3:["What","Scores every combination, picks angles.","Run 1","1,200 combinations to four picks, then straight to scripts."],
 r3:["Weights","Buyer evidence up to 50 points (10 per interview or call that raised it, up to five). Complaint match 25. Search demand up to 25, but only if at least two buyers raised it.","Then","Multiplied by value, confidence, and awareness, and lowered for angles already run.","Status","In progress: draft numbers until tuned on results."],
 kick:["What","Claude asks about the business, the offer these ads promote, customers, proof, ad data, and competitors, one short group at a time.","Why","Run 1 started without the real business context.","You","About 10 minutes of answers."],
 listen:["What","Searches Reddit and Google around the problem with no ICP filter, and reports which groups of people show up.","Why","The old flow set the ICP before anyone looked outward, so ICPs nobody had tried never surfaced.","Then","New groups go to checkpoint 1 as candidate ICPs. Layer 2 later enriches the ICPs you pick."],
 prod:["Asks","Can anyone be on camera? Who records voice? Can you screen-record or share screenshots? What footage and client clips exist?","Why","Asked at kickoff because it reshapes the whole plan. No one on camera means screen recordings, screenshots, and text-led video instead.","How","Answers become a production profile. The AI only plans what's on it, and concepts you can't produce are blocked."],
 matrix:["What","Five to 10 distinct concepts, each with avatar, desire, format, and messenger.","Why","Meta treats look-alike ads as one ad. Diversity reaches new people.","How","meta-ad-concepts, steps three to five, plus the diversity test."],
-cp3:["Expert and founder do","Pick one concept and its one reference asset.","Why","VideoClaw needs one narrow direction, not a pile of data.","Time","20 minutes."],
-shortlist:["What","Two or three candidate concepts, each matched to one reference asset from checkpoint 2, with a draft hook.","Rule","Closest to buying, strongest proof, fewest beliefs to shift, easiest to produce."],
-vbrief:["What","One brief VideoClaw can act on: one video concept, one reference asset to model, the script wording, and which skill to apply (concepts or copy).","Why","Right now VideoClaw gets lots of enriched data with no narrow direction.","Plus","The offer, the proof to show, production notes, and target length."],
+cp3:["Expert and founder do","Pick one concept to make first.","Why","VideoClaw needs one narrow direction, not a pile of data.","Time","20 minutes."],
+refboard:["What","Eight to 12 primary styles for the picked concept. Each blends two or more videos from the research (references, outliers, competitor ads, your own winners) and spells out the look, shot order, and cut timing.","Plus","Videos that are strong on one element: hook, script, pacing, captions, messenger, proof, call to action, or sound, with the evidence for each.","Why","More real options to choose from, and the AI copies best from one clear style."],
+cp3b:["Expert and founder do","Pick one primary style for the AI to copy closely. Then, if you want, up to one video per element to borrow from.","Why","One style keeps the video coherent. Borrowed elements add strengths without muddling it.","Rule","The primary style wins any conflict.","Time","20 minutes."],
+shortlist:["What","Two or three candidate concepts, each with the references that fit and a draft hook.","Rule","Closest to buying, strongest proof, fewest beliefs to shift, easiest to produce."],
+vbrief:["What","One brief VideoClaw can act on: one video concept, the primary style to copy closely, any borrowed elements, the script wording, and which skill to apply (concepts or copy).","Why","Right now VideoClaw gets lots of enriched data with no narrow direction.","Plus","The offer, the proof to show, production notes, and target length."],
 lchoose:["What happened","Picks went from scores straight to scripts, with no single brief."],
 l4:["What","Cited thread and demo per pick. Stops before scripts."],
 assets:["What","Founder takes, client clips, screen recordings, organic winners.","Why","Run 1's AI tool invented missing footage.","How","Checklist per concept. Missing means record it or cut it."],

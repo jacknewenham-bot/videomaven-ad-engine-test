@@ -1,0 +1,58 @@
+{
+  "headline": "Your best ad is a founder talking at the roastery. Product-only ads cost three times more per purchase.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Ads Manager export: 24 ads, 90 days",
+        "Ad library link"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Ranked by cost per purchase",
+        "Tagged format and hook"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "research/ads-audit.md"
+      ]
+    }
+  ],
+  "chart": {
+    "title": "Cost per purchase by format",
+    "unit": "$",
+    "bars": [
+      {
+        "label": "Founder at roastery",
+        "value": 21,
+        "highlight": true
+      },
+      {
+        "label": "Unboxing",
+        "value": 34
+      },
+      {
+        "label": "Product only",
+        "value": 63
+      }
+    ]
+  },
+  "stats": [
+    {
+      "label": "Ads audited",
+      "value": 24
+    },
+    {
+      "label": "Winners",
+      "value": 3
+    },
+    {
+      "label": "Formats never tried",
+      "value": 4
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "headline": "Two takes recorded and logged.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Script",
+        "Shot list"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Founder filmed at the roastery"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "footage/"
+      ]
+    }
+  ]
+}

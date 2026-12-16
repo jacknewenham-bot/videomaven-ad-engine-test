@@ -1,0 +1,65 @@
+{
+  "headline": "You can film the head roaster and the roastery. No strangers, no customers on camera yet.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Production questions"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Matched answers to ad formats"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "production.json",
+        "Formats you can make"
+      ]
+    }
+  ],
+  "table": {
+    "title": "What you can make",
+    "columns": [
+      "Format",
+      "Possible?",
+      "Why"
+    ],
+    "rows": [
+      [
+        "Founder on camera",
+        "Yes",
+        "Head roaster is happy to film"
+      ],
+      [
+        "Own voiceover",
+        "Yes",
+        "Founder's voice"
+      ],
+      [
+        "Customer testimonials",
+        "Not yet",
+        "No clips collected"
+      ],
+      [
+        "Street interviews",
+        "No",
+        "Not comfortable filming strangers"
+      ],
+      [
+        "Screen recordings",
+        "Yes",
+        "Checkout flow on phone"
+      ]
+    ]
+  },
+  "choices": [
+    {
+      "choice": "Plan only founder-led and hands-only formats",
+      "why": "Every concept must be filmable this month"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "headline": "Six concepts that pass the diversity test and that you can film.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Top angles",
+        "production.json"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "meta-ad-concepts: avatar, desire, format, messenger",
+        "Dropped anything you can't film"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "concepts.json"
+      ]
+    }
+  ],
+  "table": {
+    "columns": [
+      "Concept",
+      "Avatar",
+      "Format"
+    ],
+    "rows": [
+      [
+        "C1 Roasted yesterday",
+        "Espresso owner",
+        "Founder-led demo"
+      ],
+      [
+        "C2 Caf\u00e9 at home",
+        "Remote worker",
+        "Taste test"
+      ],
+      [
+        "C4 Free bag, no catch",
+        "Espresso owner",
+        "Founder voiceover"
+      ]
+    ]
+  },
+  "stats": [
+    {
+      "label": "Concepts",
+      "value": 6
+    },
+    {
+      "label": "Dropped as unfilmable",
+      "value": 2
+    }
+  ]
+}

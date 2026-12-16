@@ -12,14 +12,14 @@
     },
     {
       "step": "Shortlist",
-      "detail": "2 or 3 candidates, one reference each"
+      "detail": "2 or 3 candidates"
     }
   ],
   "columns": [
     "avatar",
     "awareness",
     "format",
-    "reference to model",
+    "references that fit",
     "draft hook",
     "proof",
     "production"
@@ -40,7 +40,7 @@
         "avatar": "",
         "awareness": "",
         "format": "",
-        "reference to model": "link",
+        "references that fit": "link",
         "draft hook": "",
         "proof": "",
         "production": ""

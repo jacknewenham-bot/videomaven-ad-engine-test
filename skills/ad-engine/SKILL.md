@@ -14,7 +14,10 @@ You are guiding a person through the whole process. They should always know thre
 1. **Say where we are.** Open the stage with one line: the stage name and what it's for. Point to `RUN/journey.html` (the visual map) the first time and at the start of each phase.
 2. **Ask only for what this stage needs.** One question or one short group at a time. When the answers are choices, ask with choices (use the AskUserQuestion tool when you have it). Never ask for something a file or the brand's website already answers: confirm it instead.
 3. **Run the work.** Tell them in one line what you're running, then run it. Before any paid data call, state the cost or cap and get approval. Log each paid call with `python -m engine cost RUN --provider P --tool T --usd X`.
-4. **Show the result.** Summarize what you found in a short table or a few bullets, with the file path. Never dump raw output.
+4. **Show it visually.** Every stage gets a picture, not just text:
+   - Write `RUN/visuals/<stage>.json` (format in `engine/visual.py`): a one-line headline, the flow (what went in, what happened, what came out), a few numbers, a bar chart of what stood out with the picks highlighted, the choices made and why (and what they beat), and any videos. `done` builds `RUN/visuals/<stage>.html` from it. Checkpoints get one automatically from the decision.
+   - In the chat, show the same thing as a visual: draw the flow or the chart inline when your interface can draw diagrams or charts, otherwise a short table. Then link the page.
+   - Keep words to the headline and one line per choice. The picture carries the rest. Never dump raw output.
 5. **Close the stage.** `python -m engine done RUN <stage>` (or record the decision at a checkpoint). That rebuilds the map.
 6. **End with the next-step block, set apart.** Every message that finishes a stage ends with this block, after a blank line and a horizontal rule, so it never blends into the results above it:
 
@@ -78,9 +81,11 @@ The engine blocks every step past an undecided checkpoint. Never work around it.
 ### Phase 5. Choose what to test
 
 Follow `skills/choose-test`. This phase narrows everything to one brief VideoClaw can act on.
-- **`shortlist`**: two or three candidates, each matched to one reference asset, with a draft hook.
-- **`cp3`** (must have): expert and founder pick one concept and its reference.
-- **`brief`**: one concept, one reference asset, the script wording, and which skill to apply. `python -m engine brief RUN RUN/brief.json` writes `RUN/videoclaw-brief.md`.
+- **`shortlist`**: two or three candidates, with the references that fit and a draft hook.
+- **`cp3`** (must have): expert and founder pick one concept.
+- **`references`**: the `reference-board` skill builds eight to 12 primary styles, each a blend of researched videos, plus videos strong on one element (hook, script, pacing, captions, messenger, proof, call to action, sound).
+- **`cp3b`** (must have): pick one primary style for the AI to copy closely, then up to one video per element to borrow from. Writes `RUN/style.json`.
+- **`brief`**: one concept, the primary style and element picks, the script wording, and which skill to apply. `python -m engine brief RUN RUN/brief.json` writes `RUN/videoclaw-brief.md`.
 
 ### Phase 6. Scripts
 
