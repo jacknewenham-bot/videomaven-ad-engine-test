@@ -39,6 +39,8 @@ def checks() -> list:
 
     rows.append(("ok" if shutil.which("treg") else "warn", "Treg CLI (keywords, Reddit, reviews, video review)",
                  "found" if shutil.which("treg") else "not found. Optional: install from treg.to, or connect the Treg connector in Claude. Without it, research steps use manual exports."))
+    rows.append(("ok" if shutil.which("ffmpeg") and shutil.which("ffprobe") else "warn", "ffmpeg (first cut)",
+                 "found" if shutil.which("ffmpeg") else "not found. Needed for the first cut: brew install ffmpeg. Without it, an editor cuts from the script."))
     rows.append(("ok" if shutil.which("git") else "warn", "git", "found" if shutil.which("git") else "not found. Needed to pull updates."))
     rows.append(("ok" if (ROOT / ".claude" / "skills" / "ad-engine").exists() else "fail", "Skills linked for Claude Code",
                  "found" if (ROOT / ".claude" / "skills" / "ad-engine").exists() else "missing .claude/skills. Re-clone the repo (symlinks must be enabled)."))

@@ -2,7 +2,8 @@
 
 Each angle row needs: id, avatar, awareness, value (1 to 5), confidence (0 to 1),
 demand (0 to 100), buyer_mentions (how many interviews or calls raised it), and
-complaint_match (1 if it answers a ranked competitor complaint, else 0).
+complaint_match (1 if it answers a ranked competitor complaint, else 0), and
+optionally prior (how many ads the brand already ran on this same angle).
 
 The formula favors angles that buyers raised themselves. Search demand helps,
 but it can't carry an angle on its own.
@@ -38,7 +39,8 @@ def score_angle(row: dict) -> float:
     base = 100 * (value / 5) * confidence
     demand_factor = 0.6 + 0.4 * min(max(demand, 0), 100) / 100
     evidence_factor = 1 + 0.08 * min(mentions, 5) + 0.1 * complaint
-    return round(base * demand_factor * evidence_factor * AWARENESS_WEIGHT[awareness], 1)
+    prior = int(row.get("prior") or 0)
+    return round(base * demand_factor * evidence_factor * AWARENESS_WEIGHT[awareness] / (1 + prior), 1)
 
 
 def rank(rows: list) -> list:

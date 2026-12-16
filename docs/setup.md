@@ -8,7 +8,7 @@ cd videomaven-ad-engine-test
 ./setup.sh
 ```
 
-`setup.sh` checks Python 3.10+, installs Vale with Homebrew if it can, syncs the four Vale linter styles, installs pytest, and runs `python -m engine doctor`.
+`setup.sh` checks Python 3.10+, installs Vale and ffmpeg with Homebrew if it can, syncs the four Vale linter styles, installs pytest, and runs `python -m engine doctor`.
 
 On Windows, use WSL, or install Python and Vale by hand and run `vale sync` and `python -m engine doctor`.
 
@@ -31,6 +31,7 @@ Connect what you have. Each skill says what to do when a tool is missing.
 | Atria | Your ad account (own ads audit), competitor ad library | Connect the Atria connector in Claude, then connect the Meta ad account inside Atria | Ads Manager export plus video files (`templates/ads-export-checklist.md`) |
 | Sandcastles | Organic outlier videos | Connect the Sandcastles connector in Claude | Pick outlier videos by hand and paste links |
 | Vale | The four-layer writing check | `brew install vale`, then `vale sync` | Skip lint; the expert reads aloud at checkpoint 4 |
+| ffmpeg | First cuts (9:16 and 4:5 with captions) | `brew install ffmpeg` | An editor cuts from the cut list |
 
 ## 4. Try the demo
 
@@ -46,7 +47,7 @@ It walks every stage with a fictional coffee brand and writes `runs/demo/plan.md
 python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
 ```
 
-This creates `runs/my-brand/` with `brand.md` and `production.json` to fill in, plus folders for research, proposals, decision pages, and scripts. Then, in Claude Code: "Run the ad-engine skill for runs/my-brand."
+This creates `runs/my-brand/` with starter files, folders, and `journey.html`, the visual map. Then, in Claude Code: "Run the ad-engine skill for runs/my-brand." Claude asks the kickoff questions, then guides you through every stage.
 
 ## What you'll need from the brand
 
@@ -54,5 +55,6 @@ This creates `runs/my-brand/` with `brand.md` and `production.json` to fill in, 
 - Sales call recordings: two or three each of won, lost, and stalled
 - Ad data: connected account, or an Ads Manager export plus video files
 - Three to five direct competitors
-- Production answers: who's on camera, who records voice, screen recordings, footage
+- Production answers, asked at kickoff: who's on camera, who records voice, screen recordings, footage
 - Someone to make each checkpoint decision (founder and an ads expert)
+- People to film the approved scripts

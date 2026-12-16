@@ -28,10 +28,15 @@ if command -v vale >/dev/null 2>&1; then
   vale sync
 fi
 
-echo "3. Test tools"
+echo "3. ffmpeg (first cut)"
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  if command -v brew >/dev/null 2>&1; then brew install ffmpeg; else echo "   Install ffmpeg (https://ffmpeg.org) to build first cuts."; fi
+fi
+
+echo "4. Test tools"
 python3 -m pip install --quiet --user pytest 2>/dev/null || python3 -m pip install --quiet --break-system-packages pytest 2>/dev/null || echo "   Couldn't install pytest. Tests are optional."
 
-echo "4. Setup check"
+echo "5. Setup check"
 python3 -m engine doctor
 
 echo

@@ -1,0 +1,12 @@
+{
+  "concept": "C1",
+  "clips": [
+    {"file": "footage/hook-take-3.mp4", "in": 0.4, "out": 3.2, "caption": "First line of the hook"},
+    {"file": "footage/answer-2.mp4", "in": 12.0, "out": 18.5, "caption": "The problem, in the founder's words"},
+    {"file": "footage/screen-demo.mp4", "in": 3.0, "out": 9.0, "caption": "The proof on screen"},
+    {"file": "footage/cta-take-1.mp4", "in": 0.0, "out": 4.0, "caption": "The offer and what to do next"}
+  ],
+  "voiceover": "",
+  "music": "",
+  "caption_style": {"font": "Inter", "size": 66, "color": "#FFFFFF", "outline": "#000000"}
+}

@@ -5,9 +5,8 @@ import json
 import sys
 from pathlib import Path
 
-from . import ads_audit, doctor, diversity, export, lint, production, review_page, reviews, scoring
+from . import ads_audit, costs, diversity, doctor, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
-
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 
@@ -15,51 +14,60 @@ TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 def starter_files(folder: Path, brand: str) -> list:
     """Copy the files a run starts from into the run folder."""
     copied = []
-    pairs = [("brand-brief.md", "brand.md"), ("production-profile.json", "production.json")]
-    for src, dst in pairs:
+    for src, dst in [("brand-brief.md", "brand.md"), ("production-profile.json", "production.json")]:
         target = folder / dst
         if not target.exists() and (TEMPLATES / src).exists():
-            text = (TEMPLATES / src).read_text().replace("<brand name>", brand)
-            target.write_text(text)
+            target.write_text((TEMPLATES / src).read_text().replace("<brand name>", brand))
             copied.append(dst)
-    for sub in ("research", "proposals", "reviews", "scripts", "decisions"):
+    for sub in ("research", "proposals", "reviews", "scripts", "decisions", "footage", "cuts"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
     return copied
 
 
+def _after_change(folder) -> None:
+    """Rebuild the journey map and print what's next."""
+    journey.build(folder)
+    print()
+    print(journey.next_card(Run(folder)))
+
+
+def _write_or_print(md: str, out: str) -> None:
+    if out:
+        Path(out).write_text(md)
+        print(f"Wrote {out}")
+    else:
+        print(md)
+
+
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="engine", description="Ad engine: research, checkpoints, concepts, scripts.")
+    p = argparse.ArgumentParser(prog="engine", description="Ad engine: research, checkpoints, concepts, scripts, and first cuts.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    sub.add_parser("doctor", help="Check your setup and say what's missing")
     s = sub.add_parser("init", help="Start a run for a brand")
     s.add_argument("folder"); s.add_argument("--brand", required=True); s.add_argument("--offer", default=""); s.add_argument("--market", default="US")
-
-    sub.add_parser("doctor", help="Check your setup and say what's missing")
-
-    s = sub.add_parser("status", help="Show every stage and what's next"); s.add_argument("folder")
-
+    s = sub.add_parser("next", help="What's next, what happens, and what you need to do"); s.add_argument("folder")
+    s = sub.add_parser("status", help="Every stage and its status"); s.add_argument("folder")
+    s = sub.add_parser("journey", help="Rebuild the visual journey map"); s.add_argument("folder")
     s = sub.add_parser("done", help="Mark a step done"); s.add_argument("folder"); s.add_argument("stage"); s.add_argument("--output", default="")
-
     s = sub.add_parser("review", help="Build the visual decision page for a checkpoint"); s.add_argument("folder"); s.add_argument("checkpoint")
-
-    s = sub.add_parser("decide", help="Record a checkpoint decision from its JSON file"); s.add_argument("folder"); s.add_argument("checkpoint"); s.add_argument("decision")
-
+    s = sub.add_parser("decide", help="Record a checkpoint decision, from flags or a decision file")
+    s.add_argument("folder"); s.add_argument("checkpoint"); s.add_argument("decision", nargs="?", default="")
+    g = s.add_mutually_exclusive_group(); g.add_argument("--approve", action="store_true"); g.add_argument("--reject", action="store_true")
+    s.add_argument("--picks", default="", help="Comma-separated option ids, e.g. C1,C4")
+    s.add_argument("--reviewer", default=""); s.add_argument("--notes", default="")
     s = sub.add_parser("reopen", help="Send a stage back to pending"); s.add_argument("folder"); s.add_argument("stage")
-
+    s = sub.add_parser("cost", help="Log a paid data call"); s.add_argument("folder")
+    s.add_argument("--provider", required=True); s.add_argument("--tool", required=True); s.add_argument("--usd", type=float, required=True); s.add_argument("--note", default="")
+    s = sub.add_parser("audit", help="Audit your own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0); s.add_argument("--out", default="")
+    s = sub.add_parser("themes", help="Group reviews into themes"); s.add_argument("csv"); s.add_argument("--out", default="")
+    s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category"); s.add_argument("--positive", action="store_true", help="Own reviews: keep 4 and 5 stars, find where you win")
     s = sub.add_parser("score", help="Rank angles from a CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20)
-
-    s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
-
-    s = sub.add_parser("audit", help="Audit their own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0); s.add_argument("--out", default="")
-
     s = sub.add_parser("production", help="Show the production questions, or the limits for a profile"); s.add_argument("profile", nargs="?", default="")
-
     s = sub.add_parser("feasible", help="Check concepts against the production profile"); s.add_argument("concepts"); s.add_argument("profile")
-
-    s = sub.add_parser("themes", help="Group negative reviews into complaint themes"); s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category"); s.add_argument("--positive", action="store_true", help="Own reviews: keep 4 and 5 stars, find where you win")
-
-    s = sub.add_parser("lint", help="Run Vale on the spoken and written lines of a script"); s.add_argument("brief"); s.add_argument("--config", default=".vale.ini")
-
+    s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
+    s = sub.add_parser("lint", help="Run the Vale linters on a script's spoken and written lines"); s.add_argument("brief"); s.add_argument("--config", default=".vale.ini")
+    s = sub.add_parser("edit", help="Cut real footage into a captioned 9:16 and 4:5 first cut"); s.add_argument("folder"); s.add_argument("cutlist")
     s = sub.add_parser("export", help="Assemble plan.md for the run"); s.add_argument("folder")
 
     a = p.parse_args(argv)
@@ -69,40 +77,65 @@ def main(argv=None) -> int:
         if a.cmd == "init":
             Run.init(a.folder, a.brand, a.offer, a.market)
             copied = starter_files(Path(a.folder), a.brand)
-            print(f"Run started in {a.folder}. Starter files: {', '.join(copied)}")
-            print(f"Next: fill in {a.folder}/brand.md, then ask Claude to run the ad-engine skill for {a.folder}.")
+            print(f"Run started in {a.folder}. Starter files: {', '.join(copied) or 'none'}")
+            _after_change(a.folder)
+        elif a.cmd == "next":
+            journey.build(a.folder)
+            print(journey.next_card(Run(a.folder)))
         elif a.cmd == "status":
             run = Run(a.folder)
+            phase = None
             for stage, status in run.status():
-                print(f"{status:9} {stage.id:16} {stage.name}  [{stage.owner}]")
-            nxt = run.next_stage()
-            print(f"\nNext: {nxt.name}" + (f" (skill: {nxt.skill})" if nxt and nxt.skill else "") if nxt else "\nRun complete.")
+                if stage.phase != phase:
+                    phase = stage.phase
+                    print(f"\n{phase}")
+                mark = {"done": "[x]", "approved": "[x]", "rejected": "[!]", "pending": "[ ]"}[status]
+                print(f"  {mark} {stage.id:16} {stage.name}" + ("  <- you" if stage.you_do else ""))
+            print()
+            print(journey.next_card(run))
+        elif a.cmd == "journey":
+            print(f"Open: {journey.build(a.folder)}")
         elif a.cmd == "done":
             Run(a.folder).complete(a.stage, a.output)
             print(f"Done: {a.stage}")
+            _after_change(a.folder)
         elif a.cmd == "review":
             out = review_page.build(a.folder, a.checkpoint)
-            print(f"Open this in a browser to decide: {out}")
+            journey.build(a.folder)
+            print(f"Decision page: {out}")
         elif a.cmd == "decide":
-            d = json.loads(Path(a.decision).read_text())
-            if d.get("checkpoint") not in (None, a.checkpoint):
-                raise ValueError(f"That decision file is for {d.get('checkpoint')}, not {a.checkpoint}.")
-            Run(a.folder).review(a.checkpoint, d.get("reviewer", ""), bool(d.get("approve")), d.get("notes", ""), d.get("picks", []))
-            print(f"{a.checkpoint}: {'approved' if d.get('approve') else 'sent back'}")
+            if a.decision:
+                d = json.loads(Path(a.decision).read_text())
+                if d.get("checkpoint") not in (None, a.checkpoint):
+                    raise ValueError(f"That decision file is for {d.get('checkpoint')}, not {a.checkpoint}.")
+                approve, picks, reviewer, notes = bool(d.get("approve")), d.get("picks", []), d.get("reviewer", ""), d.get("notes", "")
+            else:
+                if not (a.approve or a.reject):
+                    raise ValueError("Say --approve or --reject, or pass a decision file.")
+                approve, reviewer, notes = a.approve, a.reviewer, a.notes
+                picks = [x.strip() for x in a.picks.split(",") if x.strip()]
+            Run(a.folder).review(a.checkpoint, reviewer or "unnamed", approve, notes, picks)
+            (Path(a.folder) / "decisions").mkdir(exist_ok=True)
+            (Path(a.folder) / "decisions" / f"{a.checkpoint}.json").write_text(json.dumps(
+                {"checkpoint": a.checkpoint, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n")
+            print(f"{a.checkpoint}: {'approved' if approve else 'sent back'}" + (f" · picks: {', '.join(picks)}" if picks else ""))
+            _after_change(a.folder)
         elif a.cmd == "reopen":
             Run(a.folder).reopen(a.stage)
             print(f"Reopened: {a.stage}")
+            _after_change(a.folder)
+        elif a.cmd == "cost":
+            total = costs.log(a.folder, a.provider, a.tool, a.usd, a.note)
+            journey.build(a.folder)
+            print(f"Logged ${a.usd:.4f}. Run total: ${total:.2f}")
+        elif a.cmd == "audit":
+            _write_or_print(ads_audit.to_markdown(ads_audit.audit(ads_audit.load(a.csv), a.min_spend)), a.out)
+        elif a.cmd == "themes":
+            tm = json.loads(Path(a.themes).read_text()) if a.themes else (reviews.WIN_THEMES if a.positive else None)
+            _write_or_print(reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive), a.out)
         elif a.cmd == "score":
             for r in scoring.rank_file(a.csv)[: a.top]:
                 print(f"{r['score']:6}  {r.get('id', '')}  {r.get('avatar', '')} / {r.get('awareness', '')}  {r.get('angle', '')}")
-        elif a.cmd == "diversity":
-            print(json.dumps(diversity.check(json.loads(Path(a.concepts).read_text())), indent=2))
-        elif a.cmd == "audit":
-            md = ads_audit.to_markdown(ads_audit.audit(ads_audit.load(a.csv), a.min_spend))
-            if a.out:
-                Path(a.out).write_text(md); print(f"Wrote {a.out}")
-            else:
-                print(md)
         elif a.cmd == "production":
             if a.profile:
                 print(production.limits_text(production.load(a.profile)))
@@ -114,19 +147,17 @@ def main(argv=None) -> int:
             for r in rows:
                 print(f"{'OK     ' if r['ok'] else 'BLOCKED'} {r['id']:6} {r['format']}" + (f"  (needs: {', '.join(r['missing'])})" if r["missing"] else ""))
             return 0 if all(r["ok"] for r in rows) else 1
-        elif a.cmd == "themes":
-            tm = json.loads(Path(a.themes).read_text()) if a.themes else (reviews.WIN_THEMES if a.positive else None)
-            md = reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive)
-            if a.out:
-                Path(a.out).write_text(md); print(f"Wrote {a.out}")
-            else:
-                print(md)
+        elif a.cmd == "diversity":
+            print(json.dumps(diversity.check(json.loads(Path(a.concepts).read_text())), indent=2))
         elif a.cmd == "lint":
             alerts = lint.run_vale(a.brief, a.config)
             for x in alerts:
                 print(f"line {x['line']}: [{x['severity']}] {x['rule']}: {x['message']}")
             print(json.dumps(lint.summarize(alerts)))
             return 1 if alerts else 0
+        elif a.cmd == "edit":
+            r = edit.build(a.folder, a.cutlist)
+            print(f"First cut ready ({r['seconds']}s):\n  9:16  {r['9x16']}\n  4:5   {r['4x5']}\n  captions {r['captions']}")
         elif a.cmd == "export":
             print(f"Wrote {export.build(a.folder)}")
     except (GateError, ValueError, FileNotFoundError, FileExistsError, KeyError, RuntimeError) as e:

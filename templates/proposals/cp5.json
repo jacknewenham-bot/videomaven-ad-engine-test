@@ -1,22 +1,26 @@
 {
   "checkpoint": "cp5",
-  "question": "What should we do with each live concept this week?",
+  "question": "Which first cuts are ready to launch?",
   "path": [
     {
-      "step": "Live campaigns",
-      "detail": "N concepts, N days"
+      "step": "Scripts approved",
+      "detail": "N at checkpoint 4"
     },
     {
-      "step": "Baseline",
-      "detail": "cost per result, hook rate, hold rate from the audit"
+      "step": "Filmed",
+      "detail": "N takes, real people"
+    },
+    {
+      "step": "First cuts",
+      "detail": "N cuts, 9:16 and 4:5"
     }
   ],
   "columns": [
-    "spend",
-    "cost per result",
-    "hook rate",
-    "hold rate",
-    "action"
+    "length",
+    "hook in first 3s",
+    "captions",
+    "sound off works",
+    "fixes needed"
   ],
   "pick": {
     "min": 0,
@@ -28,20 +32,21 @@
       "title": "Concept one-line angle",
       "score": 0,
       "recommended": true,
-      "why": "Beats baseline on cost per result",
+      "why": "Hook lands in the first three seconds, captions carry it with sound off",
+      "risks": "",
       "fields": {
-        "spend": "",
-        "cost per result": "",
-        "hook rate": "",
-        "hold rate": "",
-        "action": "scale / iterate / stop"
+        "length": "22s",
+        "hook in first 3s": "yes",
+        "captions": "checked",
+        "sound off works": "yes",
+        "fixes needed": "none"
       },
       "evidence": [
-        "Ads Manager, last 7 days"
+        "Cut: RUN/cuts/C1-9x16.mp4"
       ]
     }
   ],
   "notes": [
-    "Ticked means: do the recommended action."
+    "Watch each cut twice: sound off, then sound on."
   ]
 }

@@ -1,129 +1,140 @@
 # Ad engine (test)
 
-Buyer research in, a full ad plan and filmable scripts out. Works for any brand. A person approves every key decision.
+Buyer research in, approved scripts and first-cut videos out. Works for any brand. Claude guides you step by step, asks only what it needs, shows you a visual map of where you are, and stops for a person to decide at every key point.
 
-Claude does the research and writing by following the skills. A small Python engine keeps the run in order, blocks work past unapproved checkpoints, builds the decision pages, runs the writing check, and assembles the plan.
+See the process, original vs proposed: open `docs/process.html` in a browser.
 
-See the process, with original vs proposed side by side: open `docs/process.html` in a browser.
+## How a run feels
+
+1. You say: "Run the ad-engine skill for runs/my-brand."
+2. Claude asks the kickoff questions, a few at a time: the business, **what you can film and record**, customers, proof, ad data, competitors.
+3. At every stage Claude tells you where you are, what happens next, and what it needs from you. Then it runs the work and shows you the result.
+4. At every checkpoint you get a decision page (options, evidence, recommendations pre-ticked) and answer in the chat.
+5. `runs/my-brand/journey.html` updates after every step: a map of all seven phases, what's done, what's next, and every place you come in.
+6. You end with a plan, filmable scripts, and captioned first cuts in 9:16 and 4:5.
+
+Stop any time. Next session, Claude picks up where you left off.
 
 ## The flow
 
 ```mermaid
 flowchart TD
-  A[Primary research: customer interviews + sales call recordings] --> AA[Own ads audit: their campaigns, videos, performance]
-  AA --> C{{You enter your direct competitors}}
-  C --> D[Audit competitors' negative reviews: where they lose]
-  D --> D2[Scrape your own reviews: where you win]
-  D2 --> E[meta-ad-concepts: building blocks]
-  E --> CP1{{Checkpoint 1: founder}}
-  CP1 --> F[Plan the research]
-  F --> G[Collect evidence: keywords, Reddit, competitor ads, outlier videos, video review]
-  G --> CP2{{Checkpoint 2: ads expert}}
-  CP2 --> H[Rank angles]
-  H --> P{{Production check: on camera? voiceover? screen recordings?}}
-  P --> I[meta-ad-concepts: concept matrix + diversity test + feasibility]
-  I --> CP3{{Checkpoint 3: pick what to test}}
-  CP3 --> J[Gather real assets]
-  J --> K[meta-ad-copy: hooks, scripts, ad copy]
-  K --> L[Vale: ai-tells, Fiction, Voices, AvoidAIWriting]
-  L --> CP4{{Checkpoint 4: expert review}}
-  CP4 --> M[Record and edit with real people]
-  M --> N[Launch: one campaign per concept]
-  N --> CP5{{Checkpoint 5: weekly results}}
-  CP5 -.-> A
+  subgraph P1[1. Kickoff]
+    K{{Kickoff interview}} --> PR{{Production check: can you film, record, screen-record?}}
+  end
+  subgraph P2[2. Research]
+    A[Primary research: customer interviews + sales calls] --> AA[Own ads audit]
+    AA --> C{{You enter your direct competitors}}
+    C --> D[Competitors' negative reviews: where they lose]
+    D --> D2[Your own reviews: where you win]
+    D2 --> E[meta-ad-concepts: building blocks]
+  end
+  subgraph P3[3. Strategy]
+    CP1{{Checkpoint 1: founder}} --> F[Plan the research]
+    F --> G[Evidence: keywords, Reddit, competitor ads, outlier videos, video review]
+    G --> CP2{{Checkpoint 2: ads expert}}
+    CP2 --> H[Rank angles]
+  end
+  subgraph P4[4. Concepts]
+    I[meta-ad-concepts: concept matrix + diversity + feasibility] --> CP3{{Checkpoint 3: pick what to test}}
+  end
+  subgraph P5[5. Scripts]
+    J[Gather real assets] --> L[meta-ad-copy: hooks, scripts, ad copy]
+    L --> V[Vale linters: ai-tells, Fiction, Voices, AvoidAIWriting]
+    V --> CP4{{Checkpoint 4: script review}}
+  end
+  subgraph P6[6. Video]
+    R{{Record with real people}} --> X[First cut: 9:16 and 4:5 with captions]
+    X --> CP5{{Checkpoint 5: cut review}}
+  end
+  subgraph P7[7. Launch]
+    N{{Launch: one campaign per concept}} --> CP6{{Checkpoint 6: weekly results}}
+  end
+  PR --> A
+  E --> CP1
+  H --> I
+  CP3 --> J
+  CP4 --> R
+  CP5 --> N
+  CP6 -.-> A
 ```
 
-## What you get
-
-- `plan.md`: checkpoint decisions, brand brief, building blocks, where competitors lose, where you win, the concept matrix, and every script.
-- `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description.
-- `reviews/<checkpoint>.html`: a decision page for each checkpoint.
-
-## Own ads audit
-
-Before planning anything new, the engine learns from what the brand already ran. Best: connect the ad account (Atria or Business Manager analyst access). Good: an Ads Manager export plus the video files (`templates/ads-export-checklist.md`). Extra only: an Ad Library link. `python -m engine audit` scores hook rate, hold rate, CTR, and cost per result, then flags winners and losers against the account's own medians.
-
-## Production check
-
-Before concepts are built, the founder answers what they can produce: people on camera, human voiceover, screen recordings, screenshots, existing footage, client clips, AI visuals, and filming time. The answers become `production.json`. The AI plans only what it allows, and `feasible` blocks any concept that needs something the brand can't make.
-
-## Decision pages at every checkpoint
-
-Each checkpoint gets a page the reviewer opens in a browser:
-
-1. How the system got here, with counts
-2. A score chart
-3. Every option with its evidence, risks, and reasoning
-4. Recommendations pre-ticked
-
-The reviewer adjusts, adds a one-line reason, and downloads a decision file. Reasons are saved so later runs learn.
+Hexagons are where you come in.
 
 ## Quick start
 
-Needs Python 3.10 or later. The engine has no other dependencies.
+Needs Python 3.10 or later. The engine has no other Python dependencies.
 
 ```bash
 git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test
 cd videomaven-ad-engine-test
-./setup.sh                 # installs Vale if it can, syncs styles, checks your setup
-./examples/demo.sh         # walks every stage with a fictional brand
+./setup.sh                 # installs Vale and ffmpeg if it can, syncs styles, checks your setup
+./examples/demo.sh         # walks every stage with a fictional brand, first cut included
 python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
 ```
 
-Fill in `runs/my-brand/brand.md`, then open the folder in Claude Code and say: "Run the ad-engine skill for runs/my-brand." Claude stops at each checkpoint and gives you a decision page to open.
+Then open the folder in Claude Code and say: "Run the ad-engine skill for runs/my-brand."
 
-Full setup, including which tools to connect and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
+Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
 
-## Writing check (Vale)
+## What you get
 
-Four [Vale](https://vale.sh) packages check every line people hear or read:
-
-1. **ai-tells**, the base layer: fingerprints of AI writing
-2. **Fiction**, the storytelling layer: show it, don't tell it
-3. **Voices** with the **Human** voice, the spoken-feel layer: no hedging, puffery, or stock tics
-4. **AvoidAIWriting**, the safety net: common AI patterns, low false positives
-
-Install Vale 3.24.0 or later, then:
-
-```bash
-vale sync
-python -m engine lint examples/sample/scripts/C1.md
-```
+- `journey.html`: the visual map of the run, rebuilt after every step
+- `reviews/<checkpoint>.html`: a decision page per checkpoint
+- `research/`: primary research, the ads audit, where competitors lose, where you win, evidence, and ranked angles
+- `concepts.json`: five to 10 distinct, producible concepts
+- `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description
+- `cuts/<concept>-9x16.mp4`, `-4x5.mp4`, `.srt`: captioned first cuts from real footage
+- `plan.md`: everything above in one document
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `doctor` | Check your setup and say what's missing |
-| `init RUN --brand --offer --market` | Start a run, with starter brand.md and production.json |
-| `status RUN` | Show every stage and what's next |
-| `done RUN STAGE` | Mark a step done (blocked past unapproved checkpoints) |
+| `init RUN --brand --offer` | Start a run, with starter files and the journey map |
+| `next RUN` | Where you are, what happens next, what you need to do |
+| `status RUN` | Every stage by phase, with where you come in |
+| `journey RUN` | Rebuild the visual map |
+| `done RUN STAGE` | Mark a step done (blocked past undecided checkpoints) |
 | `review RUN cpN` | Build the decision page from `RUN/proposals/cpN.json` |
-| `decide RUN cpN decision.json` | Record the reviewer's decision |
+| `decide RUN cpN --approve --picks C1,C4 --notes "why"` | Record a decision (or `--reject`, or a decision file) |
 | `reopen RUN STAGE` | Send a stage back |
-| `audit ads-export.csv --out ads-audit.md` | Score their own ads: winners, losers, baseline |
-| `themes reviews.csv --out complaints.md` | Competitors' negative reviews: where they lose |
-| `themes own-reviews.csv --positive --out wins.md` | Your own positive reviews: where you win, in customers' words |
+| `cost RUN --provider --tool --usd` | Log a paid data call |
+| `audit ads-export.csv` | Score your own ads: winners, losers, baseline |
+| `themes reviews.csv` | Competitors' negative reviews: where they lose |
+| `themes own-reviews.csv --positive` | Your positive reviews: where you win |
 | `score angles.csv` | Rank angles |
+| `production [profile.json]` | The production questions, or the limits to give the AI |
+| `feasible concepts.json profile.json` | Flag concepts you can't produce |
 | `diversity concepts.json` | Run the concept diversity test |
-| `production [profile.json]` | Show the production questions, or the limits to give the AI |
-| `feasible concepts.json profile.json` | Flag concepts the brand can't produce |
-| `lint script.md` | Run the four Vale layers on a script |
-| `export RUN` | Build `RUN/plan.md` |
+| `lint script.md` | Run the four Vale linters on a script |
+| `edit RUN cutlist.json` | Cut real footage into captioned 9:16 and 4:5 videos |
+| `export RUN` | Build `plan.md` |
 
 ## Skills
 
 | Skill | Use |
 | --- | --- |
-| `ad-engine` | The whole process, in order |
+| `ad-engine` | Guides the whole run, step by step |
 | `customer-research` | Primary research: customer interviews and sales calls (won, lost, and stalled) |
-| `own-ads-audit` | Their own campaigns, videos, and performance |
-| `competitor-reviews` | Review audit: competitors' negative reviews and your own positive ones |
+| `own-ads-audit` | Your own campaigns, videos, and performance |
+| `competitor-reviews` | Review audit: where competitors lose, where you win |
 | `opportunity-research` | Keywords (DataForSEO), Reddit, competitor ads (Meta Ad Library, Atria), outlier videos (Sandcastles), video review (Gemini), ranking |
 | `meta-ad-concepts` | Building blocks and the concept matrix |
 | `meta-ad-copy` | Hooks, scripts, and ad copy |
-| `script-lint` | The Vale loop |
+| `script-lint` | The four Vale linters |
+| `video-edit` | First cuts from real footage |
 | `organic-content` | Organic content from the same research |
+
+## Writing check (Vale)
+
+Four [Vale](https://vale.sh) linters check every line people hear or read:
+
+1. **ai-tells**, the base layer: fingerprints of AI writing
+2. **Fiction**, the storytelling layer: show it, don't tell it
+3. **Voices** with the **Human** voice, the spoken-feel layer: no hedging, puffery, or stock tics
+4. **AvoidAIWriting**, the safety net: common AI patterns, low false positives
 
 ## Sources for the Meta skills
 

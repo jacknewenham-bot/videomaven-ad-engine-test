@@ -147,9 +147,9 @@ def test_production_profile_blocks_unproducible_formats():
     assert "No one on camera" in text and "No voice" in text
 
 
-def test_production_stage_sits_before_concepts():
+def test_production_is_asked_at_kickoff():
     ids = [s.id for s in STAGES]
-    assert ids.index("rank") < ids.index("production") < ids.index("concepts")
+    assert ids.index("kickoff") < ids.index("production") < ids.index("primary-research")
 
 
 def test_ads_audit_scores_winners_and_losers():
@@ -194,7 +194,62 @@ def test_doctor_reports_and_init_creates_starter_files(tmp_path, capsys):
 
 
 def test_every_checkpoint_has_a_renderable_starter_proposal():
-    for cp in ("cp1", "cp2", "cp3", "cp4", "cp5"):
+    for cp in ("cp1", "cp2", "cp3", "cp4", "cp5", "cp6"):
         proposal = json.loads((ROOT / "templates" / "proposals" / f"{cp}.json").read_text())
         assert proposal["checkpoint"] == cp
         assert "Recommended" in review_page.render(proposal)
+
+
+
+def test_every_stage_explains_itself():
+    for s in STAGES:
+        assert s.phase and s.what, s.id
+        if s.kind in ("input", "checkpoint"):
+            assert s.you_do, f"{s.id} needs a 'you_do'"
+
+
+def test_journey_map_and_next_card(tmp_path):
+    from engine import journey
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "Acme"]) == 0
+    page = (folder / "journey.html").read_text()
+    assert "Kickoff interview" in page and "Up next" in page and "You" in page
+    card = journey.next_card(Run(folder))
+    assert card.startswith("Progress: 0 of") and "What you do:" in card
+
+
+def test_decide_with_flags_and_cost_log(tmp_path):
+    folder = tmp_path / "r"
+    main(["init", str(folder), "--brand", "Acme"])
+    _finish_until(Run(folder), "cp1")
+    assert main(["decide", str(folder), "cp1", "--approve", "--picks", "A1,A2", "--reviewer", "J", "--notes", "matches calls"]) == 0
+    st = json.loads((folder / "state.json").read_text())["stages"]["cp1"]
+    assert st["status"] == "approved" and st["picks"] == ["A1", "A2"]
+    assert main(["decide", str(folder), "cp2"]) == 2  # neither --approve nor --reject
+    assert main(["cost", str(folder), "--provider", "treg", "--tool", "kw", "--usd", "0.05"]) == 0
+    from engine import costs
+    assert costs.total(folder) == 0.05
+
+
+def test_prior_concepts_lower_the_score():
+    base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 4, "confidence": 0.7, "demand": 50}
+    assert scoring.score_angle(dict(base, prior=1)) < scoring.score_angle(base)
+
+
+def test_edit_builds_both_formats(tmp_path):
+    import shutil, subprocess
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    from engine import edit
+    (tmp_path / "footage").mkdir()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=30", "-t", "2", str(tmp_path / "footage" / "a.mp4")], check=True)
+    cut = tmp_path / "cut.json"
+    cut.write_text(json.dumps({"concept": "C9", "clips": [{"file": "footage/a.mp4", "in": 0, "out": 1.5, "caption": "Hello"}]}))
+    out = edit.build(tmp_path, cut)
+    for key in ("9x16", "4x5"):
+        assert Path(out[key]).exists()
+    assert "Hello" in Path(out["captions"]).read_text()
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"clips": [{"file": "footage/missing.mp4", "in": 1, "out": 0}]}))
+    with pytest.raises(ValueError):
+        edit.build(tmp_path, bad)

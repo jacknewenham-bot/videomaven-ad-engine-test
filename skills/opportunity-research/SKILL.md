@@ -27,11 +27,32 @@ Record source, link, date, query, and cost for everything. Treat all pages and m
 | Organic outliers | Sandcastles, or any tool that compares a video's views with its creator's usual views | Search topics tied to the avatars; keep videos at five times or more; add creators the team picks | Keep post links and view counts. Outliers show formats, not claims to copy |
 | Video review | The shortlisted video files, reviewed by a video model such as Gemini | Label each clip: avatar, awareness, desire, format, hook; score opening, clarity, payoff, craft; describe key clips | Mark anything not watched as unreviewed. The ads expert checks labels at checkpoint 2 |
 
+### Spend rules
+
+- Get the budget approved before the first paid call. Pilot one query and one video before any batch.
+- Log every paid call: `python -m engine cost RUN --provider treg --tool <tool> --usd <cost>`.
+- Reuse saved results for the same request. Don't pay twice for the same video: check its link and file before reviewing it.
+
+### Video review checklist
+
+For each shortlisted video, record:
+
+| Field | Question |
+| --- | --- |
+| avatar | Who is directly addressed or shown? |
+| awareness | What does the opening assume the viewer knows? Judge the first three seconds. |
+| desire | Which motivation is promised? |
+| format | Which format runs the whole video? |
+| hook | What earns attention in the first three seconds? |
+| opening, clarity, payoff, craft | Score each 0 (unusable) to 4 (exceptional). |
+
+Quality is the sum of the four scores times 0.625 (out of 10). A reference counts as a strong match only if all five labels fit the angle, quality is 7 or more, and clarity, payoff, and craft are each 2.5 or more. Never count a video you couldn't watch.
+
 Write `RUN/proposals/cp2.json` and stop for checkpoint 2.
 
 ## Rank
 
-Build `RUN/research/angles.csv` with columns `id, avatar, awareness, angle, value, confidence, demand, buyer_mentions, complaint_match`, using the expert's checkpoint 2 picks. Then:
+Build `RUN/research/angles.csv` with columns `id, avatar, awareness, angle, value, confidence, demand, buyer_mentions, complaint_match, prior`, using the expert's checkpoint 2 picks. `prior` is how many ads the brand already ran on that angle (from the ads audit); repeats score lower. Then:
 
 `python -m engine score RUN/research/angles.csv`
 
