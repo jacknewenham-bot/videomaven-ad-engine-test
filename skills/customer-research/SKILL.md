@@ -24,9 +24,13 @@ The Mom Test (Rob Fitzpatrick) has three rules: talk about their life, not your 
 
 ## Sales call recordings
 
-1. Collect recordings or transcripts of won and lost calls. Tag each one won or lost.
+1. Collect recordings or transcripts of three kinds of calls, at least two or three of each:
+   - **Won:** they bought.
+   - **Lost:** they said no early.
+   - **Stalled:** they moved forward (second call, proposal, trial) but didn't buy.
+   Tag each one won, lost, or stalled. Stalled calls show what's missing at the moment of decision, which is often the most useful objection to answer in an ad.
 2. Use `templates/sales-call-extraction.md` for each call.
-3. In the same file, list objections by frequency, with how often each was overcome in won calls, plus the reasons that closed deals.
+3. In the same file, list objections by frequency and call type: how often each was overcome in won calls, raised in lost calls, and left unresolved in stalled calls. Add the reasons that closed deals and the point where stalled deals stopped.
 
 ## What good output looks like
 

@@ -17,14 +17,16 @@ All commands run from the repo root. `RUN` is the run folder, for example `runs/
 
 ## 1. Research inputs
 
-Follow `skills/customer-research` for `primary-research`: Mom Test interviews plus won and lost sales call recordings, analyzed together. Save `RUN/research/primary-research.md`, then mark `primary-research` done.
+Follow `skills/customer-research` for `primary-research`: Mom Test interviews plus sales call recordings of three kinds: won, lost, and stalled (moved forward but didn't buy), analyzed together. Save `RUN/research/primary-research.md`, then mark `primary-research` done.
+
+Then follow `skills/own-ads-audit` for `ads-audit`. Ask for ad data at kickoff, best option first: connect the ad account (Atria or Business Manager analyst access), else an Ads Manager export plus video files (`templates/ads-export-checklist.md`), with an Ad Library link only as an extra. Run `python -m engine audit RUN/research/ads-export.csv --out RUN/research/ads-audit.md`, watch and tag winners and losers, and record the baseline. If they've never run ads, mark it done with "no ads".
 
 Then follow `skills/competitor-reviews`:
 
 - `competitors`: the user names three to five closest competitors. Never guess these. Save `RUN/research/competitors.md`.
 - `reviews`: collect one- to three-star reviews into `RUN/research/reviews.csv`, then `python -m engine themes RUN/research/reviews.csv --out RUN/research/complaints.md`.
 
-Then run `skills/meta-ad-concepts` steps 1 and 2 on everything above. Save `RUN/research/building-blocks.md` and mark `building-blocks` done.
+Then run `skills/meta-ad-concepts` steps 1 and 2 on everything above, including what the audit says won, lost, and is missing. Save `RUN/research/building-blocks.md` and mark `building-blocks` done.
 
 ## 2. Checkpoint 1: founder approves the building blocks
 
@@ -73,7 +75,7 @@ Write `RUN/proposals/cp4.json` with one option per script, showing hooks, length
 
 - `record`: people film and edit. AI only for captions and cuts. Lint the final transcript.
 - `launch`: one campaign per concept, with UGC, green screen, reply bubble, and static variations.
-- `cp5`: weekly, write `RUN/proposals/cp5.json` with results per concept (hook rate, hold rate, cost per lead) and recommendations to scale, iterate, or stop. Record the decision.
+- `cp5`: weekly, write `RUN/proposals/cp5.json` with results per concept against the audit baseline (hook rate, hold rate, cost per lead) and recommendations to scale, iterate, or stop. Record the decision.
 
 ## 8. Deliver
 

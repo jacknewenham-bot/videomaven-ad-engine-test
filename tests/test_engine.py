@@ -150,3 +150,15 @@ def test_production_profile_blocks_unproducible_formats():
 def test_production_stage_sits_before_concepts():
     ids = [s.id for s in STAGES]
     assert ids.index("rank") < ids.index("production") < ids.index("concepts")
+
+
+def test_ads_audit_scores_winners_and_losers():
+    from engine import ads_audit
+    result = ads_audit.audit(ads_audit.load(SAMPLE / "research" / "ads-export.csv"))
+    verdicts = {a["ad_name"]: a["verdict"] for a in result["ads"]}
+    assert verdicts["Roaster demo v1"] == "winner"
+    assert verdicts["Latte habit UGC"] == "loser"
+    assert verdicts["Gift box teaser"] == "too little spend"
+    v1 = next(a for a in result["ads"] if a["ad_name"] == "Roaster demo v1")
+    assert v1["hook_rate"] == 0.28 and v1["hold_rate"] == 0.3
+    assert "Own ads audit" in ads_audit.to_markdown(result)

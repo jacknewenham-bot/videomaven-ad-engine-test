@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import diversity, export, lint, production, review_page, reviews, scoring
+from . import ads_audit, diversity, export, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 
@@ -29,6 +29,8 @@ def main(argv=None) -> int:
     s = sub.add_parser("score", help="Rank angles from a CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20)
 
     s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
+
+    s = sub.add_parser("audit", help="Audit their own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0); s.add_argument("--out", default="")
 
     s = sub.add_parser("production", help="Show the production questions, or the limits for a profile"); s.add_argument("profile", nargs="?", default="")
 
@@ -71,6 +73,12 @@ def main(argv=None) -> int:
                 print(f"{r['score']:6}  {r.get('id', '')}  {r.get('avatar', '')} / {r.get('awareness', '')}  {r.get('angle', '')}")
         elif a.cmd == "diversity":
             print(json.dumps(diversity.check(json.loads(Path(a.concepts).read_text())), indent=2))
+        elif a.cmd == "audit":
+            md = ads_audit.to_markdown(ads_audit.audit(ads_audit.load(a.csv), a.min_spend))
+            if a.out:
+                Path(a.out).write_text(md); print(f"Wrote {a.out}")
+            else:
+                print(md)
         elif a.cmd == "production":
             if a.profile:
                 print(production.limits_text(production.load(a.profile)))

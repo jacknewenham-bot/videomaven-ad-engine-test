@@ -19,6 +19,7 @@ class Stage:
 
 STAGES = [
     Stage("primary-research", "Primary research: Mom Test interviews and sales calls", "step", "founder", "customer-research"),
+    Stage("ads-audit", "Own ads audit: their campaigns, videos, and performance", "step", "system", "own-ads-audit"),
     Stage("competitors", "Pick closest competitors", "input", "founder", "competitor-reviews"),
     Stage("reviews", "Scrape competitor negative reviews", "step", "system", "competitor-reviews"),
     Stage("building-blocks", "Concept building blocks", "step", "system", "meta-ad-concepts"),

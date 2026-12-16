@@ -29,6 +29,7 @@ Fill in what you know. Mark anything unconfirmed with (unconfirmed).
 - Who can appear on camera:
 
 ## Existing material
+- Ad data, best option you can give: (1) connect the ad account, (2) Ads Manager export plus video files, (3) Ad Library link. See templates/ads-export-checklist.md:
 - Past ads and how they did:
 - Organic posts that did well:
 - Call recordings, surveys, or review exports you can share:

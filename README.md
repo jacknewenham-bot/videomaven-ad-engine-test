@@ -10,7 +10,8 @@ See the process, with original vs proposed side by side: open `docs/process.html
 
 ```mermaid
 flowchart TD
-  A[Primary research: Mom Test interviews + sales call recordings] --> C{{Founder picks closest competitors}}
+  A[Primary research: Mom Test interviews + sales call recordings] --> AA[Own ads audit: their campaigns, videos, performance]
+  AA --> C{{Founder picks closest competitors}}
   C --> D[Scrape their negative reviews]
   D --> E[meta-ad-concepts: building blocks]
   E --> CP1{{Checkpoint 1: founder}}
@@ -36,6 +37,10 @@ flowchart TD
 - `plan.md`: checkpoint decisions, brand brief, building blocks, competitor complaints, the concept matrix, and every script.
 - `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description.
 - `reviews/<checkpoint>.html`: a decision page for each checkpoint.
+
+## Own ads audit
+
+Before planning anything new, the engine learns from what the brand already ran. Best: connect the ad account (Atria or Business Manager analyst access). Good: an Ads Manager export plus the video files (`templates/ads-export-checklist.md`). Extra only: an Ad Library link. `python -m engine audit` scores hook rate, hold rate, CTR, and cost per result, then flags winners and losers against the account's own medians.
 
 ## Production check
 
@@ -96,6 +101,7 @@ python -m engine lint examples/sample/scripts/C1.md
 | `review RUN cpN` | Build the decision page from `RUN/proposals/cpN.json` |
 | `decide RUN cpN decision.json` | Record the reviewer's decision |
 | `reopen RUN STAGE` | Send a stage back |
+| `audit ads-export.csv --out ads-audit.md` | Score their own ads: winners, losers, baseline |
 | `themes reviews.csv --out complaints.md` | Group competitor complaints into themes |
 | `score angles.csv` | Rank angles |
 | `diversity concepts.json` | Run the concept diversity test |
@@ -109,7 +115,8 @@ python -m engine lint examples/sample/scripts/C1.md
 | Skill | Use |
 | --- | --- |
 | `ad-engine` | The whole process, in order |
-| `customer-research` | Primary research: Mom Test interviews and sales calls |
+| `customer-research` | Primary research: Mom Test interviews and sales calls (won, lost, and stalled) |
+| `own-ads-audit` | Their own campaigns, videos, and performance |
 | `competitor-reviews` | Named competitors and their negative reviews |
 | `opportunity-research` | Keywords (DataForSEO), Reddit, competitor ads (Meta Ad Library, Atria), outlier videos (Sandcastles), video review (Gemini), ranking |
 | `meta-ad-concepts` | Building blocks and the concept matrix |
