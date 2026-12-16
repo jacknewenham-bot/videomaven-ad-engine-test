@@ -1,0 +1,60 @@
+"""Assemble the run's outputs into one plan document.
+
+Reads, if present, from the run folder:
+  brand.md, research/building-blocks.md, research/complaints.md,
+  concepts.json, scripts/*.md, and state.json decisions.
+Writes plan.md beside them.
+"""
+
+import json
+from pathlib import Path
+
+from .stages import STAGES
+
+
+def _read(path: Path) -> str:
+    return path.read_text().strip() if path.exists() else ""
+
+
+def concept_table(concepts: list, picks: list) -> str:
+    cols = ["id", "avatar", "problem", "desire", "awareness", "angle", "format", "messenger", "proof"]
+    lines = ["| Test | " + " | ".join(c.title() for c in cols) + " |", "|" + " --- |" * (len(cols) + 1)]
+    for c in concepts:
+        mark = "Yes" if c.get("id") in picks else ""
+        lines.append("| " + mark + " | " + " | ".join(str(c.get(k, "")).replace("|", "/") for k in cols) + " |")
+    return "\n".join(lines)
+
+
+def build(run_folder) -> Path:
+    folder = Path(run_folder)
+    state = json.loads((folder / "state.json").read_text())
+    picks = state["stages"].get("cp3", {}).get("picks", [])
+    parts = [f"# Ad plan: {state['brand']}", ""]
+    if state.get("offer"):
+        parts += [f"Offer: {state['offer']}. Market: {state.get('market', '')}.", ""]
+
+    parts += ["## Checkpoint decisions", "", "| Checkpoint | Decision | Reviewer | Picks | Reason |", "| --- | --- | --- | --- | --- |"]
+    for s in STAGES:
+        if s.kind == "checkpoint":
+            st = state["stages"][s.id]
+            parts.append(f"| {s.name} | {st.get('status', '')} | {st.get('reviewer', '')} | {', '.join(st.get('picks', []))} | {st.get('notes', '')} |")
+    parts.append("")
+
+    for title, rel in (("Brand brief", "brand.md"), ("Building blocks", "research/building-blocks.md"), ("Competitor complaints", "research/complaints.md")):
+        body = _read(folder / rel)
+        if body:
+            parts += [f"## {title}", "", body.split("\n", 1)[-1] if body.startswith("# ") else body, ""]
+
+    concepts_path = folder / "concepts.json"
+    if concepts_path.exists():
+        parts += ["## Concept matrix", "", concept_table(json.loads(concepts_path.read_text()), picks), ""]
+
+    scripts = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
+    if scripts:
+        parts += ["## Scripts", ""]
+        for p in scripts:
+            parts += [p.read_text().strip().replace("\n# ", "\n### ").replace("# ", "### ", 1), ""]
+
+    out = folder / "plan.md"
+    out.write_text("\n".join(parts).rstrip() + "\n")
+    return out

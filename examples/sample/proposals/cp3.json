@@ -1,0 +1,38 @@
+{
+  "checkpoint": "cp3",
+  "question": "Which concepts should we test first?",
+  "path": [
+    {"step": "Buyer research", "detail": "6 interviews, 9 sales calls"},
+    {"step": "Complaint themes", "detail": "stale beans, slow delivery, hidden fees"},
+    {"step": "Angles ranked", "detail": "6 angles scored"},
+    {"step": "Concept matrix", "detail": "5 distinct concepts, 1 variation cut"}
+  ],
+  "columns": ["avatar", "desire", "awareness", "format", "messenger", "proof"],
+  "pick": {"min": 2, "max": 3},
+  "options": [
+    {"id": "C1", "title": "Your machine deserves beans roasted yesterday", "score": 73.6, "recommended": true,
+     "why": "Raised by 5 of 6 interviewees and answers the top competitor complaint (stale beans).",
+     "risks": "Needs roastery footage filmed this week.",
+     "fields": {"avatar": "Home espresso owner", "desire": "Enjoying life", "awareness": "problem", "format": "Founder-led demo", "messenger": "Head roaster", "proof": "Roast-date stamp, review average"},
+     "evidence": ["Interview 2: \"I bought a $700 machine and the beans were the weak link\"", "Brand A reviews: stale beans (3 mentions)"]},
+    {"id": "C4", "title": "Check the roast date on your last bag", "score": 61.3, "recommended": true,
+     "why": "Turns competitors' stale-bean complaints into a hook people can check themselves.",
+     "risks": "Must not name competitors on screen.",
+     "fields": {"avatar": "Home espresso owner", "desire": "Being superior", "awareness": "solution", "format": "Reply-to-comment bubble", "messenger": "Head roaster", "proof": "Roast-date stamp"},
+     "evidence": ["Brand A reviews: \"roast date was weeks old\"", "Call 4: prospect asked how fresh is fresh"]},
+    {"id": "C2", "title": "The $6 latte habit, fixed at home", "score": 45.7, "recommended": true,
+     "why": "Different avatar and desire from C1 and C4, so Meta treats it as a new ad.",
+     "risks": "Price-led angles can pull discount hunters.",
+     "fields": {"avatar": "Remote worker", "desire": "Comfortable living", "awareness": "solution", "format": "UGC talking head", "messenger": "Remote worker", "proof": "Cost comparison"},
+     "evidence": ["Interview 5: \"I spend more at the cafe than on rent for my desk\""]},
+    {"id": "C3", "title": "A gift that keeps showing up", "score": 27.6, "recommended": false,
+     "why": "Seasonal. Better saved for the holiday window.",
+     "fields": {"avatar": "Gift buyer", "desire": "Social approval", "awareness": "product", "format": "Carousel static", "messenger": "Gift recipient", "proof": "Gift buyer reviews"},
+     "evidence": ["2 interviews mentioned gifting"]},
+    {"id": "C5", "title": "The 3pm coffee that's worth drinking", "score": 18.9, "recommended": false,
+     "why": "Weak buyer evidence and low confidence.",
+     "fields": {"avatar": "Remote worker", "desire": "Enjoying life", "awareness": "problem", "format": "Green screen", "messenger": "Remote worker", "proof": "Customer quote"},
+     "evidence": ["1 interview"]}
+  ],
+  "notes": ["C6 was cut by the diversity test: same avatar, desire, awareness, messenger, and visual as C1.", "All names and numbers here are fictional."]
+}

@@ -1,0 +1,9 @@
+runs/
+styles/*
+!styles/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+examples/sample/reviews/
+examples/sample/plan.md
+.DS_Store

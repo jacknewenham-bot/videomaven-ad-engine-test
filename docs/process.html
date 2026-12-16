@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposed ad process</title>
+<meta name="claude:search" content="A clickable flow diagram comparing an original ad research process with a proposed one. Two lanes of steps connected by arrows, grouped by stage, where each step opens to explain what it is, why it was added, and how it works. Also shows an organic content flow and the sources behind two Meta ads skills. Similar to a process map or workflow chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5b6168,#9aa6ab);--rule:light-dark(#d9dde0,#26343a);--teal:light-dark(#0b5d63,#5fb8bf);--tint:light-dark(#e6f1f1,#132a2d);--card:light-dark(#fff,#111c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 64px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
+.lede{color:var(--mute);max-width:68ch;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;border-bottom:1px solid var(--rule);padding-bottom:20px}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.t{display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--mute);white-space:nowrap}
+.t.n{background:var(--tint);color:var(--teal);border-color:transparent}
+.t.k{background:var(--teal);color:var(--bg);border-color:transparent}
+.t.v{border:1px dashed var(--teal);color:var(--teal)}
+.t.h{background:var(--ink);color:var(--bg);border-color:transparent}
+.hint{font-size:14px;color:var(--mute);margin:0}
+</style>
+<header class="top">
+<div>
+<h1>Research first, people at every gate, real voices on camera</h1>
+<p class="lede">The original ads sounded AI. The fix: buyer research, Meta skills, a writing check, real footage, and human checkpoints. Click any step for details.</p>
+<div class="key"><span class="t">Original or kept</span><span class="t n">New or changed</span><span class="t k">Meta skill</span><span class="t v">Vale layer</span><span class="t h">Human input or checkpoint</span></div>
+</div>
+</header>
+
+<style>
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:28px;margin-top:24px}
+.lh{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;padding-bottom:8px}
+.lh small{display:block;font:13px Inter,sans-serif;color:var(--mute)}
+.ph{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--teal);border-top:1px solid var(--rule);padding:12px 0 8px;margin-top:4px}
+.lane{display:flex;flex-direction:column;align-items:stretch}
+.nd{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.nd:hover{border-color:var(--teal)}.nd:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.nd.open{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.nd.ghost{border-style:dashed;background:transparent}
+.nd.new{background:var(--tint);border-color:transparent}
+.nd.chk{border:1.5px solid var(--ink)}
+.nd.val{border:1px dashed var(--teal)}
+.nd b{display:block;font-weight:600;font-size:15px;margin-top:3px}
+.nd span.s{display:block;font-size:13px;color:var(--mute)}
+.ar{align-self:center;width:2px;height:18px;background:var(--rule);position:relative;margin:2px 0 6px}
+.ar::after{content:"";position:absolute;left:-4px;bottom:-5px;border:5px solid transparent;border-top-color:var(--rule)}
+.dt{font-size:14px;color:var(--ink);border-top:1px solid var(--rule);margin-top:8px;padding-top:8px;cursor:auto}
+.dt p{margin:4px 0}.dt strong{font-weight:600;color:var(--teal)}
+.lanes>.lane.l{border-right:1px dashed var(--rule);padding-right:14px;margin-right:-14px}
+@media(max-width:700px){.lanes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}.lanes>.lane.l{padding-right:7px;margin-right:-7px}.lh{font-size:18px}.nd{padding:7px 8px}.nd b{font-size:13px}.nd span.s{font-size:12px}.t{font-size:11px;white-space:normal}.dt{font-size:13px}}
+</style>
+<section aria-label="Original and proposed process flow">
+<div class="lanes" id="flow">
+<div class="lh">Original<small>Research workflow, then run 1</small></div>
+<div class="lh r">Proposed<small>Same core, plus your additions</small></div>
+
+<div class="ph">Before research: inputs</div>
+<div class="lane l"><button class="nd ghost" data-id="l0"><span class="t">Original</span><b>Customer notes only</b><span class="s">No research step of its own</span></button></div>
+<div class="lane"><button class="nd new" data-id="primary"><span class="t n">New</span><b>Primary research</b><span class="s">Mom Test interviews and sales call recordings</span></button><i class="ar"></i>
+<button class="nd chk" data-id="pick"><span class="t h">Human input</span><b>Pick closest competitors</b><span class="s">Founder names three to five</span></button><i class="ar"></i>
+<button class="nd new" data-id="scrape"><span class="t n">New</span><b>Scrape their negative reviews</b><span class="s">One- to three-star reviews become hooks</span></button><i class="ar"></i>
+<button class="nd" data-id="blocks"><span class="t k">Meta skill</span><b>meta-ad-concepts: building blocks</b><span class="s">Steps one and two of the skill</span></button></div>
+
+<div class="ph">Stage 1: establish the question</div>
+<div class="lane l"><button class="nd" data-id="l1"><span class="t">Original</span><b>Establish the question</b><span class="s">Offer, audiences, fit scores</span></button></div>
+<div class="lane"><button class="nd" data-id="r1"><span class="t">Kept, better input</span><b>Establish the question</b><span class="s">Built from the building blocks</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp1"><span class="t h">Checkpoint 1 · founder</span><b>Approve the plan</b><span class="s">15 minutes</span></button></div>
+
+<div class="ph">Stage 2: collect evidence</div>
+<div class="lane l"><button class="nd" data-id="l2k"><span class="t">Original</span><b>Google keyword volume</b><span class="s">DataForSEO via Treg, US</span></button><i class="ar"></i>
+<button class="nd" data-id="l2r"><span class="t">Original</span><b>Reddit threads</b><span class="s">Search, read, score by upvotes</span></button><i class="ar"></i>
+<button class="nd" data-id="l2a"><span class="t">Original</span><b>Competitor ads</b><span class="s">Meta Ad Library and Atria</span></button><i class="ar"></i>
+<button class="nd" data-id="l2o"><span class="t">Original</span><b>Organic outlier videos</b><span class="s">Sandcastles, 5x or more views</span></button><i class="ar"></i>
+<button class="nd" data-id="l2v"><span class="t">Original</span><b>AI video review</b><span class="s">Gemini labels each clip</span></button></div>
+<div class="lane"><button class="nd new" data-id="r2k"><span class="t n">Changed</span><b>Google keyword volume</b><span class="s">Terms buyers search, not shoppers</span></button><i class="ar"></i>
+<button class="nd new" data-id="r2r"><span class="t n">Changed</span><b>Reddit threads</b><span class="s">Where buyers talk, not shoppers</span></button><i class="ar"></i>
+<button class="nd new" data-id="r2a"><span class="t n">Changed</span><b>Competitor ads</b><span class="s">Named competitors only, as a check</span></button><i class="ar"></i>
+<button class="nd" data-id="r2o"><span class="t">Kept</span><b>Organic outlier videos</b><span class="s">Plus creators the team picks</span></button><i class="ar"></i>
+<button class="nd new" data-id="r2v"><span class="t n">Changed</span><b>AI video review</b><span class="s">AI labels, expert verifies</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp2"><span class="t h">Checkpoint 2 · ads expert</span><b>Review the evidence</b><span class="s">20 to 30 minutes</span></button></div>
+
+<div class="ph">Stage 3: rank and choose</div>
+<div class="lane l"><button class="nd" data-id="l3"><span class="t">Original</span><b>Rank, then choose</b><span class="s">Score combinations, pick angles</span></button></div>
+<div class="lane"><button class="nd" data-id="r3"><span class="t">Kept, adjusted</span><b>Rank angles</b><span class="s">Buyer evidence counts most</span></button><i class="ar"></i>
+<button class="nd" data-id="matrix"><span class="t k">Meta skill</span><b>meta-ad-concepts: concept matrix</b><span class="s">Steps three to five, diversity test</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp3"><span class="t h">Checkpoint 3 · must have</span><b>Choose what to test</b><span class="s">Expert and founder, 20 minutes</span></button></div>
+
+<div class="ph">Stage 4: hand off</div>
+<div class="lane l"><button class="nd" data-id="l4"><span class="t">Original</span><b>Hand off</b><span class="s">Stops before scripts</span></button></div>
+<div class="lane"><button class="nd new" data-id="assets"><span class="t n">New</span><b>Gather real assets</b><span class="s">Nothing invented</span></button></div>
+
+<div class="ph">Making the ads</div>
+<div class="lane l"><button class="nd ghost" data-id="l5"><span class="t">Run 1</span><b>Scripted voiceover briefs</b><span class="s">Written copy, read aloud</span></button><i class="ar"></i>
+<button class="nd ghost" data-id="l6"><span class="t">Run 1</span><b>AI tool made the videos</b><span class="s">No review, sounded AI</span></button></div>
+<div class="lane"><button class="nd" data-id="copy"><span class="t k">Meta skill</span><b>meta-ad-copy</b><span class="s">Hooks, script, ad copy</span></button><i class="ar"></i>
+<button class="nd val" data-id="vale1"><span class="t v">Vale 1</span><b>ai-tells</b><span class="s">The base layer</span></button><i class="ar"></i>
+<button class="nd val" data-id="vale2"><span class="t v">Vale 2</span><b>Fiction</b><span class="s">The storytelling layer</span></button><i class="ar"></i>
+<button class="nd val" data-id="vale3"><span class="t v">Vale 3</span><b>Voices, Human voice</b><span class="s">The spoken-feel layer</span></button><i class="ar"></i>
+<button class="nd val" data-id="vale4"><span class="t v">Vale 4</span><b>AvoidAIWriting</b><span class="s">The safety net</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp4"><span class="t h">Checkpoint 4 · must have</span><b>Expert review</b><span class="s">Read aloud, first three seconds</span></button><i class="ar"></i>
+<button class="nd new" data-id="record"><span class="t n">Changed</span><b>Record and edit with real people</b><span class="s">Human voice, real footage</span></button><i class="ar"></i>
+<button class="nd new" data-id="launch"><span class="t n">Changed</span><b>Launch, one campaign per concept</b><span class="s">UGC, green screen, reply bubble, statics</span></button><i class="ar"></i>
+<button class="nd chk" data-id="cp5"><span class="t h">Checkpoint 5 · weekly</span><b>Read results, feed back</b><span class="s">Each run learns from the last</span></button></div>
+</div>
+</section>
+
+<style>
+.org{display:grid;grid-template-columns:minmax(0,1fr);max-width:640px;margin-top:20px}
+</style>
+<section aria-label="Organic content process">
+<h2>Organic content runs on the same research</h2>
+<p class="lede">It shares the buyer research, copies formats that already work, and hands its best posts to the ads process.</p>
+<div class="org lane" id="org">
+<button class="nd" data-id="o1"><span class="t">Shared</span><b>Primary research</b><span class="s">Same interviews and sales calls as ads</span></button><i class="ar"></i>
+<button class="nd chk" data-id="o2"><span class="t h">Human input</span><b>Pick creators to watch</b><span class="s">Competitors and adjacent niches</span></button><i class="ar"></i>
+<button class="nd" data-id="o3"><span class="t">System</span><b>Find outlier videos</b><span class="s">5x or more their usual views</span></button><i class="ar"></i>
+<button class="nd" data-id="o4"><span class="t">System</span><b>Break down hooks and formats</b><span class="s">Full-video analysis</span></button><i class="ar"></i>
+<button class="nd chk" data-id="o5"><span class="t h">Checkpoint 1 · content lead</span><b>Pick formats worth copying</b><span class="s">Structure, never the words</span></button><i class="ar"></i>
+<button class="nd" data-id="o6"><span class="t">Plan</span><b>Topics from buyer questions, planned as a series</b><span class="s">Objections and complaints become topics</span></button><i class="ar"></i>
+<button class="nd new" data-id="o7"><span class="t n">Real people</span><b>Founder films in batches</b><span class="s">Answers questions, no script</span></button><i class="ar"></i>
+<button class="nd val" data-id="o8"><span class="t v">Vale</span><b>Lint captions and on-screen text</b><span class="s">Same four layers</span></button><i class="ar"></i>
+<button class="nd chk" data-id="o9"><span class="t h">Checkpoint 2 · content lead</span><b>First three seconds, read aloud</b><span class="s">Before posting</span></button><i class="ar"></i>
+<button class="nd" data-id="o10"><span class="t">Publish</span><b>Post on schedule</b><span class="s">TikTok, Instagram, LinkedIn, Shorts</span></button><i class="ar"></i>
+<button class="nd chk" data-id="o11"><span class="t h">Checkpoint 3 · weekly</span><b>Spot our own outliers</b><span class="s">What beat our usual views</span></button><i class="ar"></i>
+<button class="nd" data-id="o12"><span class="t k">To ads</span><b>Winners become Meta ads</b><span class="s">Add a CTA banner, run as ads</span></button>
+</div>
+</section>
+
+<style>
+.src{columns:2 300px;column-gap:28px;padding-left:20px;margin:16px 0 0}
+.src li{break-inside:avoid;margin-bottom:6px}
+</style>
+<section aria-label="Sources">
+<h2>Where the two Meta skills come from</h2>
+<p class="lede">meta-ad-concepts and meta-ad-copy are built from six current Meta ads videos. Numbers in them come from auto-captions and creators' own claims, so check them before quoting.</p>
+<ol class="src">
+<li>Sam Piliero, Alex Hormozi's Facebook Ads Strategy for 2026</li>
+<li>Mark Builds Brands, The entire Meta ads algorithm explained in 21 mins</li>
+<li>Ben Heath, The BEST Facebook Ads Tutorial For Beginners in 2027</li>
+<li>Sean Ferres, How To Write Meta Ads That Print In 2026</li>
+<li>Dara Denney, The 5 Levels of Creative Diversity</li>
+<li>Fraser Cottrell, Copy This Meta Ads Strategy: Creative Diversity Post Andromeda</li>
+</ol>
+<p class="lede">The four writing checks are Vale packages from <a href="https://vale.sh/hub/" style="color:var(--teal)">vale.sh</a>: ai-tells, Fiction, Voices, and AvoidAIWriting.</p>
+</section>
+</main>
+
+<script>
+{
+const D={
+l0:["What","No research step. Used whatever customer notes existed.","Run 1","CRM call summaries, plus assumptions to fill gaps."],
+primary:["What","Mom Test interviews plus won and lost sales call recordings.","Why","Real buying reasons and objections, in buyers' words.","How","Five to eight 20-minute interviews and tagged calls. Claude pulls patterns and quotes."],
+pick:["What","Founder names the three to five real competitors.","Why","Run 1 guessed one wrong.","How","Five-minute list at kickoff."],
+scrape:["What","One- to three-star reviews from Trustpilot, G2, and Reddit.","Why","Their customers' complaints become our hooks.","How","Scraped via Treg, grouped into themes."],
+blocks:["What","Problems, avatars, awareness, beliefs to shift, offer.","Why","The plan starts from buyers, not guesses.","How","meta-ad-concepts, steps one and two."],
+l1:["What","Sets audiences, desires, formats, hooks, and fit scores.","Run 1","Value scores were guessed."],
+r1:["What","Same job, built from the building blocks.","Why","Better inputs, better rankings."],
+cp1:["Founder does","Approves avatars, offer, value scores, and competitors.","Why","These scores drive every ranking after.","Time","15 minutes."],
+l2k:["Source","Google search volume from DataForSEO, via Treg, US.","Run 1","Brand-owner terms had no data, so shopper terms stood in."],
+l2r:["Source","Reddit, searched via Treg, scored by upvotes.","Run 1","13 threads. Three shopper threads cut for skewing results."],
+l2a:["Source","Meta Ad Library and Atria.","Run 1","76 ads. One search matched the wrong company."],
+l2o:["Source","Sandcastles: Instagram and TikTok videos at 5x their creator's usual views.","Run 1","302 found, 32 shortlisted."],
+l2v:["Source","Videos pulled via Treg, labeled by Gemini.","Run 1","28 clips, one full match, most labeled \"General.\""],
+r2k:["Change","Search what the buyer types, not their customers.","Why","Shopper volume doesn't predict who buys from us."],
+r2r:["Change","Search where buyers talk: r/PPC, r/facebookads, r/ecommerce.","Why","Buyer questions make hooks. Shopper threads skew results."],
+r2a:["Change","Only the named competitors, used as a check.","Why","Ad libraries are months old and everyone copies them."],
+r2o:["Kept","Sandcastles outliers.","Added","Creators the team picks, including outside the niche."],
+r2v:["Change","AI labels each clip; the expert checks the labels.","Why","Run 1 labels were often wrong, and unchecked."],
+cp2:["Expert does","Keeps three to five references, fixes labels, ranks complaints.","Why","AI mislabeled most ads.","Time","20 to 30 minutes."],
+l3:["What","Scores every combination, picks angles.","Run 1","1,200 combinations to four picks, then straight to scripts."],
+r3:["Change","Buyer-raised angles and complaint matches score higher.","Why","Search demand alone shouldn't carry an angle."],
+matrix:["What","Five to 10 distinct concepts, each with avatar, desire, format, and messenger.","Why","Meta treats look-alike ads as one ad. Diversity reaches new people.","How","meta-ad-concepts, steps three to five, plus the diversity test."],
+cp3:["Expert and founder do","Pick two or three concepts to test.","Why","Someone asks: would this stop a founder scrolling?","Time","20 minutes."],
+l4:["What","Cited thread and demo per pick. Stops before scripts."],
+assets:["What","Founder takes, client clips, screen recordings, organic winners.","Why","Run 1's AI tool invented missing footage.","How","Checklist per concept. Missing means record it or cut it."],
+l5:["What","Full scripts with timed voiceover.","Problem","Read like written copy."],
+l6:["What","AI tool made voice and visuals.","Problem","No review. Sounded AI."],
+copy:["What","Five hooks, timed script, objections answered, five versions of ad copy.","Why","Built-in persuasion order and proof.","How","Founder answers questions on camera first. Best real lines become the script."],
+vale1:["What","Flags AI fingerprints: dashes, triads, clichés.","Why","Removes the obvious tells first."],
+vale2:["What","Flags filter words and told emotions.","Why","Show the change, don't say it."],
+vale3:["What","Flags hedging, puffery, and stock tics. Human voice setting.","Why","Sounds like a person talking."],
+vale4:["What","75 rules for common AI patterns.","Why","Final sweep, few false alarms.","How","All four layers: flagged lines rewritten, up to three passes."],
+cp4:["Expert does","Reads aloud, checks the first three seconds, cuts to 15 to 25 seconds.","Why","Catches weak hooks before spending.","Time","15 minutes per ad."],
+record:["What","Real people, real voices, real footage. AI for captions only.","Why","Fixes \"sounds AI\" at the source."],
+launch:["What","One campaign per concept, with UGC, green screen, reply bubble, and static versions.","Why","Clean results per concept."],
+cp5:["Expert does","Reads hook rate, hold rate, and cost per lead. Scales, fixes, or stops.","Why","Each run learns from the last."],
+o1:["What","Same primary research as ads."],
+o2:["What","Content lead picks creators to watch.","Why","Good formats often come from outside the niche."],
+o3:["What","Videos at 5x their creator's usual views.","Why","Shows what audiences already reward."],
+o4:["What","Hook, structure, pacing, payoff.","Rule","Copy structure, never words."],
+o5:["What","Keep formats that fit the brand."],
+o6:["What","Topics from objections and complaints, run as a series."],
+o7:["What","Founder answers on camera, unscripted, in one sitting."],
+o8:["What","Same four Vale layers on captions."],
+o9:["What","Read aloud, check the first three seconds."],
+o10:["What","TikTok, Instagram, LinkedIn, Shorts, on schedule."],
+o11:["What","Find our own posts that beat our usual views."],
+o12:["What","Add a CTA banner and run winners as ads."]
+};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+for(const b of document.querySelectorAll('.nd')){
+ b.setAttribute('aria-expanded','false');
+ b.addEventListener('click',e=>{
+  if(e.target.closest('.dt'))return;
+  const ex=b.querySelector('.dt');
+  if(ex){ex.remove();b.classList.remove('open');b.setAttribute('aria-expanded','false');return;}
+  const a=D[b.dataset.id];if(!a)return;
+  const d=document.createElement('span');d.className='dt';d.style.display='block';
+  let h='';for(let i=0;i<a.length;i+=2)h+='<p><strong>'+esc(a[i])+':</strong> '+esc(a[i+1])+'</p>';
+  d.innerHTML=h;b.appendChild(d);b.classList.add('open');b.setAttribute('aria-expanded','true');
+ });
+}
+}
+</script>
+</body>
+</html>

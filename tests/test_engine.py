@@ -1,0 +1,134 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from engine import diversity, export, lint, review_page, reviews, scoring  # noqa: E402
+from engine.cli import main  # noqa: E402
+from engine.run import GateError, Run  # noqa: E402
+from engine.stages import STAGES  # noqa: E402
+
+SAMPLE = ROOT / "examples" / "sample"
+
+
+def _finish_until(run, stop_id):
+    for s in STAGES:
+        if s.id == stop_id:
+            return
+        if s.kind == "checkpoint":
+            run.review(s.id, "tester", True, "looks right")
+        else:
+            run.complete(s.id)
+
+
+def test_gate_blocks_work_past_unapproved_checkpoint(tmp_path):
+    run = Run.init(tmp_path / "r", "Brand")
+    _finish_until(run, "cp1")
+    with pytest.raises(GateError):
+        run.complete("plan")
+    run.review("cp1", "founder", True, "avatars match the calls")
+    run.complete("plan")
+
+
+def test_review_needs_a_reason_and_finished_steps(tmp_path):
+    run = Run.init(tmp_path / "r", "Brand")
+    with pytest.raises(GateError):
+        run.review("cp1", "founder", True, "too early")
+    _finish_until(run, "cp1")
+    with pytest.raises(ValueError):
+        run.review("cp1", "founder", True, "  ")
+
+
+def test_rejected_checkpoint_keeps_blocking_and_logs(tmp_path):
+    run = Run.init(tmp_path / "r", "Brand")
+    _finish_until(run, "cp1")
+    run.review("cp1", "founder", False, "wrong avatar")
+    with pytest.raises(GateError):
+        run.complete("plan")
+    log = (tmp_path / "r" / "decisions.jsonl").read_text().splitlines()
+    assert json.loads(log[0])["decision"] == "rejected"
+
+
+def test_full_run_completes_and_exports(tmp_path):
+    run = Run.init(tmp_path / "r", "Brand", "Offer")
+    _finish_until(run, None)
+    assert run.next_stage() is None
+    plan = export.build(tmp_path / "r").read_text()
+    assert "# Ad plan: Brand" in plan and "Checkpoint 3" in plan
+
+
+def test_scoring_favors_buyer_evidence():
+    base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 4, "confidence": 0.7, "demand": 50, "buyer_mentions": 0, "complaint_match": 0}
+    with_buyers = dict(base, id="b", buyer_mentions=5, complaint_match=1)
+    ranked = scoring.rank([base, with_buyers])
+    assert ranked[0]["id"] == "b"
+    with pytest.raises(ValueError):
+        scoring.score_angle(dict(base, awareness="curious"))
+
+
+def test_sample_angles_rank():
+    ranked = scoring.rank_file(SAMPLE / "research" / "angles.csv")
+    assert ranked[0]["id"] == "A1"
+
+
+def test_diversity_flags_variation_and_gaps():
+    concepts = json.loads((SAMPLE / "concepts.json").read_text())
+    result = diversity.check(concepts)
+    assert result["variations"] == [{"id": "C6", "same_as": "C1"}]
+    assert result["counts"]["concepts"] == 5
+    passing = diversity.check(concepts[:5])
+    assert passing["passes"], passing
+
+
+def test_review_themes():
+    rows = reviews.load(SAMPLE / "research" / "reviews.csv")
+    assert len(rows) == 7  # the five-star review is dropped
+    themes = {t["theme"]: t["count"] for t in reviews.themes(rows)}
+    assert themes["slow turnaround"] >= 2
+    assert "Competitor complaint themes" in reviews.to_markdown(reviews.themes(rows))
+
+
+def test_lint_extracts_only_spoken_and_ad_copy():
+    text = (SAMPLE / "scripts" / "C1.md").read_text()
+    lines = [t for _, t in lint.extract(text)]
+    assert "You spent $700 on a machine and put two-month-old beans in it." in lines
+    assert "Check your roast date" in lines
+    assert "First bag free" in lines  # headline
+    assert not any("Roaster holds a grocery bag" in t for t in lines)  # visual column skipped
+    assert not any("What happens to beans" in t for t in lines)  # founder questions skipped
+
+
+def test_parse_vale_json_maps_back_to_source_lines():
+    mapping = [(10, "first"), (14, "second")]
+    raw = json.dumps({"tmp.md": [{"Line": 2, "Check": "ai-tells.Dash", "Severity": "error", "Message": "No dashes.", "Match": "-"}]})
+    alerts = lint.parse_vale_json(raw, mapping)
+    assert alerts[0]["line"] == 14
+    assert lint.summarize(alerts)["by_package"] == {"ai-tells": 1}
+
+
+def test_review_page_renders_recommendations_and_escapes(tmp_path):
+    proposal = json.loads((SAMPLE / "proposals" / "cp3.json").read_text())
+    proposal["options"][0]["title"] = "<script>alert(1)</script>"
+    html = review_page.render(proposal)
+    assert "Recommended" in html and "<script>alert(1)</script>" not in html.split('id="proposal"')[0]
+    assert html.count("' checked>") == 3
+
+
+def test_cli_review_and_decide(tmp_path, capsys):
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    run = Run(folder)
+    _finish_until(run, "cp3")
+    (folder / "proposals").mkdir()
+    (folder / "proposals" / "cp3.json").write_text((SAMPLE / "proposals" / "cp3.json").read_text())
+    assert main(["review", str(folder), "cp3"]) == 0
+    assert (folder / "reviews" / "cp3.html").exists()
+    decision = tmp_path / "d.json"
+    decision.write_text(json.dumps({"checkpoint": "cp3", "reviewer": "J", "approve": True, "picks": ["C1", "C4"], "notes": "strongest proof"}))
+    assert main(["decide", str(folder), "cp3", str(decision)]) == 0
+    assert json.loads((folder / "state.json").read_text())["stages"]["cp3"]["picks"] == ["C1", "C4"]
+    assert main(["done", str(folder), "copy"]) == 0  # assets not done yet is fine; gates are checkpoints only

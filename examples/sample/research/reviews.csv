@@ -1,0 +1,9 @@
+competitor,source,rating,date,url,text
+Brand A,Trustpilot,2,2026-11-02,https://example.com/r1,Beans arrived stale and the roast date was weeks old.
+Brand A,Trustpilot,1,2026-10-20,https://example.com/r2,Charged twice and support ignored my emails for a week.
+Brand B,Reddit,2,2026-09-14,https://example.com/r3,Shipping was slow; my order took three weeks to arrive.
+Brand B,G2,3,2026-08-01,https://example.com/r4,Fine coffee but overpriced for what you get.
+Brand C,Trustpilot,1,2026-11-21,https://example.com/r5,Could not cancel. Hidden fees on every order.
+Brand C,Trustpilot,5,2026-11-22,https://example.com/r6,Love it.
+Brand A,Reddit,2,2026-07-30,https://example.com/r7,Tastes generic and the beans were dusty and old.
+Brand B,Trustpilot,2,2026-10-05,https://example.com/r8,Delivery was late again and no refund for the delay.
