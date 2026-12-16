@@ -6,6 +6,7 @@ person should read the samples before trusting the counts (checkpoint 2).
 """
 
 import csv
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def themes(reviews: list, samples: int = 3, theme_map: dict = None) -> list:
     buckets = defaultdict(list)
     for r in reviews:
         text = r["text"].lower()
-        matched = [t for t, words in theme_map.items() if any(w in text for w in words)]
+        matched = [t for t, words in theme_map.items() if any(re.search(r"\b" + re.escape(w) + r"\b", text) for w in words)]
         for t in matched or ["other"]:
             buckets[t].append(r)
     result = []

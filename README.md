@@ -62,7 +62,7 @@ The reviewer adjusts, adds a one-line reason, and downloads a decision file. Rea
 Needs Python 3.10 or later. No other packages for the engine.
 
 ```bash
-git clone <this repo> && cd <this repo>
+git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test && cd videomaven-ad-engine-test
 python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell" --market US
 python -m engine status runs/my-brand
 ```

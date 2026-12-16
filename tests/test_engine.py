@@ -162,3 +162,9 @@ def test_ads_audit_scores_winners_and_losers():
     v1 = next(a for a in result["ads"] if a["ad_name"] == "Roaster demo v1")
     assert v1["hook_rate"] == 0.28 and v1["hold_rate"] == 0.3
     assert "Own ads audit" in ads_audit.to_markdown(result)
+
+
+def test_themes_match_whole_words_only():
+    rows = [{"competitor": "X", "rating": "1", "text": "Delivery was late again and I waited."}]
+    names = [t["theme"] for t in reviews.themes(rows)]
+    assert "looks or sounds AI" not in names and "slow turnaround" in names
