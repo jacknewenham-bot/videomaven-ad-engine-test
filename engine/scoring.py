@@ -83,5 +83,5 @@ def rank(rows: list) -> list:
 
 
 def rank_file(path) -> list:
-    with Path(path).open(newline="") as f:
+    with Path(path).open(newline="", encoding="utf-8") as f:
         return rank(list(csv.DictReader(f)))

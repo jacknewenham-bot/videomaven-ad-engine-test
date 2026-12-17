@@ -8,7 +8,7 @@ cd videomaven-ad-engine-test
 ./setup.sh
 ```
 
-`setup.sh` checks Python 3.10+, installs Vale and ffmpeg with Homebrew if it can, syncs the four Vale linter styles, installs pytest, and runs `python -m engine doctor`.
+`setup.sh` checks Python 3.10+, installs Vale and ffmpeg with Homebrew if it can, syncs the four Vale linter styles, installs pytest, and runs `python -m engine doctor` (add `--fix` to repair the skill links if Claude Code can't see the skills).
 
 On Windows, use WSL, or install Python and Vale by hand and run `vale sync` and `python -m engine doctor`.
 

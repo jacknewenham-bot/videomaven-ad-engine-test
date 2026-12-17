@@ -97,13 +97,13 @@ def make_handler(folder: Path):
             try:
                 board = folder / "proposals" / "cp3b.json"
                 if cp == "cp3b" and approve and board.exists():
-                    style.resolve(json.loads(board.read_text()), picks)
+                    style.resolve(json.loads(board.read_text(encoding="utf-8")), picks)
                 Run(folder).review(cp, reviewer, approve, notes, picks)
                 if cp == "cp3b" and approve and board.exists():
                     style.build(folder)
                 (folder / "decisions").mkdir(exist_ok=True)
                 (folder / "decisions" / f"{cp}.json").write_text(json.dumps(
-                    {"checkpoint": cp, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n")
+                    {"checkpoint": cp, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n", encoding="utf-8")
                 visual.build(folder, cp)
                 if cp == "cp4" and approve:
                     handoff.build(folder)
@@ -123,12 +123,23 @@ def serve(run_folder, port: int = 8765, open_browser: bool = True):
         raise FileNotFoundError(f"{folder} isn't a run. Start one: python -m engine init {folder} --brand ...")
     if not (folder / "journey.html").exists():
         journey.build(folder)
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(folder))
+    server = None
+    for candidate in range(port, port + 20):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", candidate), make_handler(folder))
+            break
+        except OSError:
+            continue
+    if server is None:
+        raise OSError(f"Ports {port} to {port + 19} are all busy. Try --port 9000.")
+    if candidate != port:
+        print(f"Port {port} was busy, using {candidate}.")
+    port = candidate
     url = f"http://127.0.0.1:{port}/"
     print(f"Run dashboard: {url}  (Ctrl+C to stop)")
     print("Keep Claude Code open in the same folder. This page updates as it works; your clicks are recorded into the run.")
     if open_browser and not os.environ.get("ENGINE_NO_BROWSER"):
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.6, lambda: webbrowser.open(url, encoding="utf-8")).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

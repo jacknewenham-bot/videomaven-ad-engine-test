@@ -53,7 +53,7 @@ def test_rejected_checkpoint_keeps_blocking_and_logs(tmp_path):
     run.review("cp1", "founder", False, "wrong avatar")
     with pytest.raises(GateError):
         run.complete("plan")
-    log = (tmp_path / "r" / "decisions.jsonl").read_text().splitlines()
+    log = (tmp_path / "r" / "decisions.jsonl").read_text(encoding="utf-8").splitlines()
     assert json.loads(log[0])["decision"] == "rejected"
 
 
@@ -61,7 +61,7 @@ def test_full_run_completes_and_exports(tmp_path):
     run = Run.init(tmp_path / "r", "Brand", "Offer")
     _finish_until(run, None)
     assert run.next_stage() is None
-    plan = export.build(tmp_path / "r").read_text()
+    plan = export.build(tmp_path / "r").read_text(encoding="utf-8")
     assert "# Ad plan: Brand" in plan and "Checkpoint 3" in plan
 
 
@@ -80,7 +80,7 @@ def test_sample_angles_rank():
 
 
 def test_diversity_flags_variation_and_gaps():
-    concepts = json.loads((SAMPLE / "concepts.json").read_text())
+    concepts = json.loads((SAMPLE / "concepts.json").read_text(encoding="utf-8"))
     assert diversity.check(concepts)["passes"]
     copy = dict(concepts[0], id="C6", format="Static")  # same avatar, desire, awareness, messenger, visual
     result = diversity.check(concepts + [copy])
@@ -97,7 +97,7 @@ def test_review_themes():
 
 
 def test_lint_extracts_only_spoken_and_ad_copy():
-    text = (SAMPLE / "scripts" / "C1.md").read_text()
+    text = (SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8")
     lines = [t for _, t in lint.extract(text)]
     assert "You spent $700 on a machine and put two-month-old beans in it." in lines
     assert "Check your roast date" in lines
@@ -115,7 +115,7 @@ def test_parse_vale_json_maps_back_to_source_lines():
 
 
 def test_review_page_renders_recommendations_and_escapes(tmp_path):
-    proposal = json.loads((SAMPLE / "proposals" / "cp3.json").read_text())
+    proposal = json.loads((SAMPLE / "proposals" / "cp3.json").read_text(encoding="utf-8"))
     proposal["options"][0]["title"] = "<script>alert(1)</script>"
     html = review_page.render(proposal)
     assert "Recommended" in html and "<script>alert(1)</script>" not in html.split('id="proposal"')[0]
@@ -128,19 +128,19 @@ def test_cli_review_and_decide(tmp_path, capsys):
     run = Run(folder)
     _finish_until(run, "cp3")
     (folder / "proposals").mkdir(exist_ok=True)
-    (folder / "proposals" / "cp3.json").write_text((SAMPLE / "proposals" / "cp3.json").read_text())
+    (folder / "proposals" / "cp3.json").write_text((SAMPLE / "proposals" / "cp3.json").read_text(encoding="utf-8"), encoding="utf-8")
     assert main(["review", str(folder), "cp3"]) == 0
     assert (folder / "reviews" / "cp3.html").exists()
     decision = tmp_path / "d.json"
-    decision.write_text(json.dumps({"checkpoint": "cp3", "reviewer": "J", "approve": True, "picks": ["C1", "C4"], "notes": "strongest proof"}))
+    decision.write_text(json.dumps({"checkpoint": "cp3", "reviewer": "J", "approve": True, "picks": ["C1", "C4"], "notes": "strongest proof"}), encoding="utf-8")
     assert main(["decide", str(folder), "cp3", str(decision)]) == 0
-    assert json.loads((folder / "state.json").read_text())["stages"]["cp3"]["picks"] == ["C1", "C4"]
+    assert json.loads((folder / "state.json").read_text(encoding="utf-8"))["stages"]["cp3"]["picks"] == ["C1", "C4"]
     assert (folder / "visuals" / "cp3.html").exists()  # checkpoints get a visual automatically
 
 
 def test_production_profile_blocks_unproducible_formats():
     from engine import production
-    concepts = json.loads((SAMPLE / "concepts.json").read_text())
+    concepts = json.loads((SAMPLE / "concepts.json").read_text(encoding="utf-8"))
     no_people = {"on_camera": {"available": False}, "human_voiceover": {"available": False}, "statics_ok": True, "screenshots": True}
     rows = {r["id"]: r for r in production.feasible(concepts, no_people)}
     assert not rows["C2"]["ok"] and "on_camera" in rows["C2"]["missing"]
@@ -193,13 +193,13 @@ def test_doctor_reports_and_init_creates_starter_files(tmp_path, capsys):
     assert statuses["Python 3.10+"] == "ok"
     folder = tmp_path / "r"
     assert main(["init", str(folder), "--brand", "Acme"]) == 0
-    assert "Acme" in (folder / "brand.md").read_text()
+    assert "Acme" in (folder / "brand.md").read_text(encoding="utf-8")
     assert (folder / "production.json").exists() and (folder / "proposals").is_dir()
 
 
 def test_every_checkpoint_has_a_renderable_starter_proposal():
     for cp in ("cp1", "cp2", "cp3", "cp3b", "cp4", "cp5", "cp6"):
-        proposal = json.loads((ROOT / "templates" / "proposals" / f"{cp}.json").read_text())
+        proposal = json.loads((ROOT / "templates" / "proposals" / f"{cp}.json").read_text(encoding="utf-8"))
         assert proposal["checkpoint"] == cp
         assert "Recommended" in review_page.render(proposal)
 
@@ -216,7 +216,7 @@ def test_journey_map_and_next_card(tmp_path):
     from engine import journey
     folder = tmp_path / "r"
     assert main(["init", str(folder), "--brand", "Acme"]) == 0
-    page = (folder / "journey.html").read_text()
+    page = (folder / "journey.html").read_text(encoding="utf-8")
     assert "Kickoff interview" in page and "Up next" in page and "You" in page
     card = journey.next_card(Run(folder))
     lines = card.splitlines()
@@ -229,7 +229,7 @@ def test_decide_with_flags_and_cost_log(tmp_path):
     main(["init", str(folder), "--brand", "Acme"])
     _finish_until(Run(folder), "cp1")
     assert main(["decide", str(folder), "cp1", "--approve", "--picks", "A1,A2", "--reviewer", "J", "--notes", "matches calls"]) == 0
-    st = json.loads((folder / "state.json").read_text())["stages"]["cp1"]
+    st = json.loads((folder / "state.json").read_text(encoding="utf-8"))["stages"]["cp1"]
     assert st["status"] == "approved" and st["picks"] == ["A1", "A2"]
     assert main(["decide", str(folder), "cp2"]) == 2  # neither --approve nor --reject
     assert main(["cost", str(folder), "--provider", "treg", "--tool", "kw", "--usd", "0.05"]) == 0
@@ -250,13 +250,13 @@ def test_edit_builds_both_formats(tmp_path):
     (tmp_path / "footage").mkdir()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=30", "-t", "2", str(tmp_path / "footage" / "a.mp4")], check=True)
     cut = tmp_path / "cut.json"
-    cut.write_text(json.dumps({"concept": "C9", "clips": [{"file": "footage/a.mp4", "in": 0, "out": 1.5, "caption": "Hello"}]}))
+    cut.write_text(json.dumps({"concept": "C9", "clips": [{"file": "footage/a.mp4", "in": 0, "out": 1.5, "caption": "Hello"}]}), encoding="utf-8")
     out = edit.build(tmp_path, cut)
     for key in ("9x16", "4x5"):
         assert Path(out[key]).exists()
-    assert "Hello" in Path(out["captions"]).read_text()
+    assert "Hello" in Path(out["captions"]).read_text(encoding="utf-8")
     bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps({"clips": [{"file": "footage/missing.mp4", "in": 1, "out": 0}]}))
+    bad.write_text(json.dumps({"clips": [{"file": "footage/missing.mp4", "in": 1, "out": 0}]}), encoding="utf-8")
     with pytest.raises(ValueError):
         edit.build(tmp_path, bad)
 
@@ -293,17 +293,17 @@ def test_listening_comes_first_and_choose_section_sits_between_rank_and_scripts(
 
 def test_videoclaw_brief_has_one_of_everything(tmp_path):
     from engine import brief, style
-    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text(encoding="utf-8"))
     picked = style.resolve(board, ["S1", "H1", "CA1"])
-    (tmp_path / "style.json").write_text(json.dumps(picked))
-    good = dict(json.loads((SAMPLE / "brief.json").read_text()), style=picked)
-    out = brief.build(tmp_path, SAMPLE / "brief.json").read_text()
+    (tmp_path / "style.json").write_text(json.dumps(picked), encoding="utf-8")
+    good = dict(json.loads((SAMPLE / "brief.json").read_text(encoding="utf-8")), style=picked)
+    out = brief.build(tmp_path, SAMPLE / "brief.json").read_text(encoding="utf-8")
     for part in ("1. The video concept", "2. The video to copy", "shot for shot", "Remake map", "ROASTED YESTERDAY?", "Hook style", "3. Script wording", "4. Skill to apply", "Offer:"):
         assert part in out
     bad = dict(good, skill="anything", style=dict(picked, primary=[picked["primary"], picked["primary"]]))
     assert brief.validate(bad)
     path = tmp_path / "bad.json"
-    path.write_text(json.dumps(bad))
+    path.write_text(json.dumps(bad), encoding="utf-8")
     with pytest.raises(ValueError):
         brief.build(tmp_path, path)
 
@@ -314,10 +314,10 @@ def test_spotcheck_samples_and_scores(tmp_path):
     sheet = tmp_path / "sc.csv"
     picked = spotcheck.sample(SAMPLE / "research" / "video-labels.csv", sheet, seed=3)
     assert len(picked) == 10
-    rows = list(csv.DictReader(sheet.open()))
+    rows = list(csv.DictReader(sheet.open(encoding="utf-8")))
     for i, r in enumerate(rows):
         r["correct"] = "yes" if i < 8 else "no"
-    with sheet.open("w", newline="") as f:
+    with sheet.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -337,9 +337,9 @@ def test_scoring_weights_are_visible_and_demand_needs_buyer_evidence():
 
 def test_reference_board_gives_a_real_choice_and_one_primary():
     from engine import style
-    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text(encoding="utf-8"))
     assert style.check_board(board) == []
-    assert style.check_board(json.loads((ROOT / "templates" / "proposals" / "cp3b.json").read_text()))  # starter is too thin on purpose
+    assert style.check_board(json.loads((ROOT / "templates" / "proposals" / "cp3b.json").read_text(encoding="utf-8")))  # starter is too thin on purpose
     with pytest.raises(ValueError):
         style.resolve(board, ["H1"])  # no primary
     with pytest.raises(ValueError):
@@ -360,7 +360,7 @@ def test_reference_board_gives_a_real_choice_and_one_primary():
 
 
 def test_grouped_decision_page_has_one_table_per_group():
-    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text(encoding="utf-8"))
     html = review_page.render(board)
     assert "Primary style" in html and "Pick one" in html and "Optional. Pick one at most" in html
     assert html.count("data-group='primary'") == sum(1 for o in board["options"] if o["group"] == "primary")
@@ -372,11 +372,11 @@ def test_cli_style_pick_writes_style_json(tmp_path):
     assert main(["init", str(folder), "--brand", "B"]) == 0
     run = Run(folder)
     _finish_until(run, "cp3b")
-    (folder / "proposals" / "cp3b.json").write_text((SAMPLE / "proposals" / "cp3b.json").read_text())
+    (folder / "proposals" / "cp3b.json").write_text((SAMPLE / "proposals" / "cp3b.json").read_text(encoding="utf-8"), encoding="utf-8")
     assert main(["style", str(folder), "--check"]) == 0
     assert main(["decide", str(folder), "cp3b", "--approve", "--picks", "S1,S2", "--reviewer", "J", "--notes", "x"]) != 0
     assert main(["decide", str(folder), "cp3b", "--approve", "--picks", "S1,H1", "--reviewer", "J", "--notes", "closest to what we can film"]) == 0
-    assert json.loads((folder / "style.json").read_text())["primary"]["id"] == "S1"
+    assert json.loads((folder / "style.json").read_text(encoding="utf-8"))["primary"]["id"] == "S1"
 
 
 def test_every_stage_can_have_a_visual(tmp_path):
@@ -391,12 +391,12 @@ def test_every_stage_can_have_a_visual(tmp_path):
             "media": [{"url": "javascript:alert(1)", "caption": "x"}]}
     for s in STAGES:
         if s.kind != "checkpoint":
-            (folder / "visuals" / f"{s.id}.json").write_text(json.dumps(data))
+            (folder / "visuals" / f"{s.id}.json").write_text(json.dumps(data), encoding="utf-8")
             page = visual.render(s.id, data, "B")
             assert html.escape(s.name, quote=True) in page and "Choices made" in page and "javascript:" not in page
     assert main(["done", str(folder), "kickoff"]) == 0
     assert (folder / "visuals" / "kickoff.html").exists()
-    assert "See what happened" in (folder / "journey.html").read_text()
+    assert "See what happened" in (folder / "journey.html").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(not __import__("shutil").which("ffmpeg"), reason="needs ffmpeg")
@@ -412,22 +412,22 @@ def test_watch_extracts_frames_sheet_cuts_and_audio(tmp_path):
     assert info["frames"] >= 5 and (tmp_path / "w" / "sheet.jpg").exists()
     assert any(2.5 <= t <= 3.5 for t in info["cuts_at_s"])
     assert (tmp_path / "w" / "audio.wav").exists()
-    assert "Shots" in (tmp_path / "w" / "watch.md").read_text()
-    shots = json.loads((tmp_path / "w" / "shots.json").read_text())
+    assert "Shots" in (tmp_path / "w" / "watch.md").read_text(encoding="utf-8")
+    shots = json.loads((tmp_path / "w" / "shots.json").read_text(encoding="utf-8"))
     assert len(shots) == 2 and abs(shots[1]["at"] - 3.0) < 0.5
 
 
 def test_no_skill_asks_the_user_to_describe_a_video():
-    text = (ROOT / "skills" / "watch-video" / "SKILL.md").read_text()
+    text = (ROOT / "skills" / "watch-video" / "SKILL.md").read_text(encoding="utf-8")
     assert "Never ask the user to describe" in text or "never ask the user to explain or describe" in text.lower()
-    assert "watch-video" in (ROOT / "skills" / "own-ads-audit" / "SKILL.md").read_text()
-    assert "Never ask the user to describe a video" in (ROOT / "CLAUDE.md").read_text()
+    assert "watch-video" in (ROOT / "skills" / "own-ads-audit" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Never ask the user to describe a video" in (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
 
 
 def test_videoclaw_mode_never_asks_to_film(tmp_path):
     from engine import production
     run = Run.init(tmp_path / "r", "Brand")
-    (tmp_path / "r" / "production.json").write_text(json.dumps({"maker": "videoclaw", "existing_footage": ["logo"]}))
+    (tmp_path / "r" / "production.json").write_text(json.dumps({"maker": "videoclaw", "existing_footage": ["logo"]}), encoding="utf-8")
     ids = [s.id for s, st in run.status() if st != "not needed"]
     assert "record" not in ids and "edit" not in ids and "assets" not in ids
     assert "brand-assets" in ids and "videoclaw" in ids
@@ -444,20 +444,20 @@ def test_videoclaw_mode_never_asks_to_film(tmp_path):
     assert "Never ask them to shoot" in production.limits_text({"maker": "videoclaw"})
     from engine import journey
     journey.build(tmp_path / "r")
-    assert "Not needed: VideoClaw makes the video" in (tmp_path / "r" / "journey.html").read_text()
+    assert "Not needed: VideoClaw makes the video" in (tmp_path / "r" / "journey.html").read_text(encoding="utf-8")
 
 
 def test_film_mode_keeps_recording(tmp_path):
     run = Run.init(tmp_path / "r", "Brand")
-    (tmp_path / "r" / "production.json").write_text(json.dumps({"maker": "film"}))
+    (tmp_path / "r" / "production.json").write_text(json.dumps({"maker": "film"}), encoding="utf-8")
     ids = [s.id for s, st in run.status() if st != "not needed"]
     assert "record" in ids and "edit" in ids and "videoclaw" not in ids
 
 
 def test_brief_remake_needs_one_row_per_source_shot(tmp_path):
     from engine import brief, style
-    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
-    good = dict(json.loads((SAMPLE / "brief.json").read_text()), style=style.resolve(board, ["S1"]))
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text(encoding="utf-8"))
+    good = dict(json.loads((SAMPLE / "brief.json").read_text(encoding="utf-8")), style=style.resolve(board, ["S1"]))
     assert brief.validate(good) == []
     drift = dict(good, script=dict(good["script"], hook="A hook that isn't in any shot"))
     assert any("word for word" in x for x in brief.validate(drift))
@@ -469,9 +469,9 @@ def test_brief_remake_needs_one_row_per_source_shot(tmp_path):
 
 def test_skill_rules_pass_on_the_sample_and_catch_drift():
     from engine import rules
-    concepts = json.loads((SAMPLE / "concepts.json").read_text())
+    concepts = json.loads((SAMPLE / "concepts.json").read_text(encoding="utf-8"))
     assert not rules.summarize(rules.check_concepts(concepts))["blocking"]
-    script = (SAMPLE / "scripts" / "C1.md").read_text()
+    script = (SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8")
     assert not rules.summarize(rules.check_script(script, "videoclaw"))["blocking"]
     # Drift the skills forbid
     bad = dict(concepts[0], source="", variations=[], destination="Checkout")
@@ -495,12 +495,12 @@ def test_done_refuses_concepts_and_copy_that_break_the_skills(tmp_path):
     assert main(["init", str(folder), "--brand", "B"]) == 0
     run = Run(folder)
     _finish_until(run, "concepts")
-    bad = json.loads((SAMPLE / "concepts.json").read_text())
+    bad = json.loads((SAMPLE / "concepts.json").read_text(encoding="utf-8"))
     for c in bad:
         c["source"] = ""
-    (folder / "concepts.json").write_text(json.dumps(bad))
+    (folder / "concepts.json").write_text(json.dumps(bad), encoding="utf-8")
     assert main(["done", str(folder), "concepts"]) != 0
-    (folder / "concepts.json").write_text((SAMPLE / "concepts.json").read_text())
+    (folder / "concepts.json").write_text((SAMPLE / "concepts.json").read_text(encoding="utf-8"), encoding="utf-8")
     assert main(["done", str(folder), "concepts"]) == 0
     assert (folder / "research" / "skill-rules.md").exists()
 
@@ -514,7 +514,7 @@ def test_serve_records_a_decision_and_stays_in_the_folder(tmp_path):
     assert main(["init", str(folder), "--brand", "B"]) == 0
     run = Run(folder)
     _finish_until(run, "cp1")
-    (folder / "proposals" / "cp1.json").write_text((SAMPLE / "proposals" / "cp1.json").read_text())
+    (folder / "proposals" / "cp1.json").write_text((SAMPLE / "proposals" / "cp1.json").read_text(encoding="utf-8"), encoding="utf-8")
     assert main(["review", str(folder), "cp1"]) == 0
     server = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(folder.resolve()))
     port = server.server_address[1]

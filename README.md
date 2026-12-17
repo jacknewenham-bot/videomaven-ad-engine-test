@@ -73,21 +73,24 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 
 ## Quick start
 
-Needs Python 3.10 or later. The engine has no other Python dependencies.
+Needs Python 3.10 or later and nothing else to plan. ffmpeg is needed to watch videos and make first cuts, Vale for the writing check; `setup.sh` installs both where it can. macOS, Linux, and Windows (run the shell scripts from Git Bash). If `python` isn't found on your machine, use `python3`.
 
 ```bash
 git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test
 cd videomaven-ad-engine-test
-./setup.sh                 # installs Vale and ffmpeg if it can, syncs styles, checks your setup
+./setup.sh                 # installs ffmpeg and Vale if it can, links the skills, checks your setup
 ./examples/demo.sh         # walks every stage with a fictional brand (MAKER=film for the filming path)
+python -m engine serve runs/demo    # opens the demo run as a web page
 python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
 ```
 
 Then open the folder in Claude Code and say: "Run the ad-engine skill for runs/my-brand." Claude starts the dashboard and gives you the link.
 
-The pages are built with the `design-taste-frontend` skill's system (installed with `npx skills add Leonxlnx/taste-skill`): one palette, one type pairing, one card, quiet motion, plain copy.
+If Claude Code doesn't see the skills (it happens when a clone drops symlinks, mostly on Windows), run `python -m engine doctor --fix`. `init` does this on its own too.
 
 Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
+
+The run's pages use one design system dealt with the `design-taste-frontend` skill (tasteskill). It's baked in; install the skill itself only if you want to restyle: `./setup.sh --design`.
 
 ## What you get
 

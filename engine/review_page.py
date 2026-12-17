@@ -205,12 +205,12 @@ refresh();
 def build(run_folder, checkpoint_id: str) -> Path:
     from .run import APPROVED, DONE, SKIPPED, Run
     folder = Path(run_folder)
-    proposal = json.loads((folder / "proposals" / f"{checkpoint_id}.json").read_text())
+    proposal = json.loads((folder / "proposals" / f"{checkpoint_id}.json").read_text(encoding="utf-8"))
     run = Run(folder)
     statuses = [st for _, st in run.status()]
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     out_dir = folder / "reviews"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{checkpoint_id}.html"
-    out.write_text(render(proposal, run._load().get("brand", ""), progress))
+    out.write_text(render(proposal, run._load().get("brand", ""), progress), encoding="utf-8")
     return out

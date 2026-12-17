@@ -1,51 +1,46 @@
 #!/usr/bin/env bash
-# One-time setup: checks Python, installs Vale if possible, syncs the writing-check styles,
-# installs pytest, and runs the setup check.
+# One-time setup. Works on macOS and Linux; on Windows run it from Git Bash.
+# Add --design to also install the design-taste-frontend skill (optional, 40 MB).
 set -e
 cd "$(dirname "$0")"
 
-echo "1. Python"
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "   Python 3.10+ is required. Install it from python.org, then run this again."
-  exit 1
-fi
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)' || { echo "   Python 3.10+ is required."; exit 1; }
-echo "   OK"
+PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
+if ! command -v $PY >/dev/null 2>&1; then echo "Python 3.10 or later is needed: https://www.python.org/downloads/"; exit 1; fi
+echo "1. Python: $($PY --version)"
 
-echo "2. Vale (writing check)"
+echo "2. Vale (the four writing checks)"
 if ! command -v vale >/dev/null 2>&1; then
-  if command -v brew >/dev/null 2>&1; then
-    echo "   Installing Vale with Homebrew..."
-    brew install vale
-  else
-    echo "   Vale isn't installed and Homebrew isn't available."
-    echo "   Install Vale 3.24.0 or later from https://vale.sh/docs/install, then run this again."
-    echo "   (You can keep going without it; the lint step will be skipped.)"
-  fi
+  if command -v brew >/dev/null 2>&1; then brew install vale
+  elif command -v apt-get >/dev/null 2>&1; then echo "   Install Vale from https://vale.sh/docs/install (apt has no package), then run this again."
+  else echo "   Install Vale 3.24.0 or later from https://vale.sh/docs/install, then run this again."; fi
 fi
 if command -v vale >/dev/null 2>&1; then
   echo "   Syncing ai-tells, Fiction, Voices, and AvoidAIWriting..."
-  vale sync
+  vale sync || echo "   vale sync failed (offline?). Run it again later."
 fi
 
-echo "3. ffmpeg (first cut)"
+echo "3. ffmpeg (watching videos, first cuts)"
 if ! command -v ffmpeg >/dev/null 2>&1; then
-  if command -v brew >/dev/null 2>&1; then brew install ffmpeg; else echo "   Install ffmpeg (https://ffmpeg.org) to build first cuts."; fi
+  if command -v brew >/dev/null 2>&1; then brew install ffmpeg
+  elif command -v apt-get >/dev/null 2>&1; then sudo apt-get install -y ffmpeg || echo "   Install ffmpeg: https://ffmpeg.org/download.html"
+  elif command -v winget >/dev/null 2>&1; then winget install --id Gyan.FFmpeg -e || echo "   Install ffmpeg: https://ffmpeg.org/download.html"
+  else echo "   Install ffmpeg (https://ffmpeg.org/download.html)."; fi
 fi
 
 echo "4. Test tools"
-python3 -m pip install --quiet --user pytest 2>/dev/null || python3 -m pip install --quiet --break-system-packages pytest 2>/dev/null || echo "   Couldn't install pytest. Tests are optional."
+$PY -m pip install --quiet --user pytest 2>/dev/null || $PY -m pip install --quiet --break-system-packages pytest 2>/dev/null || echo "   Couldn't install pytest. Tests are optional."
 
-echo "5. Design skill (tasteskill, for the run's pages)"
-if command -v npx >/dev/null 2>&1; then
-  npx -y skills add Leonxlnx/taste-skill -y >/dev/null 2>&1 && echo "   Installed design-taste-frontend." || echo "   Couldn't install it. The pages still work; it's for restyling."
-else
-  echo "   Node not found. Optional: npx skills add Leonxlnx/taste-skill"
+if [ "${1:-}" = "--design" ]; then
+  echo "5. Design skill (tasteskill, for restyling the run's pages)"
+  if command -v npx >/dev/null 2>&1; then
+    npx -y skills add Leonxlnx/taste-skill -y >/dev/null 2>&1 && echo "   Installed design-taste-frontend." || echo "   Couldn't install it. The pages don't need it."
+  else echo "   Node not found. Optional: npx skills add Leonxlnx/taste-skill"; fi
 fi
 
-echo "6. Setup check"
-python3 -m engine doctor
+echo "6. Skills and setup check"
+$PY -m engine doctor --fix
 
 echo
-echo "Try the demo:   ./examples/demo.sh && python3 -m engine serve runs/demo"
-echo "Start a brand:  python3 -m engine init runs/my-brand --brand \"My Brand\" --offer \"What we sell\""
+echo "Try the demo:   ./examples/demo.sh && $PY -m engine serve runs/demo"
+echo "Start a brand:  $PY -m engine init runs/my-brand --brand \"My Brand\" --offer \"What we sell\""
+echo "Then open the folder in Claude Code and say: Run the ad-engine skill for runs/my-brand."

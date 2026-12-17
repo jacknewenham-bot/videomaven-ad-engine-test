@@ -103,10 +103,10 @@ def resolve(proposal: dict, picks: list) -> dict:
 
 def build(run_folder) -> Path:
     folder = Path(run_folder)
-    proposal = json.loads((folder / "proposals" / "cp3b.json").read_text())
-    state = json.loads((folder / "state.json").read_text())
+    proposal = json.loads((folder / "proposals" / "cp3b.json").read_text(encoding="utf-8"))
+    state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
     picks = state["stages"].get("cp3b", {}).get("picks", [])
     style = resolve(proposal, picks)
     out = folder / "style.json"
-    out.write_text(json.dumps(style, indent=2) + "\n")
+    out.write_text(json.dumps(style, indent=2) + "\n", encoding="utf-8")
     return out

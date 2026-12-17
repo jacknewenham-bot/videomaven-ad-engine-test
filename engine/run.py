@@ -47,17 +47,17 @@ class Run:
         return run
 
     def _load(self) -> dict:
-        return json.loads(self.state_path.read_text())
+        return json.loads(self.state_path.read_text(encoding="utf-8"))
 
     def _save(self, state: dict) -> None:
-        self.state_path.write_text(json.dumps(state, indent=2) + "\n")
+        self.state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
     def mode(self) -> str:
         """Who makes the video: "videoclaw", "film", or "both". Before the production check, "both"."""
         prod = self.folder / "production.json"
         if prod.exists():
             try:
-                maker = str(json.loads(prod.read_text()).get("maker", BOTH)).lower()
+                maker = str(json.loads(prod.read_text(encoding="utf-8")).get("maker", BOTH)).lower()
             except ValueError:
                 maker = BOTH
             return maker if maker in MODES else BOTH
@@ -113,7 +113,7 @@ class Run:
         state["stages"][checkpoint_id] = {"status": status, "reviewer": reviewer, "notes": notes, "picks": picks, "at": _now()}
         self._save(state)
         entry = {"checkpoint": checkpoint_id, "reviewer": reviewer, "decision": status, "picks": picks, "notes": notes, "at": _now()}
-        with self.log_path.open("a") as f:
+        with self.log_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry) + "\n")
 
     def reopen(self, stage_id: str) -> None:

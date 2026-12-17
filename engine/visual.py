@@ -131,11 +131,11 @@ def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None) -
 
 def checkpoint_data(folder: Path, cp: str) -> dict:
     """Build the visual for a checkpoint from its proposal and recorded decision."""
-    state = json.loads((folder / "state.json").read_text())
+    state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
     rec = state["stages"].get(cp, {})
     picks = rec.get("picks", [])
     proposal_file = folder / "proposals" / f"{cp}.json"
-    proposal = json.loads(proposal_file.read_text()) if proposal_file.exists() else {}
+    proposal = json.loads(proposal_file.read_text(encoding="utf-8")) if proposal_file.exists() else {}
     options = proposal.get("options", [])
     by_id = {o.get("id"): o for o in options}
     recommended = [o.get("id") for o in options if o.get("recommended")]
@@ -174,7 +174,7 @@ def build(run_folder, stage_id: str):
     stage = BY_ID[stage_id]
     src = folder / "visuals" / f"{stage_id}.json"
     if src.exists():
-        data = json.loads(src.read_text())
+        data = json.loads(src.read_text(encoding="utf-8"))
     elif stage.kind == "checkpoint":
         data = checkpoint_data(folder, stage_id)
     else:
@@ -185,7 +185,7 @@ def build(run_folder, stage_id: str):
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     (folder / "visuals").mkdir(exist_ok=True)
     out = folder / "visuals" / f"{stage_id}.html"
-    out.write_text(render(stage_id, data, brand, progress))
+    out.write_text(render(stage_id, data, brand, progress), encoding="utf-8")
     return out
 
 

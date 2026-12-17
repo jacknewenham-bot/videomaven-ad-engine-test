@@ -33,19 +33,19 @@ def _need_ffmpeg():
 
 
 def _run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(f"ffmpeg failed: {r.stderr.strip()[-600:]}")
 
 
 def _has_audio(path: Path) -> bool:
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(path)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return bool(r.stdout.strip())
 
 
 def _duration(path: Path) -> float:
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return float(r.stdout.strip() or 0)
 
 
@@ -110,7 +110,7 @@ def validate(cut: dict, run_folder: Path) -> list:
 def build(run_folder, cutlist_path) -> dict:
     _need_ffmpeg()
     folder = Path(run_folder)
-    cut = json.loads(Path(cutlist_path).read_text())
+    cut = json.loads(Path(cutlist_path).read_text(encoding="utf-8"))
     problems = validate(cut, folder)
     if problems:
         raise ValueError("Cut list problems:\n- " + "\n- ".join(problems))
@@ -137,14 +137,14 @@ def build(run_folder, cutlist_path) -> dict:
             parts.append(part)
 
         listing = tmp / "parts.txt"
-        listing.write_text("".join(f"file '{p}'\n" for p in parts))
+        listing.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
         joined = tmp / "joined.mp4"
         _run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", str(joined)])
 
         ass, srt = captions(cut["clips"], cut.get("caption_style", {}))
         ass_path = tmp / "captions.ass"
-        ass_path.write_text(ass)
-        (out_dir / f"{name}.srt").write_text(srt)
+        ass_path.write_text(ass, encoding="utf-8")
+        (out_dir / f"{name}.srt").write_text(srt, encoding="utf-8")
 
         total = _duration(joined)
         inputs = ["-i", str(joined)]

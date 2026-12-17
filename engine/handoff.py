@@ -21,9 +21,9 @@ def render(folder: Path, run: Run) -> str:
     brand = state.get("brand", "")
     maker = run.mode()
     brief = folder / "videoclaw-brief.md"
-    brief_text = brief.read_text() if brief.exists() else ""
+    brief_text = brief.read_text(encoding="utf-8") if brief.exists() else ""
     scripts = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
-    style = json.loads((folder / "style.json").read_text()) if (folder / "style.json").exists() else {}
+    style = json.loads((folder / "style.json").read_text(encoding="utf-8")) if (folder / "style.json").exists() else {}
     primary = style.get("primary", {})
     cp4 = state["stages"].get("cp4", {})
     concept = (state["stages"].get("cp3", {}).get("picks") or ["the concept"])[0]
@@ -93,5 +93,5 @@ def build(run_folder) -> Path:
     folder = Path(run_folder)
     run = Run(folder)
     out = folder / "handoff.html"
-    out.write_text(render(folder, run))
+    out.write_text(render(folder, run), encoding="utf-8")
     return out

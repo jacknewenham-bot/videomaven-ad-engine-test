@@ -14,11 +14,44 @@ def _vale_version():
     if not vale:
         return None
     try:
-        out = subprocess.run([vale, "--version"], capture_output=True, text=True, timeout=10).stdout
+        out = subprocess.run([vale, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10).stdout
         nums = [int(x) for x in out.strip().split()[-1].lstrip("v").split(".")[:3]]
         return tuple(nums)
     except Exception:
         return (0, 0, 0)
+
+
+def skills_missing() -> list:
+    """Skills whose link under .claude/skills doesn't resolve to a SKILL.md."""
+    out = []
+    for src in sorted((ROOT / "skills").iterdir()):
+        if src.is_dir() and (src / "SKILL.md").exists():
+            link = ROOT / ".claude" / "skills" / src.name
+            if not (link / "SKILL.md").exists():
+                out.append(src.name)
+    return out
+
+
+def fix_skills() -> list:
+    """Make every skill readable from .claude/skills: a symlink where the OS allows, else a copy."""
+    import shutil as _sh
+    done = []
+    target_dir = ROOT / ".claude" / "skills"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for name in skills_missing():
+        link = target_dir / name
+        if link.exists() or link.is_symlink():
+            if link.is_dir() and not link.is_symlink():
+                _sh.rmtree(link)
+            else:
+                link.unlink()
+        try:
+            link.symlink_to(Path("..") / ".." / "skills" / name, target_is_directory=True)
+            done.append(f"{name} (link)")
+        except (OSError, NotImplementedError):
+            _sh.copytree(ROOT / "skills" / name, link)
+            done.append(f"{name} (copy)")
+    return done
 
 
 def checks() -> list:
@@ -42,8 +75,10 @@ def checks() -> list:
     rows.append(("ok" if shutil.which("ffmpeg") and shutil.which("ffprobe") else "warn", "ffmpeg (first cut)",
                  "found" if shutil.which("ffmpeg") else "not found. Needed for the first cut: brew install ffmpeg. Without it, an editor cuts from the script."))
     rows.append(("ok" if shutil.which("git") else "warn", "git", "found" if shutil.which("git") else "not found. Needed to pull updates."))
-    rows.append(("ok" if (ROOT / ".claude" / "skills" / "ad-engine").exists() else "fail", "Skills linked for Claude Code",
-                 "found" if (ROOT / ".claude" / "skills" / "ad-engine").exists() else "missing .claude/skills. Re-clone the repo (symlinks must be enabled)."))
+    broken = skills_missing()
+    rows.append(("ok" if not broken else "fail", "Skills linked for Claude Code",
+                 "found" if not broken else f"{len(broken)} not readable ({', '.join(broken[:3])}{'...' if len(broken) > 3 else ''}). "
+                 "Symlinks didn't survive the clone (common on Windows). Run: python -m engine doctor --fix"))
     rows.append(("info", "Connectors in Claude", "Atria (ad accounts, ad library) and Sandcastles (organic outliers) are checked inside Claude, not here. See docs/setup.md."))
     return rows
 

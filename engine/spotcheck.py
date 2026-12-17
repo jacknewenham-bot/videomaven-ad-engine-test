@@ -29,7 +29,7 @@ def sample(labels_csv, out_csv, n: int = 0, seed: int = 0) -> list:
     size = min(size, len(rows))
     picked = random.Random(seed or None).sample(rows, size)
     fields = list(rows[0].keys()) + ["correct", "fix"]
-    with Path(out_csv).open("w", newline="") as f:
+    with Path(out_csv).open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         for r in picked:

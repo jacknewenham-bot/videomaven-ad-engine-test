@@ -17,7 +17,7 @@ def starter_files(folder: Path, brand: str) -> list:
     for src, dst in [("brand-brief.md", "brand.md"), ("production-profile.json", "production.json")]:
         target = folder / dst
         if not target.exists() and (TEMPLATES / src).exists():
-            target.write_text((TEMPLATES / src).read_text().replace("<brand name>", brand))
+            target.write_text((TEMPLATES / src).read_text(encoding="utf-8").replace("<brand name>", brand), encoding="utf-8")
             copied.append(dst)
     for sub in ("research", "proposals", "reviews", "scripts", "decisions", "footage", "cuts"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
@@ -42,7 +42,7 @@ def _after_change(folder) -> None:
 
 def _write_or_print(md: str, out: str) -> None:
     if out:
-        Path(out).write_text(md)
+        Path(out).write_text(md, encoding="utf-8")
         print(f"Wrote {out}")
     else:
         print(md)
@@ -52,7 +52,7 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="engine", description="Ad engine: research, checkpoints, concepts, scripts, and first cuts.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("doctor", help="Check your setup and say what's missing")
+    s = sub.add_parser("doctor", help="Check your setup and say what's missing"); s.add_argument("--fix", action="store_true", help="Repair the skill links under .claude/skills")
     s = sub.add_parser("init", help="Start a run for a brand")
     s.add_argument("folder"); s.add_argument("--brand", required=True); s.add_argument("--offer", default=""); s.add_argument("--market", default="US")
     s = sub.add_parser("next", help="What's next, what happens, and what you need to do"); s.add_argument("folder")
@@ -94,6 +94,9 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     try:
         if a.cmd == "doctor":
+            if a.fix:
+                fixed = doctor.fix_skills()
+                print("Skills repaired: " + (", ".join(fixed) if fixed else "nothing to fix"))
             return doctor.report()
         if a.cmd == "init":
             Run.init(a.folder, a.brand, a.offer, a.market)
@@ -132,7 +135,7 @@ def main(argv=None) -> int:
             print(f"Decision page: {out}")
         elif a.cmd == "decide":
             if a.decision:
-                d = json.loads(Path(a.decision).read_text())
+                d = json.loads(Path(a.decision).read_text(encoding="utf-8"))
                 if d.get("checkpoint") not in (None, a.checkpoint):
                     raise ValueError(f"That decision file is for {d.get('checkpoint')}, not {a.checkpoint}.")
                 approve, picks, reviewer, notes = bool(d.get("approve")), d.get("picks", []), d.get("reviewer", ""), d.get("notes", "")
@@ -143,13 +146,13 @@ def main(argv=None) -> int:
                 picks = [x.strip() for x in a.picks.split(",") if x.strip()]
             board = Path(a.folder) / "proposals" / "cp3b.json"
             if a.checkpoint == "cp3b" and approve and board.exists():
-                style.resolve(json.loads(board.read_text()), picks)  # one primary, at most one per element
+                style.resolve(json.loads(board.read_text(encoding="utf-8")), picks)  # one primary, at most one per element
             Run(a.folder).review(a.checkpoint, reviewer or "unnamed", approve, notes, picks)
             if a.checkpoint == "cp3b" and approve and board.exists():
                 print(f"Wrote {style.build(a.folder)}")
             (Path(a.folder) / "decisions").mkdir(exist_ok=True)
             (Path(a.folder) / "decisions" / f"{a.checkpoint}.json").write_text(json.dumps(
-                {"checkpoint": a.checkpoint, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n")
+                {"checkpoint": a.checkpoint, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n", encoding="utf-8")
             print(f"{a.checkpoint}: {'approved' if approve else 'sent back'}" + (f" · picks: {', '.join(picks)}" if picks else ""))
             _show_visual(a.folder, a.checkpoint)
             if a.checkpoint == "cp4" and approve:
@@ -157,7 +160,7 @@ def main(argv=None) -> int:
             _after_change(a.folder)
         elif a.cmd == "rules":
             if a.script:
-                res = rules.check_script(Path(a.script).read_text(), rules.maker_of(a.folder))
+                res = rules.check_script(Path(a.script).read_text(encoding="utf-8"), rules.maker_of(a.folder))
                 print(rules.report(Path(a.script).stem, res))
                 return 1 if rules.summarize(res)["blocking"] else 0
             text, blocking = rules.check_run(a.folder)
@@ -179,7 +182,7 @@ def main(argv=None) -> int:
             print(f"Visual: {out}")
         elif a.cmd == "style":
             if a.check:
-                proposal = json.loads((Path(a.folder) / "proposals" / "cp3b.json").read_text())
+                proposal = json.loads((Path(a.folder) / "proposals" / "cp3b.json").read_text(encoding="utf-8"))
                 problems = style.check_board(proposal)
                 primary = sum(1 for o in proposal.get("options", []) if o.get("group") == "primary")
                 elements = sorted({o.get("group") for o in proposal.get("options", []) if o.get("group") not in (None, "primary")})
@@ -189,7 +192,7 @@ def main(argv=None) -> int:
                 print("Ready for review." if not problems else "Fix these before checkpoint 3b.")
                 return 1 if problems else 0
             out = style.build(a.folder)
-            st = json.loads(out.read_text())
+            st = json.loads(out.read_text(encoding="utf-8"))
             print(f"Wrote {out}")
             print(f"Primary style: {st['primary'].get('title')}")
             for e in st["elements"]:
@@ -205,7 +208,7 @@ def main(argv=None) -> int:
         elif a.cmd == "audit":
             _write_or_print(ads_audit.to_markdown(ads_audit.audit(ads_audit.load(a.csv), a.min_spend)), a.out)
         elif a.cmd == "adfit":
-            named = [l.strip("-* ").split(",")[0].strip() for l in Path(a.named).read_text().splitlines() if l.strip() and not l.startswith("#")] if a.named else []
+            named = [l.strip("-* ").split(",")[0].strip() for l in Path(a.named).read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")] if a.named else []
             _write_or_print(adfit.to_markdown(adfit.sort(adfit.load(a.csv), named)), a.out)
         elif a.cmd == "spotcheck":
             if a.score:
@@ -220,7 +223,7 @@ def main(argv=None) -> int:
         elif a.cmd == "brief":
             print(f"VideoClaw brief: {brief.build(a.folder, a.json)}")
         elif a.cmd == "themes":
-            tm = json.loads(Path(a.themes).read_text()) if a.themes else (reviews.WIN_THEMES if a.positive else None)
+            tm = json.loads(Path(a.themes).read_text(encoding="utf-8")) if a.themes else (reviews.WIN_THEMES if a.positive else None)
             _write_or_print(reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive), a.out)
         elif a.cmd == "score":
             print(f"Scoring weights: {scoring.STATUS}. Buyer evidence up to 50, complaint match 25, demand up to 25 (only with 2+ buyer mentions).")
@@ -241,12 +244,12 @@ def main(argv=None) -> int:
                 for key, q in production.QUESTIONS:
                     print(f"  {key:20} {q}")
         elif a.cmd == "feasible":
-            rows = production.feasible(json.loads(Path(a.concepts).read_text()), production.load(a.profile))
+            rows = production.feasible(json.loads(Path(a.concepts).read_text(encoding="utf-8")), production.load(a.profile))
             for r in rows:
                 print(f"{'OK     ' if r['ok'] else 'BLOCKED'} {r['id']:6} {r['format']}" + (f"  (needs: {', '.join(r['missing'])})" if r["missing"] else ""))
             return 0 if all(r["ok"] for r in rows) else 1
         elif a.cmd == "diversity":
-            print(json.dumps(diversity.check(json.loads(Path(a.concepts).read_text())), indent=2))
+            print(json.dumps(diversity.check(json.loads(Path(a.concepts).read_text(encoding="utf-8"))), indent=2))
         elif a.cmd == "lint":
             alerts = lint.run_vale(a.brief, a.config)
             for x in alerts:

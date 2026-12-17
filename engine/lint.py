@@ -76,14 +76,14 @@ def run_vale(brief_path, config=".vale.ini") -> list:
     vale = shutil.which("vale")
     if not vale:
         raise RuntimeError("Vale is not installed. See README: Install Vale, then run 'vale sync'.")
-    mapping = extract(Path(brief_path).read_text())
+    mapping = extract(Path(brief_path).read_text(encoding="utf-8"))
     if not mapping:
         return []
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as tmp:
         tmp.write("\n".join(text for _, text in mapping) + "\n")
     result = subprocess.run(
         [vale, f"--config={config}", "--output=JSON", tmp.name],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     Path(tmp.name).unlink(missing_ok=True)
     if result.returncode not in (0, 1):

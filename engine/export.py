@@ -14,7 +14,7 @@ from .stages import STAGES
 
 
 def _read(path: Path) -> str:
-    return path.read_text().strip() if path.exists() else ""
+    return path.read_text(encoding="utf-8").strip() if path.exists() else ""
 
 
 def concept_table(concepts: list, picks: list) -> str:
@@ -28,7 +28,7 @@ def concept_table(concepts: list, picks: list) -> str:
 
 def build(run_folder) -> Path:
     folder = Path(run_folder)
-    state = json.loads((folder / "state.json").read_text())
+    state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
     picks = state["stages"].get("cp3", {}).get("picks", [])
     parts = [f"# Ad plan: {state['brand']}", ""]
     if state.get("offer"):
@@ -36,7 +36,7 @@ def build(run_folder) -> Path:
 
     prod = folder / "production.json"
     if prod.exists():
-        maker = json.loads(prod.read_text()).get("maker", "both")
+        maker = json.loads(prod.read_text(encoding="utf-8")).get("maker", "both")
         parts += [{"videoclaw": "Video: VideoClaw makes it from the brief. Nothing filmed by the brand.",
                    "film": "Video: filmed by the brand, first cut by Claude.",
                    "both": "Video: VideoClaw and the brand's own filming."}.get(maker, ""), ""]
@@ -58,19 +58,19 @@ def build(run_folder) -> Path:
 
     vb = folder / "videoclaw-brief.md"
     if vb.exists():
-        parts += ["## VideoClaw brief", "", vb.read_text().split("\n", 1)[-1].strip(), ""]
+        parts += ["## VideoClaw brief", "", vb.read_text(encoding="utf-8").split("\n", 1)[-1].strip(), ""]
 
     concepts_path = folder / "concepts.json"
     if concepts_path.exists():
-        parts += ["## Concept matrix", "", concept_table(json.loads(concepts_path.read_text()), picks), ""]
+        parts += ["## Concept matrix", "", concept_table(json.loads(concepts_path.read_text(encoding="utf-8")), picks), ""]
 
     scripts = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
     if scripts:
         parts += ["## Scripts", ""]
         for p in scripts:
-            parts += [p.read_text().strip().replace("\n# ", "\n### ").replace("# ", "### ", 1), ""]
+            parts += [p.read_text(encoding="utf-8").strip().replace("\n# ", "\n### ").replace("# ", "### ", 1), ""]
 
     out = folder / "plan.md"
-    out.write_text("\n".join(parts).rstrip() + "\n")
+    out.write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8")
     handoff.build(folder)
     return out

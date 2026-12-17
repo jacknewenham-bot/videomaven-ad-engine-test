@@ -31,7 +31,7 @@ def _ffmpeg() -> str:
 
 
 def duration(video) -> float:
-    out = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video)], capture_output=True, text=True).stderr
+    out = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video)], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", out)
     if not m:
         raise ValueError(f"Can't read {video}. Is it a video file?")
@@ -40,14 +40,14 @@ def duration(video) -> float:
 
 
 def has_audio(video) -> bool:
-    out = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video)], capture_output=True, text=True).stderr
+    out = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video)], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     return "Audio:" in out
 
 
 def cuts(video, threshold: float = 0.3) -> list:
     """Timestamps (seconds) where the picture changes enough to count as a cut."""
     p = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video), "-vf", f"select='gt(scene,{threshold})',showinfo",
-                        "-an", "-f", "null", "-"], capture_output=True, text=True)
+                        "-an", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return [round(float(t), 2) for t in re.findall(r"pts_time:([\d.]+)", p.stderr)]
 
 
@@ -80,11 +80,11 @@ def watch(video, out_dir, every: float = 1.0) -> dict:
         "cuts_at_s": cut_times, "cuts_per_10s": round(10 * len(cut_times) / length, 1) if length else 0,
         "audio": str(audio) if audio else None,
     }
-    (out / "cuts.json").write_text(json.dumps(info, indent=2) + "\n")
+    (out / "cuts.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     bounds = [0.0] + [t for t in cut_times if 0 < t < length] + [round(length, 2)]
     shots = [{"shot": i + 1, "at": round(a, 2), "len": round(b - a, 2), "framing": "", "screen": "", "text": "", "said": ""}
              for i, (a, b) in enumerate(zip(bounds, bounds[1:])) if b - a > 0.05]
-    (out / "shots.json").write_text(json.dumps(shots, indent=2) + "\n")
+    (out / "shots.json").write_text(json.dumps(shots, indent=2) + "\n", encoding="utf-8")
     info["shots"] = len(shots)
     rows_md = "\n".join(f"| {round(every * i, 1)}s | | | |" for i in range(len(shots)))
     (out / "watch.md").write_text(f"""# Watched: {video.name}
@@ -119,5 +119,5 @@ Fill `shots.json` (one row per shot, start and length already measured): framing
 - Proof shown:
 - Call to action:
 - Sound:
-""")
+""", encoding="utf-8")
     return info

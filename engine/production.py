@@ -162,4 +162,4 @@ def limits_text(profile: dict) -> str:
 
 
 def load(path) -> dict:
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))

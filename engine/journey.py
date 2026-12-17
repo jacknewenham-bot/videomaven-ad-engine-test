@@ -21,7 +21,7 @@ def spend(folder: Path) -> float:
     path = Path(folder) / "costs.csv"
     if not path.exists():
         return 0.0
-    with path.open(newline="") as f:
+    with path.open(newline="", encoding="utf-8") as f:
         return round(sum(float(r.get("usd") or 0) for r in csv.DictReader(f)), 2)
 
 
@@ -154,5 +154,5 @@ def build(run_folder) -> Path:
 </div></section>
 {dec_html}"""
     out = folder / "journey.html"
-    out.write_text(theme.page(f"{brand}: journey", body, brand=brand, crumb="Journey map", progress=(done, total)))
+    out.write_text(theme.page(f"{brand}: journey", body, brand=brand, crumb="Journey map", progress=(done, total)), encoding="utf-8")
     return out

@@ -228,7 +228,7 @@ def report(name: str, results: list) -> str:
 def maker_of(run_folder) -> str:
     prod = Path(run_folder) / "production.json"
     try:
-        return json.loads(prod.read_text()).get("maker", "both") if prod.exists() else "both"
+        return json.loads(prod.read_text(encoding="utf-8")).get("maker", "both") if prod.exists() else "both"
     except ValueError:
         return "both"
 
@@ -240,7 +240,7 @@ def check_run(run_folder, stage: str = "all") -> tuple:
     if stage in ("all", "concepts"):
         cf = folder / "concepts.json"
         if cf.exists():
-            res = check_concepts(json.loads(cf.read_text()))
+            res = check_concepts(json.loads(cf.read_text(encoding="utf-8")))
             parts.append(report("Concepts (meta-ad-concepts)", res))
             blocking += len(summarize(res)["blocking"])
         elif stage == "concepts":
@@ -252,10 +252,10 @@ def check_run(run_folder, stage: str = "all") -> tuple:
             parts.append("No scripts in scripts/.\n")
             blocking += 1
         for sf in scripts:
-            res = check_script(sf.read_text(), maker_of(folder))
+            res = check_script(sf.read_text(encoding="utf-8"), maker_of(folder))
             parts.append(report(f"Script {sf.stem} (meta-ad-copy)", res))
             blocking += len(summarize(res)["blocking"])
     text = "# Skill rules check\n\n" + "\n".join(parts)
     (folder / "research").mkdir(exist_ok=True)
-    (folder / "research" / "skill-rules.md").write_text(text)
+    (folder / "research" / "skill-rules.md").write_text(text, encoding="utf-8")
     return text, blocking

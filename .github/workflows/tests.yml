@@ -1,15 +1,44 @@
 name: tests
 on: [push, pull_request]
 jobs:
-  test:
+  linux:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements-dev.txt
+      - run: python -m engine doctor --fix
+      - run: python -m pytest -q
+      - run: ./examples/demo.sh
+      - run: MAKER=film ./examples/demo.sh
+  macos:
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: brew install ffmpeg
       - run: pip install -r requirements-dev.txt
+      - run: python -m engine doctor --fix
       - run: python -m pytest -q
       - run: ./examples/demo.sh
-      - run: MAKER=film ./examples/demo.sh
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m engine doctor --fix
+      - run: python -m pytest -q
+      - run: python -m engine init runs/smoke --brand Smoke --offer Test
+      - run: python -m engine done runs/smoke kickoff
+      - run: python -m engine status runs/smoke

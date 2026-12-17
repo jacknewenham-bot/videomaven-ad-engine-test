@@ -130,21 +130,21 @@ def to_markdown(b: dict) -> str:
 
 
 def build(run_folder, brief_json) -> Path:
-    b = json.loads(Path(brief_json).read_text())
+    b = json.loads(Path(brief_json).read_text(encoding="utf-8"))
     style_file = Path(run_folder) / "style.json"
     if not b.get("style") and style_file.exists():
-        b["style"] = json.loads(style_file.read_text())
+        b["style"] = json.loads(style_file.read_text(encoding="utf-8"))
     prod = Path(run_folder) / "production.json"
     if not b.get("maker") and prod.exists():
-        b["maker"] = json.loads(prod.read_text()).get("maker", "")
+        b["maker"] = json.loads(prod.read_text(encoding="utf-8")).get("maker", "")
     problems = validate(b)
     script = Path(run_folder) / "scripts" / f"{b.get('concept', {}).get('id', '')}.md"
     if script.exists():
         from . import rules
-        res = rules.summarize(rules.check_script(script.read_text(), b.get("maker") or rules.maker_of(run_folder)))
+        res = rules.summarize(rules.check_script(script.read_text(encoding="utf-8"), b.get("maker") or rules.maker_of(run_folder)))
         problems += [f"Script breaks a skill rule ({r['skill']}): {r['rule']}. {r['fix']}" for r in res["blocking"]]
     if problems:
         raise ValueError("Brief problems:\n- " + "\n- ".join(problems))
     out = Path(run_folder) / "videoclaw-brief.md"
-    out.write_text(to_markdown(b))
+    out.write_text(to_markdown(b), encoding="utf-8")
     return out

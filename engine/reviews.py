@@ -39,7 +39,7 @@ WIN_THEMES = {
 
 
 def load(path, positive: bool = False) -> list:
-    with Path(path).open(newline="") as f:
+    with Path(path).open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     out = []
     for r in rows:
