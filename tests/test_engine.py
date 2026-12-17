@@ -362,8 +362,9 @@ def test_reference_board_gives_a_real_choice_and_one_primary():
 def test_grouped_decision_page_has_one_table_per_group():
     board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
     html = review_page.render(board)
-    assert "Primary style" in html and "pick exactly one" in html and "optional, pick up to one" in html
+    assert "Primary style" in html and "Pick one" in html and "Optional. Pick one at most" in html
     assert html.count("data-group='primary'") == sum(1 for o in board["options"] if o["group"] == "primary")
+    assert "Our recommendation" in html and "Paste this in the chat" in html
 
 
 def test_cli_style_pick_writes_style_json(tmp_path):
@@ -502,3 +503,38 @@ def test_done_refuses_concepts_and_copy_that_break_the_skills(tmp_path):
     (folder / "concepts.json").write_text((SAMPLE / "concepts.json").read_text())
     assert main(["done", str(folder), "concepts"]) == 0
     assert (folder / "research" / "skill-rules.md").exists()
+
+
+def test_serve_records_a_decision_and_stays_in_the_folder(tmp_path):
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from engine import serve
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    run = Run(folder)
+    _finish_until(run, "cp1")
+    (folder / "proposals" / "cp1.json").write_text((SAMPLE / "proposals" / "cp1.json").read_text())
+    assert main(["review", str(folder), "cp1"]) == 0
+    server = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(folder.resolve()))
+    port = server.server_address[1]
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    try:
+        page = urllib.request.urlopen(f"http://127.0.0.1:{port}/reviews/cp1.html").read().decode()
+        assert "__ENGINE_API" in page and "Our recommendation" in page
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/decide", data=json.dumps(
+            {"checkpoint": "cp1", "approve": True, "picks": ["A1", "A2"], "reviewer": "J", "notes": "matches the calls"}).encode(),
+            headers={"Content-Type": "application/json"})
+        res = json.loads(urllib.request.urlopen(req).read())
+        assert res["ok"] and res["next"]
+        assert Run(folder)._load()["stages"]["cp1"]["status"] == "approved"
+        assert (folder / "visuals" / "cp1.html").exists()
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/../../etc/passwd")
+            assert False, "left the folder"
+        except urllib.error.HTTPError as ex:
+            assert ex.code in (403, 404)
+    finally:
+        server.shutdown()
+        server.server_close()

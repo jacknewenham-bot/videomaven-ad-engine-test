@@ -1,0 +1,87 @@
+{
+  "checkpoint": "cp6",
+  "question": "What do we do with C1 this week?",
+  "path": [
+    {
+      "step": "Launched",
+      "detail": "1 campaign, $40 a day"
+    },
+    {
+      "step": "7 days",
+      "detail": "$280 spent"
+    },
+    {
+      "step": "Baseline",
+      "detail": "Audit: $21 per purchase"
+    }
+  ],
+  "columns": [
+    "spend",
+    "cost per result",
+    "hook rate",
+    "hold rate",
+    "action"
+  ],
+  "pick": {
+    "min": 0,
+    "max": 10
+  },
+  "options": [
+    {
+      "id": "C1",
+      "title": "Scale C1",
+      "score": 80,
+      "recommended": true,
+      "why": "Below the baseline cost per purchase with a better hook rate.",
+      "risks": "",
+      "fields": {
+        "spend": "$280",
+        "cost per result": "$17 (baseline $21)",
+        "hook rate": "34% (baseline 28%)",
+        "hold rate": "22%",
+        "action": "Scale to $80 a day"
+      },
+      "evidence": [
+        "19 purchases",
+        "Hook rate up 6 points"
+      ]
+    },
+    {
+      "id": "N1",
+      "title": "Start the next concept",
+      "score": 60,
+      "recommended": false,
+      "why": "C2, the taste test, as a second campaign.",
+      "risks": "",
+      "fields": {
+        "spend": "0",
+        "cost per result": "n/a",
+        "hook rate": "n/a",
+        "hold rate": "n/a",
+        "action": "Brief C2 with style S2"
+      },
+      "evidence": [
+        "Diversity: new avatar and format"
+      ]
+    }
+  ],
+  "notes": [
+    "Each week's decision feeds the next run's matrix."
+  ],
+  "time": "20 minutes",
+  "considerations": [
+    {
+      "title": "Against the baseline",
+      "detail": "Compare with the audit's cost per purchase, hook rate, and hold rate."
+    },
+    {
+      "title": "Scale, fix, or stop",
+      "detail": "One action per concept."
+    },
+    {
+      "title": "What the next run learns",
+      "detail": "Write the reason. It feeds the next matrix."
+    }
+  ],
+  "recommendation": "Scale C1: it beats the audit baseline on cost per purchase and hook rate. Add the S2 taste-test variant next."
+}

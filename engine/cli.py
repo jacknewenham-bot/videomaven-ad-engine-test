@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, rules, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, handoff, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -87,6 +87,8 @@ def main(argv=None) -> int:
     s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
     s = sub.add_parser("lint", help="Run the Vale linters on a script's spoken and written lines"); s.add_argument("brief"); s.add_argument("--config", default=".vale.ini")
     s = sub.add_parser("edit", help="Cut real footage into a captioned 9:16 and 4:5 first cut"); s.add_argument("folder"); s.add_argument("cutlist")
+    s = sub.add_parser("serve", help="Open the run as a live local web page: click decisions, watch it update"); s.add_argument("folder"); s.add_argument("--port", type=int, default=8765); s.add_argument("--no-open", action="store_true")
+    s = sub.add_parser("handoff", help="Build the what-to-do-next page (make the video, tweak the script, or tweak the plan)"); s.add_argument("folder")
     s = sub.add_parser("export", help="Assemble plan.md for the run"); s.add_argument("folder")
 
     a = p.parse_args(argv)
@@ -108,7 +110,7 @@ def main(argv=None) -> int:
                 if stage.phase != phase:
                     phase = stage.phase
                     print(f"\n{phase}")
-                mark = {"done": "[x]", "approved": "[x]", "rejected": "[!]", "pending": "[ ]"}[status]
+                mark = {"done": "[x]", "approved": "[x]", "rejected": "[!]", "pending": "[ ]", "not needed": "[-]"}[status]
                 print(f"  {mark} {stage.id:16} {stage.name}" + ("  <- you" if stage.you_do else ""))
             print()
             print(journey.next_card(run))
@@ -150,6 +152,8 @@ def main(argv=None) -> int:
                 {"checkpoint": a.checkpoint, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n")
             print(f"{a.checkpoint}: {'approved' if approve else 'sent back'}" + (f" · picks: {', '.join(picks)}" if picks else ""))
             _show_visual(a.folder, a.checkpoint)
+            if a.checkpoint == "cp4" and approve:
+                print(f"What to do next: {handoff.build(a.folder)}")
             _after_change(a.folder)
         elif a.cmd == "rules":
             if a.script:
@@ -252,6 +256,10 @@ def main(argv=None) -> int:
         elif a.cmd == "edit":
             r = edit.build(a.folder, a.cutlist)
             print(f"First cut ready ({r['seconds']}s):\n  9:16  {r['9x16']}\n  4:5   {r['4x5']}\n  captions {r['captions']}")
+        elif a.cmd == "serve":
+            serve.serve(a.folder, a.port, not a.no_open)
+        elif a.cmd == "handoff":
+            print(f"Hand-off page: {handoff.build(a.folder)}")
         elif a.cmd == "export":
             print(f"Wrote {export.build(a.folder)}")
     except (GateError, ValueError, FileNotFoundError, FileExistsError, KeyError, RuntimeError) as e:

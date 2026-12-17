@@ -5,9 +5,12 @@ This repo turns buyer research into a full ad plan, approved scripts, and a shot
 ## How to work here
 - When the user wants ads, a plan, or "a run", use `skills/ad-engine/SKILL.md` and guide them step by step. It names the other skills for each stage.
 - At the start of every session with an existing run, run `python -m engine next RUN` and continue from there.
-- Keep the user oriented: where we are, what happens next, what they need to do. Point them to `RUN/journey.html`, the visual map.
+- Start the dashboard after `init` (`python -m engine serve RUN &`) and give them http://127.0.0.1:8765. It's their run: the map, every stage's page, and the checkpoints as clickable pages that record their decision.
+- Keep the user oriented: where we are, what happens next, what they need to do.
+- Checkpoints in the chat: what to weigh, our recommendation, the options, then clickable choices (AskUserQuestion) with the recommendation first.
+- Voice: short, plain, numbers stated, no hype words, no exclamation marks, no em dashes. The ad-engine skill has the list.
 - Show every stage visually: write `RUN/visuals/<stage>.json`, let `done` build the page, and show the flow or chart in the chat, not text after text.
-- End every stage with the next-step block from the ad-engine skill, set apart from the results by blank lines and a horizontal rule, so it's obvious what to do next.
+- End every stage with the next-step block from the ad-engine skill, set apart from the results by blank lines and a horizontal rule, so it's obvious what to do next. After checkpoint 4, point them to `RUN/handoff.html`: make the video, tweak the script, or tweak the plan.
 - Ask one question or one short group at a time, with choices where possible.
 - At each checkpoint: write `RUN/proposals/<cp>.json`, build the page with `python -m engine review RUN <cp>`, show the options in the chat, then record the answer with `python -m engine decide RUN <cp> --approve|--reject --picks ... --notes ...`.
 - Ask the production questions at kickoff, starting with who makes the video. If VideoClaw makes it, never ask the user to shoot, film, or record anything. Plan only what `RUN/production.json` allows.

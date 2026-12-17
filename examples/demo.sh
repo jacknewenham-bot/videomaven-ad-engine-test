@@ -42,13 +42,15 @@ step own-reviews
 step building-blocks
 
 echo "== 3. Strategy"
+cp "$S/proposals/cp1.json" "$RUN/proposals/cp1.json"; $E review "$RUN" cp1 >/dev/null
 decide cp1 "A1,A2" "Espresso owners and remote workers match the calls"
 step plan
 $E cost "$RUN" --provider treg --tool keyword-volume --usd 0.02 --note "demo"
 $E adfit "$RUN/research/competitor-ads.csv" --named "$RUN/research/competitors.md" --out "$RUN/research/competitor-ads.md"
 $E spotcheck "$RUN/research/video-labels.csv" --out "$RUN/research/spotcheck.csv" --seed 1 | head -1
 step evidence
-decide cp2 "" "References fine for a demo"
+cp "$S/proposals/cp2.json" "$RUN/proposals/cp2.json"; $E review "$RUN" cp2 >/dev/null
+decide cp2 "R1,R2,R3,R4,K1,K2" "Nine of ten labels held; stale beans first"
 $E score "$RUN/research/angles.csv" --top 2 --explain
 step rank
 
@@ -74,6 +76,7 @@ if [ "$MAKER" = "videoclaw" ]; then step brand-assets; else step assets; fi
 step copy
 if command -v vale >/dev/null 2>&1; then $E lint "$RUN/scripts/C1.md" || true; else echo "  (Vale not installed: lint skipped)"; fi
 step lint
+cp "$S/proposals/cp4.json" "$RUN/proposals/cp4.json"; $E review "$RUN" cp4 >/dev/null
 decide cp4 "C1" "Read aloud, hook lands"
 
 echo "== 7. Video"
@@ -101,12 +104,14 @@ else
   echo "  (ffmpeg not installed: first cut skipped)"
   step edit
 fi
+cp "$S/proposals/cp5.json" "$RUN/proposals/cp5.json"; $E review "$RUN" cp5 >/dev/null
 decide cp5 "C1" "Matches the source shot for shot, hook lands with sound off"
 
 echo "== 8. Launch"
 step launch
+cp "$S/proposals/cp6.json" "$RUN/proposals/cp6.json"; $E review "$RUN" cp6 >/dev/null
 decide cp6 "C1" "Beats the audit baseline"
 
 $E export "$RUN"
 echo
-echo "Open $RUN/journey.html (the map), $RUN/visuals/ (a visual for every stage), $RUN/reviews/cp3b.html (the style pick), $RUN/videoclaw-brief.md, and $RUN/plan.md."
+echo "See it: python3 -m engine serve $RUN   (the map, every stage, the checkpoints as clickable pages, and the hand-off)"

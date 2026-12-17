@@ -36,9 +36,16 @@ fi
 echo "4. Test tools"
 python3 -m pip install --quiet --user pytest 2>/dev/null || python3 -m pip install --quiet --break-system-packages pytest 2>/dev/null || echo "   Couldn't install pytest. Tests are optional."
 
-echo "5. Setup check"
+echo "5. Design skill (tasteskill, for the run's pages)"
+if command -v npx >/dev/null 2>&1; then
+  npx -y skills add Leonxlnx/taste-skill -y >/dev/null 2>&1 && echo "   Installed design-taste-frontend." || echo "   Couldn't install it. The pages still work; it's for restyling."
+else
+  echo "   Node not found. Optional: npx skills add Leonxlnx/taste-skill"
+fi
+
+echo "6. Setup check"
 python3 -m engine doctor
 
 echo
-echo "Try the demo:   ./examples/demo.sh"
+echo "Try the demo:   ./examples/demo.sh && python3 -m engine serve runs/demo"
 echo "Start a brand:  python3 -m engine init runs/my-brand --brand \"My Brand\" --offer \"What we sell\""

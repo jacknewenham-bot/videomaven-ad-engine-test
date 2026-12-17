@@ -7,3 +7,7 @@ __pycache__/
 examples/sample/reviews/
 examples/sample/plan.md
 .DS_Store
+.taste-skill/
+**/.taste-skill/
+.agents/
+.claude/skills/design-taste-frontend

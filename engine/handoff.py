@@ -1,0 +1,97 @@
+"""The hand-off page: what to do next once the brief and scripts are approved.
+
+Three paths, each with its exact next step:
+1. Make the video: send the brief to VideoClaw (or another tool that takes a shot list).
+2. Tweak the script: reopen the copy stage, change a line, rerun the checks.
+3. Tweak the plan: reopen a checkpoint and pick differently.
+Built after checkpoint 4 and at export: RUN/handoff.html.
+"""
+
+import json
+from pathlib import Path
+
+from . import theme
+from .run import APPROVED, DONE, SKIPPED, Run
+
+_e = theme.e
+
+
+def render(folder: Path, run: Run) -> str:
+    state = run._load()
+    brand = state.get("brand", "")
+    maker = run.mode()
+    brief = folder / "videoclaw-brief.md"
+    brief_text = brief.read_text() if brief.exists() else ""
+    scripts = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
+    style = json.loads((folder / "style.json").read_text()) if (folder / "style.json").exists() else {}
+    primary = style.get("primary", {})
+    cp4 = state["stages"].get("cp4", {})
+    concept = (state["stages"].get("cp3", {}).get("picks") or ["the concept"])[0]
+    statuses = [st for _, st in run.status()]
+    progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
+
+    ready = cp4.get("status") == APPROVED and brief.exists()
+    headline = (f"{concept} is approved and briefed. Pick what happens next." if ready
+                else "The brief isn't approved yet. Finish checkpoint 4 first, then come back here.")
+
+    make_card = f"""
+<div class="card lift" style="display:flex;flex-direction:column;gap:10px">
+  <span class="label">Path 1</span><h2 style="margin:0">Make the video</h2>
+  <p class="measure" style="margin:0">Hand the brief to VideoClaw. It has the one source video, the shot-by-shot remake map, the script, and the brand assets. Nothing else is needed.</p>
+  <ul style="margin:0;padding-left:18px">
+    <li>Source video to copy: <b>{_e(primary.get('title') or 'see the brief')}</b>{(' (' + str(len(primary.get('shots', []))) + ' shots)') if primary.get('shots') else ''}</li>
+    <li>Brand assets: <code>assets.md</code> and the files it lists</li>
+    <li>Then checkpoint 5: watch the result next to the source</li>
+  </ul>
+  <div class="btn-row" style="margin-top:auto"><button class="btn primary" id="copybrief">Copy the brief</button><a class="btn" href="videoclaw-brief.md">Open the brief</a></div>
+  <p class="muted" style="margin:0;font-size:14px">Not using VideoClaw? Any video tool that takes a shot list works the same way: paste the remake map as the shot list, the script as the voiceover, and the source link as the reference. Then record what came back in <code>cuts/</code>.</p>
+</div>"""
+    script_card = f"""
+<div class="card lift" style="display:flex;flex-direction:column;gap:10px">
+  <span class="label">Path 2</span><h2 style="margin:0">Tweak the script</h2>
+  <p class="measure" style="margin:0">Change a hook, a line, or the call to action. The rules check and the Vale linters run again, and the brief rebuilds so the remake map matches.</p>
+  <p style="margin:0"><b>In the chat, say:</b> "Change the hook of {_e(concept)} to …" or "Make line 2 shorter."</p>
+  <p class="muted" style="margin:0;font-size:14px">What Claude runs for you: <code>reopen copy</code>, the edit, <code>rules</code>, <code>lint</code>, <code>brief</code>, then checkpoint 4 again.</p>
+  <div class="btn-row" style="margin-top:auto">{''.join(f"<a class='btn' href='scripts/{_e(s.name)}'>Open {_e(s.stem)}</a>" for s in scripts) or '<span class="muted">No scripts yet</span>'}</div>
+</div>"""
+    plan_card = f"""
+<div class="card lift" style="display:flex;flex-direction:column;gap:10px">
+  <span class="label">Path 3</span><h2 style="margin:0">Tweak the plan</h2>
+  <p class="measure" style="margin:0">Pick a different concept, copy a different video, or change the offer. Go back to the checkpoint that owns that choice. Everything after it reruns; everything before it stays.</p>
+  <ul style="margin:0;padding-left:18px">
+    <li>Different concept: <a href="reviews/cp3.html">checkpoint 3</a></li>
+    <li>Different video to copy: <a href="reviews/cp3b.html">checkpoint 3b</a></li>
+    <li>Different avatars or offer: <a href="reviews/cp1.html">checkpoint 1</a></li>
+  </ul>
+  <p style="margin:0"><b>In the chat, say:</b> "Go back to checkpoint 3b, I want S2 instead."</p>
+  <div class="btn-row" style="margin-top:auto"><a class="btn" href="journey.html">Open the journey map</a></div>
+</div>"""
+    folder_rows = [("videoclaw-brief.md", "The brief: one concept, one video to copy, the remake map, the script"),
+                   ("plan.md", "Everything in one document"), ("journey.html", "The map of the run"),
+                   ("research/skill-rules.md", "The pass/fail table for the two Meta skills"),
+                   ("research/reference-board.md", "The videos considered, with their shots"),
+                   ("assets.md", "Brand assets for the video")]
+    rows = "".join(f"<tr><td><a href='{_e(p)}'>{_e(p)}</a></td><td>{_e(d)}</td></tr>" for p, d in folder_rows if (folder / p).exists())
+    body = f"""
+<section class="hero"><div class="wrap">
+  <div class="kicker" data-enter="1"><span class="pill teal">Hand-off</span><span class="pill">{_e({'videoclaw': 'VideoClaw makes the video', 'film': 'You film the video', 'both': 'VideoClaw and your filming'}[maker])}</span></div>
+  <h1 data-enter="2">{_e(brand)}: what to do next</h1>
+  <p class="lead" data-enter="3">{_e(headline)}</p>
+</div></section>
+<section><div class="wrap"><div class="grid c3">{make_card}{script_card}{plan_card}</div></div></section>
+<section><div class="wrap"><div class="section-head"><h2>What's in the folder</h2></div><div class="scroll"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
+<section><div class="wrap"><div class="card tint next-up"><div><span class="label">After the video</span><p class="lead" style="margin:4px 0 0">Checkpoint 5 compares it with the source. Then launch one campaign for {_e(concept)}, and checkpoint 6 reads the weekly results against your audit baseline.</p></div><div><a class="btn" href="journey.html">Journey map</a></div></div></div></section>
+<textarea id="brieftext" hidden>{_e(brief_text)}</textarea>"""
+    script = """
+document.getElementById('copybrief').onclick=async()=>{const t=document.getElementById('brieftext').value;const b=document.getElementById('copybrief');
+ try{await navigator.clipboard.writeText(t);b.textContent='Copied: paste it into VideoClaw';}catch(e){b.textContent='Open the brief and copy it there';}};
+"""
+    return theme.page(f"{brand}: what to do next", body, brand=brand, crumb="Hand-off", progress=progress, script=script)
+
+
+def build(run_folder) -> Path:
+    folder = Path(run_folder)
+    run = Run(folder)
+    out = folder / "handoff.html"
+    out.write_text(render(folder, run))
+    return out

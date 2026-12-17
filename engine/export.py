@@ -9,6 +9,7 @@ Writes plan.md beside them.
 import json
 from pathlib import Path
 
+from . import handoff
 from .stages import STAGES
 
 
@@ -71,4 +72,5 @@ def build(run_folder) -> Path:
 
     out = folder / "plan.md"
     out.write_text("\n".join(parts).rstrip() + "\n")
+    handoff.build(folder)
     return out

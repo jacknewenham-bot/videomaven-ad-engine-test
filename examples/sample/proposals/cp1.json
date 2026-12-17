@@ -1,0 +1,132 @@
+{
+  "checkpoint": "cp1",
+  "question": "Which buyers should these ads talk to, and is the offer right?",
+  "path": [
+    {
+      "step": "Kickoff",
+      "detail": "Offer: first bag free, then $18"
+    },
+    {
+      "step": "Listening",
+      "detail": "3 groups found, 1 new"
+    },
+    {
+      "step": "Calls and interviews",
+      "detail": "6 calls, 4 interviews"
+    },
+    {
+      "step": "Reviews",
+      "detail": "412 competitor, 186 own"
+    }
+  ],
+  "columns": [
+    "problem",
+    "awareness",
+    "value",
+    "beliefs to shift",
+    "offer"
+  ],
+  "pick": {
+    "min": 2,
+    "max": 4
+  },
+  "options": [
+    {
+      "id": "A1",
+      "title": "Home espresso owner",
+      "score": 92,
+      "recommended": true,
+      "why": "Spent $500 or more on a machine and still gets flat shots. Five of six interviews.",
+      "risks": "",
+      "fields": {
+        "problem": "Stale beans waste a good machine",
+        "awareness": "Problem aware",
+        "value": "High: $18 a bag, repeat",
+        "beliefs to shift": "Freshness is the fix",
+        "offer": "First bag free"
+      },
+      "evidence": [
+        "5 of 6 interviews",
+        "Top competitor complaint: stale",
+        "r/espresso: 64 posts"
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "Remote worker who misses the cafe",
+      "score": 78,
+      "recommended": true,
+      "why": "Works from home, pays $6 a day for cafe coffee, wants it at the desk.",
+      "risks": "",
+      "fields": {
+        "problem": "Cafe habit costs too much",
+        "awareness": "Solution aware",
+        "value": "Medium",
+        "beliefs to shift": "Home coffee can match the cafe",
+        "offer": "First bag free"
+      },
+      "evidence": [
+        "Interview 5",
+        "Own reviews: 'tastes like the cafe' 61 times"
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "Gift buyer",
+      "score": 41,
+      "recommended": false,
+      "why": "Real but seasonal. Strong in November and December only.",
+      "risks": "Off-season spend is wasted.",
+      "fields": {
+        "problem": "Needs a thoughtful gift",
+        "awareness": "Product aware",
+        "value": "Low outside the season",
+        "beliefs to shift": "A subscription is a good gift",
+        "offer": "Gift page"
+      },
+      "evidence": [
+        "2 interviews",
+        "Seasonal reviews"
+      ]
+    },
+    {
+      "id": "A4",
+      "title": "New parent who switched to home coffee",
+      "score": 55,
+      "recommended": false,
+      "why": "New group from listening. Nobody targets them yet. Worth a test after A1 and A2 prove out.",
+      "risks": "No calls with this group yet.",
+      "fields": {
+        "problem": "No time for the cafe run",
+        "awareness": "Problem aware",
+        "value": "Medium",
+        "beliefs to shift": "Fresh beans are worth it; it's quick",
+        "offer": "First bag free"
+      },
+      "evidence": [
+        "22 posts in listening",
+        "No competitor ads found"
+      ]
+    }
+  ],
+  "notes": [
+    "Competitors named for the review audit: Brand A, Brand B, Brand C.",
+    "Value scores drive every ranking after this. Change them here if they feel wrong."
+  ],
+  "time": "20 minutes",
+  "considerations": [
+    {
+      "title": "Would you recognise these people?",
+      "detail": "Each avatar should match customers you have met or heard on calls."
+    },
+    {
+      "title": "Is the offer the one you want to run?",
+      "detail": "Everything after this is built on it."
+    },
+    {
+      "title": "Are the competitors the right three?",
+      "detail": "Their reviews get audited next."
+    }
+  ],
+  "recommendation": "Build for A1 and A2. Both came up in the calls, both have one belief to shift, and the offer removes their risk. Park A3 for the holiday window."
+}

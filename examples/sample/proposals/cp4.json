@@ -1,0 +1,74 @@
+{
+  "checkpoint": "cp4",
+  "question": "Is the C1 script ready to make?",
+  "path": [
+    {
+      "step": "Brief",
+      "detail": "C1, copy S1"
+    },
+    {
+      "step": "meta-ad-copy",
+      "detail": "6 hooks, 4 beats"
+    },
+    {
+      "step": "Skill rules",
+      "detail": "24 of 24 pass"
+    },
+    {
+      "step": "Vale",
+      "detail": "0 alerts after 2 passes"
+    }
+  ],
+  "columns": [
+    "length",
+    "best hook",
+    "proof",
+    "lint alerts left",
+    "production"
+  ],
+  "pick": {
+    "min": 1,
+    "max": 10
+  },
+  "options": [
+    {
+      "id": "C1",
+      "title": "Beans roasted yesterday",
+      "score": 90,
+      "recommended": true,
+      "why": "Every script line sits in a remake shot. Hook is a question, proof at 5.5 seconds, act-now at the end.",
+      "risks": "",
+      "fields": {
+        "length": "15 seconds",
+        "best hook": "When was your coffee roasted?",
+        "proof": "Roast date on the bag",
+        "lint alerts left": "0",
+        "production": "VideoClaw, nothing filmed"
+      },
+      "evidence": [
+        "24 of 24 skill rules pass",
+        "Vale: 0 alerts",
+        "Buyer words: 'tastes flat', 'roast date'"
+      ]
+    }
+  ],
+  "notes": [
+    "Checkpoint 3b fixed the shots. This review is about the words."
+  ],
+  "time": "20 minutes",
+  "considerations": [
+    {
+      "title": "Read it aloud",
+      "detail": "If a line is hard to say, it's hard to hear."
+    },
+    {
+      "title": "First three seconds",
+      "detail": "Does the hook open a question with no intro?"
+    },
+    {
+      "title": "Is every claim answered?",
+      "detail": "The objection table should match what you hear on calls."
+    }
+  ],
+  "recommendation": "Approve C1. Read the hook aloud first: it should land in under two seconds."
+}

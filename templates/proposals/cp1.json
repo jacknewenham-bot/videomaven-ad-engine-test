@@ -49,5 +49,13 @@
   ],
   "notes": [
     "Value scores drive every ranking after this. Adjust any that look wrong."
-  ]
+  ],
+  "time": "20 minutes",
+  "considerations": [
+    {
+      "title": "What to weigh, in a few words",
+      "detail": "One line on why it matters here"
+    }
+  ],
+  "recommendation": "One or two sentences: what we recommend and the one reason. Keep it plain."
 }

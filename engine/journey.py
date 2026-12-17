@@ -8,6 +8,7 @@ import csv
 import html
 from pathlib import Path
 
+from . import theme
 from .run import APPROVED, DONE, REJECTED, SKIPPED, Run
 from .stages import BY_ID as BY_ID_J, PHASES, STAGES
 
@@ -52,35 +53,6 @@ def next_card(run: Run) -> str:
     return "\n".join(lines)
 
 
-CSS = """
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5b6168,#9aa6ab);--rule:light-dark(#d9dde0,#26343a);--teal:light-dark(#0b5d63,#5fb8bf);--tint:light-dark(#e6f1f1,#132a2d)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:1180px;margin:0 auto;padding:24px 16px 56px}
-h1{font:400 clamp(26px,4vw,40px)/1.1 Georgia,serif;margin:0 0 6px}
-.mute{color:var(--mute)}
-.bar{height:10px;background:var(--rule);border-radius:6px;overflow:hidden;margin:14px 0 6px}
-.bar i{display:block;height:100%;background:var(--teal)}
-.last{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;margin-top:18px}
-.last b{margin-right:8px}
-.next{border:2px solid var(--teal);border-radius:14px;padding:16px;margin:18px 0 26px;background:var(--tint)}
-.next b{display:block;font-size:20px;margin:2px 0 8px}
-.next p{margin:4px 0}
-.you{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--ink);color:var(--bg)}
-.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
-.ph h2{font:600 14px/1.3 system-ui,sans-serif;color:var(--teal);margin:0 0 8px}
-.st{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:14px}
-.st.done{opacity:.6}.st.done b::before{content:"\\2713  ";color:var(--teal)}
-.st.now{border:2px solid var(--teal);box-shadow:0 0 0 3px var(--tint)}
-.st.chk{border-color:var(--ink);border-width:1.5px}
-.st.rej{border-color:#b3261e}
-.st.skip{border-style:dashed;opacity:.45}.st.skip b{text-decoration:line-through}
-.st b{display:block;font-weight:600}
-.st small{display:block;color:var(--mute);margin-top:2px}
-.key{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px;font-size:13px;color:var(--mute)}
-.key span{border:1px solid var(--rule);border-radius:999px;padding:2px 9px}
-a{color:var(--teal)}
-"""
 
 
 def build(run_folder) -> Path:
@@ -91,29 +63,51 @@ def build(run_folder) -> Path:
     nxt = run.next_stage()
     done = sum(1 for st in statuses.values() if st in (DONE, APPROVED))
     total = sum(1 for st in statuses.values() if st != SKIPPED) or 1
-    pct = round(100 * done / total)
     maker = {"videoclaw": "VideoClaw makes the video", "film": "You film the video", "both": "VideoClaw and your own filming"}[run.mode()]
+    brand = state["brand"]
 
+    # Up next
     if nxt:
-        you = f"<p><span class='you'>You</span> {_e(nxt.you_do)}</p>" if nxt.you_do else "<p class='mute'>Nothing needed from you. Claude handles this one.</p>"
-        review = ""
+        you = (f"<p><span class='pill you'>You</span> {_e(nxt.you_do)}</p>" if nxt.you_do
+               else "<p class='muted'>Nothing needed from you. Claude handles this one.</p>")
+        action = ""
         if nxt.kind == "checkpoint" and (folder / "reviews" / f"{nxt.id}.html").exists():
-            review = f"<p><a href='reviews/{_e(nxt.id)}.html'>Open the decision page</a></p>"
-        next_html = f"<div class='next'><span class='mute'>Up next · {_e(nxt.phase)}</span><b>{_e(nxt.name)}</b><p>{_e(nxt.what)}</p>{you}{review}</div>"
+            action = f"<a class='btn primary' href='reviews/{_e(nxt.id)}.html'>Open the decision page</a>"
+        elif nxt.you_do:
+            action = "<span class='pill teal'>Claude will ask you in the chat</span>"
+        if (folder / "handoff.html").exists() and state["stages"].get("cp4", {}).get("status") == APPROVED:
+            action += " <a class='btn' href='handoff.html'>What to do next</a>"
+        next_html = (f"<div class='card tint next-up' data-enter='3'><div><span class='label'>Up next · {_e(nxt.phase)}</span>"
+                     f"<h2 style='margin:4px 0 6px'>{_e(nxt.name)}</h2><p class='measure' style='margin:0 0 8px'>{_e(nxt.what)}</p>{you}</div>"
+                     f"<div>{action}</div></div>")
     else:
-        next_html = "<div class='next'><b>Run complete</b><p><a href='plan.md'>Open plan.md</a></p></div>"
+        next_html = ("<div class='card inv next-up' data-enter='3'><div><span class='label'>Run complete</span><h2 style='margin:4px 0 6px'>Everything is approved</h2>"
+                     "<p style='margin:0'>The plan, the scripts, and the VideoClaw brief are in this folder.</p></div><div><a class='btn' style='color:var(--inv-ink);border-color:var(--inv-ink)' href='handoff.html'>What to do next</a></div></div>")
 
     done_ids = [s.id for s in STAGES if statuses[s.id] in (DONE, APPROVED) and (folder / "visuals" / f"{s.id}.html").exists()]
+    last_html = ""
     if done_ids:
         last = BY_ID_J[done_ids[-1]]
-        next_html = (f"<div class='last'><span class='mute'>Just finished</span> <b>{_e(last.name)}</b> "
-                     f"<a href='visuals/{_e(last.id)}.html'>See the visual summary</a></div>") + next_html
+        last_html = (f"<p class='muted' data-enter='4' style='margin-top:12px'>Just finished: <b>{_e(last.name)}</b>. "
+                     f"<a href='visuals/{_e(last.id)}.html'>See what happened</a></p>")
 
+    # Phase strip
+    now_phase = nxt.phase if nxt else PHASES[-1]
+    strip = []
+    for ph in PHASES:
+        ids = [s.id for s in STAGES if s.phase == ph and statuses[s.id] != SKIPPED]
+        cls = "done" if ids and all(statuses[i] in (DONE, APPROVED) for i in ids) else ("now" if ph == now_phase else "")
+        strip.append(f"<a class='{cls}' href='#{_e(ph.split('. ')[0])}'>{_e(ph)}</a>")
+
+    # Columns
     cols = []
     for phase in PHASES:
         items = []
         for s in [x for x in STAGES if x.phase == phase]:
             st = statuses[s.id]
+            if st == SKIPPED:
+                items.append(f"<div class='st skip'><b>{_e(s.name)}</b><small>Not needed: {_e(maker)}</small></div>")
+                continue
             cls = ["st"]
             if st in (DONE, APPROVED):
                 cls.append("done")
@@ -123,31 +117,42 @@ def build(run_folder) -> Path:
                 cls.append("chk")
             if st == REJECTED:
                 cls.append("rej")
-            if st == SKIPPED:
-                items.append(f"<div class='st skip'><b>{_e(s.name)}</b><small>Not needed: {_e(maker)}</small></div>")
-                continue
-            tag = "<span class='you'>You</span> " if s.you_do else ""
-            out = ""
-            if s.output and st in (DONE, APPROVED) and (folder / s.output.split(" ")[0]).exists():
-                out = f"<small><a href='{_e(s.output.split(' ')[0])}'>{_e(s.output)}</a></small>"
+            href = ""
             vis = folder / "visuals" / f"{s.id}.html"
             if vis.exists():
-                out += f"<small><a href='visuals/{_e(s.id)}.html'>See what happened</a></small>"
+                href = f"visuals/{s.id}.html"
+            elif s.kind == "checkpoint" and (folder / "reviews" / f"{s.id}.html").exists():
+                href = f"reviews/{s.id}.html"
+            elif s.output and st in (DONE, APPROVED) and (folder / s.output.split(" ")[0]).exists():
+                href = s.output.split(" ")[0]
+            tag = "<span class='pill you' style='float:right;margin-left:8px'>You</span>" if s.you_do else ""
             note = state["stages"].get(s.id, {}).get("notes", "")
-            note_html = f"<small>Decision: {_e(note)}</small>" if note else ""
-            items.append(f"<div class='{' '.join(cls)}'>{tag}<b>{_e(s.name)}</b><small>{_e(s.owner)}</small>{out}{note_html}</div>")
-        cols.append(f"<div class='ph'><h2>{_e(phase)}</h2>{''.join(items)}</div>")
+            meta = _e(s.owner) + (f" · {_e(note)}" if note else "")
+            inner = f"{tag}<b>{_e(s.name)}</b><small>{meta}</small>"
+            items.append(f"<a class='{' '.join(cls)}' href='{_e(href)}'>{inner}</a>" if href else f"<div class='{' '.join(cls)}'>{inner}</div>")
+        cols.append(f"<div class='ph' id='{_e(phase.split('. ')[0])}'><h3>{_e(phase)}</h3>{''.join(items)}</div>")
 
     cost = spend(folder)
-    page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Journey: {_e(state['brand'])}</title><style>{CSS}</style></head><body><main>
-<p class="mute">Ad engine run</p><h1>{_e(state['brand'])}</h1>
-<div class="bar" role="img" aria-label="{pct}% complete"><i style="width:{pct}%"></i></div>
-<p class="mute">{done} of {total} stages done · {_e(maker)} · {pct}% · data spend so far ${cost:.2f}</p>
-{next_html}
-<div class="key"><span><span class="you">You</span> needs you</span><span style="border-color:var(--ink)">Checkpoint: a person decides</span><span style="border:2px solid var(--teal)">Up next</span><span>&#10003; Done</span></div>
-<div class="map">{''.join(cols)}</div>
-</main></body></html>"""
+    decisions = [(s, state["stages"][s.id]) for s in STAGES if s.kind == "checkpoint" and state["stages"].get(s.id, {}).get("status") in (APPROVED, REJECTED)]
+    dec_html = ""
+    if decisions:
+        rows = "".join(f"<tr><td>{_e(s.name)}</td><td>{'Approved' if d['status'] == APPROVED else 'Sent back'}</td><td class='mono'>{_e(', '.join(d.get('picks', [])))}</td><td>{_e(d.get('reviewer', ''))}</td><td>{_e(d.get('notes', ''))}</td></tr>"
+                       for s, d in decisions)
+        dec_html = (f"<section><div class='wrap'><div class='section-head'><h2>Decisions so far</h2><span class='muted'>{len(decisions)} recorded</span></div>"
+                    f"<div class='scroll'><table><thead><tr><th>Checkpoint</th><th>Decision</th><th>Picks</th><th>Who</th><th>Why</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>")
+
+    body = f"""
+<section class="hero"><div class="wrap">
+  <div class="kicker" data-enter="1"><span class="pill teal">Ad engine run</span><span class="pill">{_e(maker)}</span><span class="pill mono">${cost:.2f} data spend</span></div>
+  <h1 data-enter="2">{_e(brand)}</h1>
+  <div class="phases" data-enter="2">{''.join(strip)}</div>
+  {next_html}{last_html}
+</div></section>
+<section><div class="wrap">
+  <div class="section-head"><h2>The whole journey</h2><span class="muted"><span class="pill you">You</span> marks where you come in. Dashed cards are checkpoints. Click any card to see what happened.</span></div>
+  <div class="cols">{''.join(cols)}</div>
+</div></section>
+{dec_html}"""
     out = folder / "journey.html"
-    out.write_text(page)
+    out.write_text(theme.page(f"{brand}: journey", body, brand=brand, crumb="Journey map", progress=(done, total)))
     return out

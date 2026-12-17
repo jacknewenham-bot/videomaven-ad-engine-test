@@ -1,0 +1,72 @@
+{
+  "checkpoint": "cp5",
+  "question": "Does the video match the source, and is it ready to launch?",
+  "path": [
+    {
+      "step": "Brief sent",
+      "detail": "Remake map, 4 shots"
+    },
+    {
+      "step": "VideoClaw",
+      "detail": "Video back, 15 seconds"
+    },
+    {
+      "step": "Watched",
+      "detail": "Frames and cuts measured"
+    }
+  ],
+  "columns": [
+    "length",
+    "hook in first 3s",
+    "captions",
+    "sound off works",
+    "fixes needed"
+  ],
+  "pick": {
+    "min": 0,
+    "max": 10
+  },
+  "options": [
+    {
+      "id": "C1",
+      "title": "C1, VideoClaw remake of S1",
+      "score": 86,
+      "recommended": true,
+      "why": "Matches the source shot for shot. Sound off, the captions carry it.",
+      "risks": "",
+      "fields": {
+        "length": "15.0s (source 15.0s)",
+        "hook in first 3s": "Yes, date stamp at 0s",
+        "captions": "Word by word, low center",
+        "sound off works": "Yes",
+        "fixes needed": "None"
+      },
+      "evidence": [
+        "Cuts at 1.5, 5.5, 10.5s (source: 1.5, 5.5, 10.5)",
+        "Caption position matches"
+      ],
+      "sources": [
+        "cuts/C1-videoclaw.mp4"
+      ]
+    }
+  ],
+  "notes": [
+    "Compare with the source video side by side before approving."
+  ],
+  "time": "20 minutes",
+  "considerations": [
+    {
+      "title": "Side by side with the source",
+      "detail": "Same shots, same timing, same caption position. Drift is a fix."
+    },
+    {
+      "title": "Sound off first",
+      "detail": "Most people watch muted. The captions carry it."
+    },
+    {
+      "title": "Nothing invented",
+      "detail": "Every face, voice, number, and quote has a source in the run."
+    }
+  ],
+  "recommendation": "Approve C1. Four shots in the right order, cuts within half a second of the source, captions low center as briefed."
+}

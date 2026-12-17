@@ -1,0 +1,198 @@
+{
+  "checkpoint": "cp2",
+  "question": "Do the labels hold up, which references teach something, and which complaint comes first?",
+  "path": [
+    {
+      "step": "Layer two",
+      "detail": "Search in buyers' words, 2 communities"
+    },
+    {
+      "step": "Competitor ads",
+      "detail": "140 searched, 18 fit"
+    },
+    {
+      "step": "Videos",
+      "detail": "26 watched and labeled"
+    },
+    {
+      "step": "Spot check",
+      "detail": "10 labels sampled"
+    }
+  ],
+  "columns": [
+    "type",
+    "format",
+    "hook",
+    "label",
+    "source"
+  ],
+  "pick": {
+    "min": 1,
+    "max": 10
+  },
+  "options": [
+    {
+      "id": "R1",
+      "title": "Roaster at the bench, date close-up",
+      "score": 88,
+      "recommended": true,
+      "why": "Outlier: six times the channel's median views. Four clean shots.",
+      "risks": "",
+      "fields": {
+        "type": "Organic outlier",
+        "format": "Founder demo",
+        "hook": "Date stamp to lens",
+        "label": "Problem aware, espresso owner",
+        "source": "Sandcastles"
+      },
+      "evidence": [
+        "6x median views",
+        "Spot-checked: correct"
+      ],
+      "sources": [
+        "https://example.com/v1"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Kitchen split-screen taste test",
+      "score": 74,
+      "recommended": true,
+      "why": "Highest hold rate in the competitor set.",
+      "risks": "",
+      "fields": {
+        "type": "Competitor ad",
+        "format": "Taste test",
+        "hook": "Two mugs, one question",
+        "label": "Solution aware, remote worker",
+        "source": "Ad library"
+      },
+      "evidence": [
+        "Ran 94 days",
+        "Spot-checked: correct"
+      ],
+      "sources": [
+        "https://example.com/v2"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "Price-shock question hook",
+      "score": 70,
+      "recommended": true,
+      "why": "Best three-second hold of any hook in the pool.",
+      "risks": "",
+      "fields": {
+        "type": "Competitor ad",
+        "format": "UGC",
+        "hook": "'$700 machine, $4 beans?'",
+        "label": "Problem aware, espresso owner",
+        "source": "Ad library"
+      },
+      "evidence": [
+        "41% held to 3s"
+      ],
+      "sources": [
+        "https://example.com/v21"
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Word-by-word captions",
+      "score": 66,
+      "recommended": true,
+      "why": "Seven of the top ten videos use this caption style.",
+      "risks": "",
+      "fields": {
+        "type": "Pattern",
+        "format": "Any",
+        "hook": "n/a",
+        "label": "n/a",
+        "source": "Pool"
+      },
+      "evidence": [
+        "7 of 10 winners"
+      ],
+      "sources": [
+        "https://example.com/v13"
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Street vox pop",
+      "score": 40,
+      "recommended": false,
+      "why": "Strong format, but needs strangers on camera.",
+      "risks": "Can't be produced.",
+      "fields": {
+        "type": "Organic outlier",
+        "format": "Vox pop",
+        "hook": "'When was this roasted?'",
+        "label": "Unaware",
+        "source": "Sandcastles"
+      },
+      "evidence": [
+        "Spot-checked: label wrong (was 'problem aware')"
+      ],
+      "sources": [
+        "https://example.com/v6"
+      ]
+    },
+    {
+      "id": "K1",
+      "title": "Complaint: stale or flat taste",
+      "score": 88,
+      "recommended": true,
+      "why": "Most mentions, and your roast date proves the fix.",
+      "risks": "",
+      "fields": {
+        "type": "Complaint",
+        "format": "",
+        "hook": "",
+        "label": "88 reviews",
+        "source": "Competitor reviews"
+      },
+      "evidence": [
+        "88 of 412 reviews"
+      ]
+    },
+    {
+      "id": "K2",
+      "title": "Complaint: hard to cancel",
+      "score": 37,
+      "recommended": true,
+      "why": "Second fear you can remove in the call to action.",
+      "risks": "",
+      "fields": {
+        "type": "Complaint",
+        "format": "",
+        "hook": "",
+        "label": "37 reviews",
+        "source": "Competitor reviews"
+      },
+      "evidence": [
+        "37 of 412 reviews"
+      ]
+    }
+  ],
+  "notes": [
+    "Spot check: 9 of 10 labels held. The miss was R5. Labels are good enough to trust for ranking.",
+    "Search volume was filtered through the ICP's own words, not ours."
+  ],
+  "time": "20 minutes",
+  "considerations": [
+    {
+      "title": "Do the labels hold up?",
+      "detail": "Spot-check the random sample. More than two wrong in ten: send it back."
+    },
+    {
+      "title": "Which references teach something?",
+      "detail": "Flag the ones with a shape worth copying, however many."
+    },
+    {
+      "title": "Which complaint do we answer first?",
+      "detail": "Rank by how often it appears and whether you can prove the fix."
+    }
+  ],
+  "recommendation": "Keep R1 to R4 as references, confirm the spot check (9 of 10 labels held), and lead with the stale-beans complaint."
+}

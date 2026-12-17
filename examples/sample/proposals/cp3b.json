@@ -125,7 +125,7 @@
       "title": "Roaster at the bench, date close-up first",
       "score": 88,
       "recommended": true,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Your best own ad and the top outlier share this shape. Four clear shots, nothing to invent.",
       "risks": "",
       "sources": [
         "https://example.com/v1"
@@ -185,7 +185,7 @@
       "title": "Kitchen counter side-by-side taste test",
       "score": 74,
       "recommended": false,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Strong format for taste claims. Needs a second person and a kitchen VideoClaw has to generate.",
       "risks": "",
       "sources": [
         "https://example.com/v2"
@@ -245,7 +245,7 @@
       "title": "Talking head with stamped-bag B-roll",
       "score": 71,
       "recommended": false,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Safe and clear. Less distinctive in the feed than S1.",
       "risks": "",
       "sources": [
         "https://example.com/v3"
@@ -305,7 +305,7 @@
       "title": "Screen-recorded order flow with voiceover",
       "score": 63,
       "recommended": false,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Good when nobody is on camera. Weaker for a taste product.",
       "risks": "",
       "sources": [
         "https://example.com/v5"
@@ -365,7 +365,7 @@
       "title": "Street-style 'when was this roasted?' question",
       "score": 40,
       "recommended": false,
-      "why": "Strong format, harder to produce",
+      "why": "Highest-energy format in the pool.",
       "risks": "Production profile doesn't cover it",
       "sources": [
         "https://example.com/v6"
@@ -425,7 +425,7 @@
       "title": "Slow pour, then founder voiceover",
       "score": 69,
       "recommended": false,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Calm and premium. Slower hook than the top two.",
       "risks": "",
       "sources": [
         "https://example.com/v8"
@@ -485,7 +485,7 @@
       "title": "Green-screen founder over customer reviews",
       "score": 66,
       "recommended": false,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Puts real reviews on screen. Depends on the review audit.",
       "risks": "",
       "sources": [
         "https://example.com/v14"
@@ -545,7 +545,7 @@
       "title": "Unboxing with the date stamp as the reveal",
       "score": 72,
       "recommended": false,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Easy and proven for unboxing brands. Less proof of freshness.",
       "risks": "",
       "sources": [
         "https://example.com/v16"
@@ -605,7 +605,7 @@
       "title": "Myth vs. fact text-on-screen",
       "score": 58,
       "recommended": false,
-      "why": "Strong format, harder to produce",
+      "why": "Text-led, works with sound off. Feels like a template.",
       "risks": "Production profile doesn't cover it",
       "sources": [
         "https://example.com/v17"
@@ -665,7 +665,7 @@
       "title": "Day-in-the-life roast to doorstep",
       "score": 61,
       "recommended": false,
-      "why": "Fits the concept, and VideoClaw can remake it closely",
+      "why": "Shows the roast-to-doorstep speed. Needs a doorstep shot.",
       "risks": "",
       "sources": [
         "https://example.com/v19"
@@ -724,7 +724,7 @@
       "group": "hook",
       "title": "Price-shock question",
       "score": 0,
-      "recommended": true,
+      "recommended": false,
       "why": "",
       "sources": [
         "https://example.com/v21"
@@ -772,7 +772,7 @@
       "group": "script",
       "title": "Problem, proof, way out in 20 seconds",
       "score": 0,
-      "recommended": true,
+      "recommended": false,
       "why": "",
       "sources": [
         "https://example.com/v3"
@@ -900,7 +900,7 @@
       "group": "proof",
       "title": "Date stamp next to a supermarket bag",
       "score": 0,
-      "recommended": true,
+      "recommended": false,
       "why": "",
       "sources": [
         "https://example.com/v25"
@@ -932,7 +932,7 @@
       "group": "cta",
       "title": "Free first bag, cancel line spoken",
       "score": 0,
-      "recommended": true,
+      "recommended": false,
       "why": "",
       "sources": [
         "https://example.com/v26"
@@ -993,7 +993,24 @@
     }
   ],
   "notes": [
-    "S5 is a strong format but needs strangers on camera, which production.json rules out.",
-    "Element picks are optional. The primary style wins any conflict."
-  ]
+    "Borrow at most two elements. Each changes one thing inside the source's shots and never the shots.",
+    "S5 is a strong format but needs strangers on camera."
+  ],
+  "recommendation": "Copy S1, roaster at the bench with the date close-up first. It blends nothing: four shots, 15 seconds, and it's the shape of your best own ad. Borrow one thing: CA1's word-by-word captions, because most people watch muted.",
+  "considerations": [
+    {
+      "title": "Can VideoClaw remake it closely?",
+      "detail": "Fewer, longer shots with a clear subject copy best. Crowded shots and real strangers don't."
+    },
+    {
+      "title": "Does it fit C1?",
+      "detail": "The concept is proof of freshness. The style has to make the roast date the hero."
+    },
+    {
+      "title": "Will it stand out in the feed?",
+      "detail": "Pick the shape your competitors aren't using. Check the reference board's evidence."
+    }
+  ],
+  "total_max": 3,
+  "time": "20 minutes"
 }

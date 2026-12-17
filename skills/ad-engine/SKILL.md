@@ -13,17 +13,20 @@ You are guiding a person through the whole process. They should always know thre
 
 Whenever a stage needs to understand a video, use the `watch-video` skill. Get the video through a connector, then Claude in Chrome, then by asking the user to upload the file. **Never ask the user to describe or explain what happens in a video.**
 
+## The dashboard (open it first)
+
+Right after `init`, start the live dashboard in the background and give them the link:
+
+`python -m engine serve RUN &` then say: **Open http://127.0.0.1:8765. That page is your run.** It shows the journey map, updates itself as each stage finishes, and every checkpoint opens as a page where they click their picks and press Approve. Their click is recorded into the run; nothing needs pasting back. If the port is taken, use `--port`. If they'd rather stay in the chat, everything works there too.
+
 ## How to guide (apply at every stage)
 
-1. **Say where we are.** Open the stage with one line: the stage name and what it's for. Point to `RUN/journey.html` (the visual map) the first time and at the start of each phase.
-2. **Ask only for what this stage needs.** One question or one short group at a time. When the answers are choices, ask with choices (use the AskUserQuestion tool when you have it). Never ask for something a file or the brand's website already answers: confirm it instead.
-3. **Run the work.** Tell them in one line what you're running, then run it. Before any paid data call, state the cost or cap and get approval. Log each paid call with `python -m engine cost RUN --provider P --tool T --usd X`.
-4. **Show it visually.** Every stage gets a picture, not just text:
-   - Write `RUN/visuals/<stage>.json` (format in `engine/visual.py`): a one-line headline, the flow (what went in, what happened, what came out), a few numbers, a bar chart of what stood out with the picks highlighted, the choices made and why (and what they beat), and any videos. `done` builds `RUN/visuals/<stage>.html` from it. Checkpoints get one automatically from the decision.
-   - In the chat, show the same thing as a visual: draw the flow or the chart inline when your interface can draw diagrams or charts, otherwise a short table. Then link the page.
-   - Keep words to the headline and one line per choice. The picture carries the rest. Never dump raw output.
-5. **Close the stage.** `python -m engine done RUN <stage>` (or record the decision at a checkpoint). That rebuilds the map.
-6. **End with the next-step block, set apart.** Every message that finishes a stage ends with this block, after a blank line and a horizontal rule, so it never blends into the results above it:
+1. **Say where we are.** One line: the stage name and what it's for. Then run.
+2. **Ask only for what this stage needs.** One question or one short group at a time, as **clickable choices** (the AskUserQuestion tool) whenever the answer is a choice: who makes the video, yes or no on each production question, which file they'll share. Never ask for something a file or their website already answers: confirm it instead.
+3. **Run the work.** One line on what's running, then run it. Before any paid data call, state the cost or cap and get approval. Log each paid call with `python -m engine cost RUN --provider P --tool T --usd X`.
+4. **Show it visually.** Write `RUN/visuals/<stage>.json` (format in `engine/visual.py`): the headline, the flow (in, what happened, out), a few numbers, a chart with the picks highlighted, the choices and why, any videos. `done` builds the page and the dashboard shows it. In the chat, give the headline, the chart or a three-line table, and the link. Never dump raw output.
+5. **Close the stage.** `python -m engine done RUN <stage>`.
+6. **End with the next-step block, set apart.** Every message that finishes a stage ends with this block after a blank line and a horizontal rule:
 
 ```
 (results above)
@@ -39,18 +42,34 @@ Whenever a stage needs to understand a video, use the `watch-video` skill. Get t
 **Reply "next" to continue**, or tell me what to change.
 ```
 
-Use the wording from `python -m engine next RUN`. Keep the block to these lines: no extra explanation inside it. If the next stage needs something from them (a file, an answer, a decision), the "What you do" line says exactly what to send.
+Use the wording from `python -m engine next RUN`. Keep the block to these lines.
 
 If the person stops, nothing is lost. When they come back, run `python -m engine next RUN` and continue from there.
 
-## Checkpoints (in the chat)
+## Checkpoints: make the decision easy
 
-1. Write `RUN/proposals/<cp>.json`, starting from `templates/proposals/<cp>.json`. Every option needs evidence; recommend only what the evidence supports.
-2. `python -m engine review RUN <cp>` builds the visual decision page. Give them the path to open.
-3. In the chat, show a compact table of the options with your recommendations marked, then ask: approve the recommended picks, change them, or send back. Ask for a one-line reason.
-4. Record it: `python -m engine decide RUN <cp> --approve --picks C1,C4 --reviewer "Name" --notes "reason"` (or `--reject`). If sent back, fix what the reason says and repeat the checkpoint.
+A checkpoint has four parts, in this order, in the chat and on the page: **what to weigh, what we recommend, the options, the pick.**
+
+1. Write `RUN/proposals/<cp>.json` from `templates/proposals/<cp>.json`: two to four `considerations` (what to weigh, one line each), one `recommendation` sentence with its one reason, every option with evidence, `recommended` only where the evidence supports it, and `time`.
+2. `python -m engine review RUN <cp>` builds the decision page. The dashboard links it from "Up next".
+3. In the chat, in this shape, short:
+   - **What to weigh:** the two to four considerations as a short list.
+   - **Our recommendation:** one sentence, one reason.
+   - **The options:** a table, recommended rows first, with id, title, one-line why, and the score. Four options or fewer: all of them. More than four: the recommended ones plus the strongest alternative, and "all N are on the page".
+   - **Ask with clickable choices** (AskUserQuestion): the first choice is the recommendation, marked "(Recommended)", then one or two strong alternatives, then "Send back". Multi-select when the pick rule allows more than one. Then ask for the one-line reason.
+4. Record it: `python -m engine decide RUN <cp> --approve --picks C1 --reviewer "Name" --notes "reason"` (or `--reject`). If they decided on the dashboard instead, `python -m engine next RUN` already shows it: say "Got your decision: …" and carry on. If sent back, fix what the reason says and repeat the checkpoint.
 
 The engine blocks every step past an undecided checkpoint. Never work around it.
+
+## Voice: write like a person who knows the trade
+
+Everything you write in the chat, in the visuals, in proposals, and in scripts:
+- Short sentences. Plain words. One idea per line. Say the number.
+- Never these words: seamless, leverage, robust, delve, unlock, elevate, empower, game-changing, cutting-edge, powerful, supercharge, effortless, journey (except the map's name), landscape, ecosystem, holistic, synergy, tailored, bespoke, world-class, best-in-class, next-level, revolutionize, transform, "in today's", "it's worth noting", "dive in".
+- No exclamation marks. No em dashes. No "Great question". No restating what they just said.
+- Lead with the finding, then the reason. "Stale beans is the top complaint. 88 of 412 reviews." Not "After analyzing the reviews, it became clear that…"
+- Quote buyers in their words, in quotation marks, with where it came from. Never a quote you didn't read.
+- One recommendation, one reason. Alternatives get one line each.
 
 ## The stages
 
@@ -99,7 +118,7 @@ Follow `skills/choose-test`. This phase narrows everything to one brief VideoCla
 - **`brand-assets`** (only if VideoClaw makes it): ask only for files that go into the video: logo, product images, packaging, screenshots, existing clips. Nothing to film or record. Save the list in `RUN/assets.md`.
 - **`copy`**: follow `skills/meta-ad-copy` within the production limits. Then `python -m engine rules RUN` and fix every FAIL before anything else: at least five hooks that open a question in about two seconds with no intro, beats in the order of persuasion, proof, copyboarding, a reason to act now, buyer words used in the hooks or script, five primary texts, headlines, and descriptions, a real CTA button, the ad name, and who it's for and not for. `done copy` and the VideoClaw brief refuse a script that fails. Show the user the table. Write on-camera questions first. One file per concept at `RUN/scripts/<id>.md` using `templates/script.md`.
 - **`lint`**: follow `skills/script-lint` (four Vale linters, up to three passes).
-- **`cp4`** (must have): script review before anything is made.
+- **`cp4`** (must have): script review before anything is made. Approving it builds `RUN/handoff.html`: three paths, make the video, tweak the script, or tweak the plan. Point them to it and ask which path.
 
 ### Phase 7. Video
 

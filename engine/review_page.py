@@ -1,140 +1,52 @@
-"""Build a visual decision page for a checkpoint.
+"""The decision page for a checkpoint: what to weigh, what we recommend, what to pick.
 
-The step before each checkpoint writes a proposal file (proposals/cpN.json).
-This module turns it into one self-contained HTML page the reviewer opens in a
-browser. The page shows how the system got here, a score chart, and a table of
-options with the system's recommendations marked. The reviewer ticks choices,
-writes a reason, and copies or downloads a decision file to record with:
-
-    python -m engine decide RUN_FOLDER cp3 decision.json
+The step before each checkpoint writes RUN/proposals/<cp>.json. This turns it into one
+page the reviewer can read in two minutes and decide on: clickable options, the
+recommendation pre-selected, considerations up top, evidence one click away, and a
+decision bar that writes the exact reply to paste in the chat (or the command to run).
 
 Proposal format:
 {
   "checkpoint": "cp3",
-  "question": "Which concepts should we test first?",
+  "question": "Which one concept should VideoClaw make first?",
+  "decider": "ads expert and founder",          optional, defaults to the stage owner
+  "time": "20 minutes",                          optional
   "path": [{"step": "Angles ranked", "detail": "42 angles"}, ...],
+  "considerations": [{"title": "Closest to buying", "detail": "..."}],   optional, 2 to 4
+  "recommendation": "C1. Strongest buyer evidence and proof we can show.",  optional; else built from recommended options
   "columns": ["avatar", "desire", "awareness", "format", "proof"],
-  "pick": {"min": 2, "max": 3},
+  "pick": {"min": 1, "max": 1},
   "options": [
     {"id": "C1", "title": "...", "score": 71.2, "recommended": true,
-     "why": "...", "risks": "...", "fields": {"avatar": "..."}, "evidence": ["..."]}
+     "why": "...", "risks": "...", "fields": {"avatar": "..."}, "evidence": ["..."], "sources": ["https://..."]}
   ],
   "notes": ["anything the reviewer should know"]
 }
 
-Optional "groups" split the options into separate tables, each with its own
-pick rule. Each option then names its group. Picks stay one flat list of ids.
-  "groups": [{"id": "primary", "label": "Primary style", "min": 1, "max": 1,
-              "columns": ["look", "copy_closely"], "note": "..."}, ...]
-Options may list "sources" (links), shown as a column.
+Optional "groups" split the options into sections, each with its own pick rule
+(each option names its group; picks stay one flat list of ids):
+  "groups": [{"id": "primary", "label": "...", "min": 1, "max": 1, "columns": [...], "note": "..."}]
 """
 
-import html
 import json
 from pathlib import Path
 
+from . import theme
 from .stages import BY_ID
 
-
-def _e(value) -> str:
-    return html.escape(str(value if value is not None else ""), quote=True)
-
-
-CSS = """
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5b6168,#9aa6ab);--rule:light-dark(#d9dde0,#26343a);--teal:light-dark(#0b5d63,#5fb8bf);--tint:light-dark(#e6f1f1,#132a2d)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:1180px;margin:0 auto;padding:28px 16px 64px}
-h1{font:400 clamp(26px,4vw,40px)/1.1 Georgia,serif;margin:0 0 6px}
-h2{font:400 22px/1.2 Georgia,serif;margin:36px 0 12px}
-.mute{color:var(--mute)}
-.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.path div{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:14px}
-.path div b{display:block;font-weight:600}
-.path i{color:var(--mute);font-style:normal}
-.bars div{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
-.bars span.b{height:14px;background:var(--rule);border-radius:4px;display:block}
-.bars span.b.r{background:var(--teal)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--rule)}
-th{font-weight:600}
-tr.rec{background:var(--tint)}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--teal);color:var(--bg)}
-ul{margin:4px 0;padding-left:18px}
-label{cursor:pointer}
-input[type=checkbox]{width:20px;height:20px}
-textarea,input[type=text]{width:100%;font:16px/1.5 inherit;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
-button{font:600 15px/1 inherit;padding:12px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:var(--bg);cursor:pointer;min-height:44px}
-button.alt{background:transparent;color:var(--teal)}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-pre{white-space:pre-wrap;background:var(--tint);padding:12px;border-radius:8px;font-size:13px}
-.err{color:#b3261e;font-size:14px;min-height:1.4em}
-a{color:var(--teal)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-.card{display:block;border:1px solid var(--rule);border-radius:14px;padding:14px;font-size:14px}
-.card.rec{border:2px solid var(--teal);background:var(--tint)}
-.card:has(input:checked){outline:3px solid var(--teal);outline-offset:1px}
-.ctop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.card strong{display:block;font-size:17px;line-height:1.3;margin:4px 0}
-.card .links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.card .links br{display:none}
-.card dl{margin:6px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
-.card dt{color:var(--mute)}.card dt::first-letter{text-transform:uppercase}
-.card dd{margin:0}
-.risk{color:#b3261e;margin:4px 0}
-"""
-
-SCRIPT = """
-{
-const P=JSON.parse(document.getElementById('proposal').textContent);
-const out=document.getElementById('out'),err=document.getElementById('err');
-function build(approve){
-  const picks=[...document.querySelectorAll('input[name=pick]:checked')].map(i=>i.value);
-  const notes=document.getElementById('notes').value.trim();
-  const who=document.getElementById('who').value.trim();
-  const mn=(P.pick&&P.pick.min)||0,mx=(P.pick&&P.pick.max)||P.options.length;
-  if(!who){err.textContent='Add your name.';return null;}
-  if(!notes){err.textContent='Add a one-line reason. The next run learns from it.';return null;}
-  if(approve&&P.groups){
-    for(const g of P.groups){
-      const n=[...document.querySelectorAll('input[name=pick][data-group="'+g.id+'"]:checked')].length;
-      const gmn=g.min||0,gmx=g.max==null?99:g.max;
-      if(n<gmn||n>gmx){err.textContent=g.label+': pick '+(gmn===gmx?gmn:gmn+' to '+gmx)+'.';return null;}
-    }
-  } else if(approve&&(picks.length<mn||picks.length>mx)){err.textContent='Pick between '+mn+' and '+mx+' options.';return null;}
-  err.textContent='';
-  return {checkpoint:P.checkpoint,reviewer:who,approve:approve,picks:picks,notes:notes};
-}
-function show(d){out.textContent=JSON.stringify(d,null,2);}
-document.querySelectorAll('input[name=pick][data-max="1"]').forEach(i=>i.addEventListener('change',()=>{
-  if(!i.checked)return;
-  document.querySelectorAll('input[name=pick][data-group="'+i.dataset.group+'"]').forEach(o=>{if(o!==i)o.checked=false;});
-}));
-document.getElementById('approve').addEventListener('click',()=>{const d=build(true);if(d)show(d);});
-document.getElementById('reject').addEventListener('click',()=>{const d=build(false);if(d)show(d);});
-document.getElementById('copy').addEventListener('click',async()=>{
-  if(!out.textContent){err.textContent='Approve or send back first.';return;}
-  try{await navigator.clipboard.writeText(out.textContent);err.textContent='Copied. Save it as decision.json.';}
-  catch(e){err.textContent='Copy blocked here. Select the text below and copy it.';}
-});
-document.getElementById('save').addEventListener('click',()=>{
-  if(!out.textContent){err.textContent='Approve or send back first.';return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.textContent],{type:'application/json'}));
-  a.download=P.checkpoint+'-decision.json';a.click();
-});
-}
-"""
+_e = theme.e
 
 
 def _rule(mn, mx) -> str:
     if mx == 1 and mn == 1:
-        return "pick exactly one"
+        return "Pick one"
     if mx == 1:
-        return "optional, pick up to one"
+        return "Optional. Pick one at most"
     if mx is None:
-        return f"pick at least {mn}" if mn else "optional"
-    return f"pick {mn} to {mx}"
+        return f"Pick at least {mn}" if mn else "Optional"
+    if mn == mx:
+        return f"Pick {mn}"
+    return f"Pick {mn} to {mx}"
 
 
 def _links(sources) -> str:
@@ -142,120 +54,163 @@ def _links(sources) -> str:
     for i, src in enumerate(sources or [], start=1):
         src = str(src)
         if src.startswith(("http://", "https://")):
-            out.append(f"<a href='{_e(src)}' target='_blank' rel='noopener'>Video {i}</a>")
+            out.append(f"<a href='{_e(src)}' target='_blank' rel='noopener'>Watch video {i}</a>")
         else:
-            out.append(_e(src))
-    return "<br>".join(out)
+            out.append(f"<span class='muted'>{_e(src)}</span>")
+    return "<div class='links'>" + " ".join(out) + "</div>" if out else ""
 
 
-def _cards(options, columns, group, gmax) -> str:
-    cards = []
-    for o in options:
-        fields = o.get("fields", {})
-        rows = "".join(f"<dt>{_e(c.replace('_', ' '))}</dt><dd>{_e(fields.get(c, ''))}</dd>" for c in columns if fields.get(c))
-        rec = "<span class='tag'>Recommended</span> " if o.get("recommended") else ""
-        checked = " checked" if o.get("recommended") else ""
-        risk = f"<p class='risk'>Risk: {_e(o.get('risks'))}</p>" if o.get("risks") else ""
-        score = f"<span class='mute'>Fit {_e(o.get('score'))}</span>" if o.get("score") else ""
-        cards.append(
-            f"<label class='card{' rec' if o.get('recommended') else ''}'>"
-            f"<span class='ctop'><input type='checkbox' name='pick' value='{_e(o.get('id'))}' data-group='{_e(group)}' data-max='{_e(gmax)}'{checked}>"
-            f" <b>{_e(o.get('id'))}</b> {score}</span>{rec}<strong>{_e(o.get('title'))}</strong>"
-            f"<span class='links'>{_links(o.get('sources'))}</span><dl>{rows}</dl>"
-            f"<p class='mute'>{_e(o.get('why'))}</p>{risk}</label>")
-    return "<div class='cards'>" + "".join(cards) + "</div>"
+def _option(o: dict, columns: list, group: str, single: bool, top: float) -> str:
+    fields = o.get("fields", {})
+    rows = "".join(f"<dt>{_e(c.replace('_', ' '))}</dt><dd>{_e(fields.get(c, ''))}</dd>" for c in columns if fields.get(c))
+    score = ""
+    sc = o.get("score")
+    if sc not in (None, "", 0):
+        pct = max(3, round(100 * float(sc) / top)) if top else 0
+        score = f"<div class='score'><span>Score</span><i><b style='width:{pct}%'></b></i><em>{_e(sc)}</em></div>"
+    if o.get("shots"):
+        secs = round(sum(float(x.get("len") or 0) for x in o["shots"]), 1)
+        rows = f"<dt>Shots</dt><dd>{len(o['shots'])} shots, {secs} seconds</dd>" + rows
+    evidence = "".join(f"<li>{_e(x)}</li>" for x in o.get("evidence", []))
+    details = f"<details><summary>Evidence</summary><ul>{evidence}</ul></details>" if evidence else ""
+    risk = f"<div class='risk'>Risk: {_e(o.get('risks'))}</div>" if o.get("risks") else ""
+    rec = "<span class='rec-tag'>Recommended</span>" if o.get("recommended") else ""
+    checked = " checked" if o.get("recommended") else ""
+    return (f"<label class='opt{' rec' if o.get('recommended') else ''}{' radio' if single else ''}'>"
+            f"<input type='checkbox' name='pick' value='{_e(o.get('id'))}' data-group='{_e(group)}' data-single='{1 if single else 0}'{checked}>"
+            f"<span class='box' aria-hidden='true'></span>"
+            f"<span class='id'>{_e(o.get('id'))}</span>{rec}<span class='title'>{_e(o.get('title'))}</span>"
+            f"<p class='why'>{_e(o.get('why'))}</p>{score}<dl>{rows}</dl>{_links(o.get('sources'))}{risk}{details}</label>")
 
 
-def _table(options, columns, group=None, gmax=None) -> str:
-    has_sources = any(o.get("sources") for o in options)
-    head = "".join(f"<th>{_e(c)}</th>" for c in columns)
-    rows = []
-    for o in options:
-        fields = o.get("fields", {})
-        cells = "".join(f"<td>{_e(fields.get(c, ''))}</td>" for c in columns)
-        evidence = "".join(f"<li>{_e(x)}</li>" for x in o.get("evidence", []))
-        rec = "<span class='tag'>Recommended</span><br>" if o.get("recommended") else ""
-        checked = " checked" if o.get("recommended") else ""
-        data = (f" data-group='{_e(group)}' data-max='{_e(gmax)}'" if group else "")
-        rows.append(
-            f"<tr class='{'rec' if o.get('recommended') else ''}'>"
-            f"<td><label><input type='checkbox' name='pick' value='{_e(o.get('id'))}'{data}{checked}> {_e(o.get('id'))}</label></td>"
-            f"<td>{rec}<b>{_e(o.get('title'))}</b><br><span class='mute'>{_e(o.get('why'))}</span>"
-            f"{'<br><span class=mute>Risk: ' + _e(o.get('risks')) + '</span>' if o.get('risks') else ''}</td>"
-            f"{cells}{'<td>' + _links(o.get('sources')) + '</td>' if has_sources else ''}"
-            f"<td>{_e(o.get('score'))}</td><td><ul>{evidence}</ul></td></tr>"
-        )
-    src_head = "<th>Videos</th>" if has_sources else ""
-    return (f"<div class='scroll'><table><thead><tr><th>Pick</th><th>Option</th>{head}{src_head}<th>Score</th><th>Evidence</th>"
-            f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
+def _group_block(label: str, rule: str, note: str, options: list, columns: list, group: str, single: bool) -> str:
+    top = max([float(o.get("score") or 0) for o in options] or [0])
+    cards = "".join(_option(o, columns, group, single, top) for o in options)
+    note_html = f"<p class='muted measure'>{_e(note)}</p>" if note else ""
+    return (f"<div class='section-head'><h2>{_e(label)}</h2><span class='pill'>{_e(rule)}</span></div>{note_html}"
+            f"<div class='options' role='group' aria-label='{_e(label)}'>{cards}</div>")
 
 
-def render(proposal: dict) -> str:
+def render(proposal: dict, brand: str = "", progress: tuple = None) -> str:
     cp = proposal.get("checkpoint", "")
     stage = BY_ID.get(cp)
-    title = stage.name if stage else cp
-    owner = stage.owner if stage else ""
+    name = stage.name if stage else cp
+    decider = proposal.get("decider") or (stage.owner if stage else "you")
     options = proposal.get("options", [])
     columns = proposal.get("columns", [])
     pick = proposal.get("pick", {})
-    scored = [o for o in options if float(o.get("score") or 0) > 0]
-    top = max([float(o.get("score") or 0) for o in scored] or [1]) or 1
-
-    path_html = " <i>&rarr;</i> ".join(
-        f"<div><b>{_e(p.get('step'))}</b><span class='mute'>{_e(p.get('detail'))}</span></div>"
-        for p in proposal.get("path", [])
-    )
-    bars = "".join(
-        f"<div><span>{_e(o.get('id'))} · {_e(o.get('title'))}</span>"
-        f"<span class='b{' r' if o.get('recommended') else ''}' style='width:{max(2, round(100 * float(o.get('score') or 0) / top))}%'></span>"
-        f"<span>{_e(o.get('score'))}</span></div>"
-        for o in scored
-    )
     groups = proposal.get("groups") or []
+    recommended = [o for o in options if o.get("recommended")]
+
+    kicker = (f"<div class='kicker'><span class='pill you'>Your decision</span><span class='pill'>{_e(decider)}</span>"
+              + (f"<span class='pill'>{_e(proposal['time'])}</span>" if proposal.get("time") else "")
+              + f"<span class='pill'>{len(options)} options</span></div>")
+    path = ""
+    if proposal.get("path"):
+        nodes = [f"<div class='node'><b>{_e(p.get('step'))}</b><span>{_e(p.get('detail'))}</span></div>" for p in proposal["path"]]
+        path = ("<section><div class='section-head'><h2>How we got here</h2></div><div class='path'>"
+                + "<span class='arrow'>&rarr;</span>".join(nodes)
+                + f"<span class='arrow'>&rarr;</span><div class='node here'><b>{_e(name)}</b><span>now</span></div></div></section>")
+    consider = ""
+    if proposal.get("considerations"):
+        cards = "".join(f"<div class='card'><h3>{_e(c.get('title'))}</h3><p class='muted' style='margin:0'>{_e(c.get('detail'))}</p></div>"
+                        for c in proposal["considerations"])
+        consider = f"<section><div class='section-head'><h2>What to weigh</h2></div><div class='grid c3 consider'>{cards}</div></section>"
+    rec_text = proposal.get("recommendation")
+    if not rec_text and recommended:
+        rec_text = "; ".join(f"{o.get('id')}, {o.get('title')}. {o.get('why', '')}".strip() for o in recommended)
+    rec = ""
+    if rec_text:
+        rec = (f"<section><div class='card inv'><span class='label'>Our recommendation</span>"
+               f"<p class='lead' style='margin:6px 0 0'>{_e(rec_text)}</p>"
+               f"<p class='muted' style='margin:10px 0 0;font-size:14px'>Already selected below. Change anything you disagree with, then decide.</p></div></section>")
+
     if groups:
-        tables = []
+        blocks = []
         for g in groups:
             opts = [o for o in options if o.get("group") == g.get("id")]
-            if not opts:
-                continue
-            rule = _rule(g.get("min", 0), g.get("max"))
-            tables.append(
-                f"<h2>{_e(g.get('label'))} <span class='mute' style='font-size:15px'>({rule})</span></h2>"
-                + (f"<p class='mute'>{_e(g.get('note'))}</p>" if g.get("note") else "")
-                + (_cards(opts, g.get("columns", columns), g.get("id"), g.get("max")) if g.get("layout") == "cards"
-                   else _table(opts, g.get("columns", columns), g.get("id"), g.get("max")))
-            )
-        options_html = "".join(tables)
-        pick_line = "Follow the rule under each heading."
+            if opts:
+                blocks.append(_group_block(g.get("label", g.get("id")), _rule(g.get("min", 0), g.get("max")), g.get("note", ""),
+                                           opts, g.get("columns", columns), g.get("id"), g.get("max") == 1))
+        options_html = "<section>" + "</section><section>".join(blocks) + "</section>"
     else:
-        options_html = "<h2>Options</h2>" + _table(options, columns)
-        pick_line = f"Choose {_e(pick.get('min', 0))} to {_e(pick.get('max', len(options)))}."
-    notes = "".join(f"<li>{_e(n)}</li>" for n in proposal.get("notes", []))
-    data = json.dumps(proposal).replace("</", "<\\/")
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_e(title)}</title><style>{CSS}</style></head><body><main>
-<p class="mute">Decision for: {_e(owner)}</p>
-<h1>{_e(proposal.get('question', title))}</h1>
-<p class="mute">{_e(title)}. Recommendations are pre-ticked. Change anything you disagree with.</p>
-<h2>How the system got here</h2><div class="path">{path_html}</div>
-{'<h2>Scores</h2><div class="bars">' + bars + '</div>' if bars else ''}
-{options_html}
-{f'<h2>Worth knowing</h2><ul>{notes}</ul>' if notes else ''}
-<h2>Your decision</h2>
-<p class="mute">{pick_line}</p>
-<p><input type="text" id="who" placeholder="Your name"></p>
-<p><textarea id="notes" rows="3" placeholder="One line on why. The next run learns from this."></textarea></p>
-<div class="row"><button id="approve">Approve these picks</button><button id="reject" class="alt">Send back</button><button id="copy" class="alt">Copy decision</button><button id="save" class="alt">Download decision</button></div>
-<p class="err" id="err" aria-live="polite"></p><pre id="out"></pre>
-</main><script type="application/json" id="proposal">{data}</script><script>{SCRIPT}</script></body></html>"""
+        single = pick.get("max") == 1
+        options_html = "<section>" + _group_block("The options", _rule(pick.get("min", 0), pick.get("max")), "", options, columns, "all", single) + "</section>"
+
+    notes = ""
+    if proposal.get("notes"):
+        notes = "<section><div class='section-head'><h2>Worth knowing</h2></div><ul class='measure'>" + "".join(
+            f"<li>{_e(n)}</li>" for n in proposal["notes"]) + "</ul></section>"
+
+    rules = {"groups": [{"id": g.get("id"), "label": g.get("label", g.get("id")), "min": g.get("min", 0), "max": g.get("max")} for g in groups]
+             if groups else [{"id": "all", "label": "Options", "min": pick.get("min", 0), "max": pick.get("max", len(options))}],
+             "checkpoint": cp, "total_max": proposal.get("total_max")}
+
+    body = f"""
+<section class="hero">
+  <div class="wrap">
+    <div data-enter="1">{kicker}</div>
+    <h1 data-enter="2" class="measure">{_e(proposal.get('question', name))}</h1>
+    <p data-enter="3" class="lead muted">{_e(name)}. Read what to weigh and the recommendation, click the options you want, add a one-line reason, and approve.</p>
+  </div>
+</section>
+<div class="wrap">{path}{consider}{rec}{options_html}{notes}</div>
+<div class="decide" id="decide"><div class="wrap">
+  <div class="picked" id="picked" aria-live="polite"></div>
+  <div class="btn-row"><button class="btn primary" id="approve">Approve these picks</button><button class="btn" id="reject">Send back</button></div>
+  <div class="fields"><input id="reviewer" placeholder="Your name" aria-label="Your name"><textarea id="notes" placeholder="One line: why this pick (the next run learns from it)" aria-label="Reason"></textarea></div>
+  <div class="err" id="err"></div>
+  <div class="result" id="out"><span class="label">Paste this in the chat</span><pre id="chatline"></pre>
+    <div class="btn-row"><button class="btn primary" id="copychat">Copy reply</button><button class="btn" id="copycmd">Copy command</button><button class="btn quiet" id="save">Download decision file</button></div></div>
+</div></div>"""
+
+    script = """
+const R=%s;const picked=document.getElementById('picked'),err=document.getElementById('err'),out=document.getElementById('out');
+const chip=(g)=>[...document.querySelectorAll('input[name=pick][data-group="'+g+'"]:checked')].map(i=>i.value);
+function refresh(){const all=[...document.querySelectorAll('input[name=pick]:checked')].map(i=>i.value);
+  picked.innerHTML=all.length?('Selected: <b>'+all.join(', ')+'</b>'):'Nothing selected yet.';err.textContent='';}
+document.querySelectorAll('input[name=pick]').forEach(i=>i.addEventListener('change',()=>{
+  if(i.checked&&i.dataset.single==='1'){document.querySelectorAll('input[name=pick][data-group="'+i.dataset.group+'"]').forEach(o=>{if(o!==i)o.checked=false;});}
+  refresh();}));
+function decision(approve){const picks=[...document.querySelectorAll('input[name=pick]:checked')].map(i=>i.value);
+  const reviewer=document.getElementById('reviewer').value.trim(),notes=document.getElementById('notes').value.trim();
+  if(!notes){err.textContent='Add a one-line reason. The next run learns from it.';document.getElementById('notes').focus();return null;}
+  if(approve){for(const g of R.groups){const n=chip(g.id).length,mn=g.min||0,mx=g.max==null?99:g.max;
+    if(n<mn||n>mx){err.textContent=g.label+': '+(mn===mx?'pick '+mn:'pick '+mn+' to '+mx)+'.';return null;}}
+    if(R.total_max&&picks.length>R.total_max){err.textContent='Pick at most '+R.total_max+' in total, so the video stays close to its source.';return null;}}
+  return {checkpoint:R.checkpoint,approve,picks,reviewer:reviewer||'unnamed',notes};}
+let D=null;
+function show(d){D=d;const verb=d.approve?'Approve':'Send back';
+  const line=verb+' '+d.checkpoint+(d.picks.length?': '+d.picks.join(', '):'')+'. Reason: '+d.notes+(d.reviewer!=='unnamed'?' ('+d.reviewer+')':'');
+  document.getElementById('chatline').textContent=line;out.classList.add('show');out.scrollIntoView({behavior:'smooth',block:'nearest'});}
+async function record(d){if(!window.__ENGINE_API){show(d);return;}
+  err.textContent='Recording…';
+  try{const r=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
+    if(!r.ok){err.textContent=j.error||'Could not record.';return;}
+    document.querySelector('.decide .btn-row').innerHTML='<span class="pill teal">Recorded</span>';
+    out.innerHTML='<span class="label">Done</span><p class="lead" style="margin:6px 0 0">'+(d.approve?'Approved':'Sent back')+(d.picks.length?': '+d.picks.join(', '):'')+'.</p><p class="muted" style="margin:6px 0 0">'+(j.next?'Next: '+j.next+'. '+(j.next_you?'You: '+j.next_you:'Claude handles it; tell it "next" in the chat.'):'Run complete.')+'</p><div class="btn-row" style="margin-top:12px"><a class="btn primary" href="/journey.html">Back to the journey</a></div>';
+    out.classList.add('show');out.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  catch(e){show(d);}}
+document.getElementById('approve').onclick=()=>{const d=decision(true);if(d)record(d);};
+document.getElementById('reject').onclick=()=>{const d=decision(false);if(d)record(d);};
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);err.textContent=msg;}catch(e){err.textContent='Select the text and copy it.';}}
+document.getElementById('copychat').onclick=()=>copy(document.getElementById('chatline').textContent,'Copied. Paste it in the chat with Claude.');
+document.getElementById('copycmd').onclick=()=>{if(!D)return;copy('python -m engine decide RUN '+D.checkpoint+(D.approve?' --approve':' --reject')+(D.picks.length?' --picks '+D.picks.join(','):'')+' --reviewer "'+D.reviewer+'" --notes "'+D.notes.replace(/"/g,"'")+'"','Copied. Replace RUN with the run folder.');};
+document.getElementById('save').onclick=()=>{if(!D)return;const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(D,null,2));a.download=D.checkpoint+'-decision.json';a.click();};
+refresh();
+""" % json.dumps(rules)
+    return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script)
 
 
 def build(run_folder, checkpoint_id: str) -> Path:
+    from .run import APPROVED, DONE, SKIPPED, Run
     folder = Path(run_folder)
     proposal = json.loads((folder / "proposals" / f"{checkpoint_id}.json").read_text())
+    run = Run(folder)
+    statuses = [st for _, st in run.status()]
+    progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     out_dir = folder / "reviews"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{checkpoint_id}.html"
-    out.write_text(render(proposal))
+    out.write_text(render(proposal, run._load().get("brand", ""), progress))
     return out

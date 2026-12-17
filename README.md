@@ -8,11 +8,12 @@ See the process, original vs proposed: open `docs/process.html` in a browser.
 
 1. You say: "Run the ad-engine skill for runs/my-brand."
 2. Claude asks the kickoff questions, a few at a time: the business, **the offer these ads promote**, **who makes the video (VideoClaw, or you film it)**, customers, proof, ad data, competitors.
-3. At every stage Claude tells you where you are, what happens next, and what it needs from you. Then it runs the work and shows you the result.
-4. At every checkpoint you get a decision page (options, evidence, recommendations pre-ticked) and answer in the chat.
+3. Claude opens your run as a local web page (`python -m engine serve runs/my-brand`, at http://127.0.0.1:8765). It updates itself as each stage finishes.
+4. At every checkpoint the page shows what to weigh, what Claude recommends, and the options as clickable cards with the evidence one click away. Click your picks, give a one-line reason, press Approve. It's recorded. Or answer in the chat; both work.
 5. `runs/my-brand/journey.html` updates after every step: a map of all eight phases, what's done, what's next, and every place you come in.
 6. Every stage gets its own page in `runs/my-brand/visuals/`: what went in, what happened, what came out, a chart of what stood out, and the choices made and why. The map links to each one.
-7. You end with a plan, approved scripts, and a VideoClaw brief that remakes one proven video shot for shot (or captioned first cuts, if you film your own).
+7. Once the script is approved, a hand-off page gives you three paths: make the video (copy the brief into VideoClaw), tweak the script, or tweak the plan.
+8. You end with a plan, approved scripts, and a VideoClaw brief that remakes one proven video shot for shot (or captioned first cuts, if you film your own).
 
 Stop any time. Next session, Claude picks up where you left off.
 
@@ -82,13 +83,16 @@ cd videomaven-ad-engine-test
 python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
 ```
 
-Then open the folder in Claude Code and say: "Run the ad-engine skill for runs/my-brand."
+Then open the folder in Claude Code and say: "Run the ad-engine skill for runs/my-brand." Claude starts the dashboard and gives you the link.
+
+The pages are built with the `design-taste-frontend` skill's system (installed with `npx skills add Leonxlnx/taste-skill`): one palette, one type pairing, one card, quiet motion, plain copy.
 
 Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
 
 ## What you get
 
-- `journey.html`: the visual map of the run, rebuilt after every step
+- `journey.html`: the visual map of the run, rebuilt after every step (the dashboard's home page)
+- `handoff.html`: what to do next once the script is approved
 - `visuals/<stage>.html`: a visual summary of each stage and the choices made
 - `style.json`: the one video to copy, its measured shots, and any borrowed elements, from checkpoint 3b
 - `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, and the transcript
@@ -108,6 +112,8 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 | --- | --- |
 | `doctor` | Check your setup and say what's missing |
 | `init RUN --brand --offer` | Start a run, with starter files and the journey map |
+| `serve RUN` | Open the run as a live local web page: the map, every stage, and clickable checkpoints that record your decision |
+| `handoff RUN` | Build the what-to-do-next page: make the video, tweak the script, or tweak the plan |
 | `next RUN` | Where you are, what happens next, what you need to do |
 | `status RUN` | Every stage by phase, with where you come in |
 | `journey RUN` | Rebuild the visual map |
