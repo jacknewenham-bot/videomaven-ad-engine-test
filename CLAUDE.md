@@ -1,6 +1,6 @@
 # Ad engine
 
-This repo turns buyer research into a full ad plan and filmable scripts for any brand, with human checkpoints.
+This repo turns buyer research into a full ad plan, approved scripts, and a shot-for-shot VideoClaw brief for any brand, with human checkpoints.
 
 ## How to work here
 - When the user wants ads, a plan, or "a run", use `skills/ad-engine/SKILL.md` and guide them step by step. It names the other skills for each stage.

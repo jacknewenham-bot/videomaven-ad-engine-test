@@ -12,7 +12,7 @@ See the process, original vs proposed: open `docs/process.html` in a browser.
 4. At every checkpoint you get a decision page (options, evidence, recommendations pre-ticked) and answer in the chat.
 5. `runs/my-brand/journey.html` updates after every step: a map of all eight phases, what's done, what's next, and every place you come in.
 6. Every stage gets its own page in `runs/my-brand/visuals/`: what went in, what happened, what came out, a chart of what stood out, and the choices made and why. The map links to each one.
-6. You end with a plan, filmable scripts, and captioned first cuts in 9:16 and 4:5.
+6. You end with a plan, approved scripts, and a VideoClaw brief that remakes one proven video shot for shot (or captioned first cuts, if you film your own).
 
 Stop any time. Next session, Claude picks up where you left off.
 

@@ -1,5 +1,5 @@
 {
-  "headline": "You can film the head roaster and the roastery. No strangers, no customers on camera yet.",
+  "headline": "VideoClaw makes the video. You share brand assets only: nothing to film.",
   "flow": [
     {
       "label": "Went in",
@@ -22,44 +22,35 @@
     }
   ],
   "table": {
-    "title": "What you can make",
+    "title": "What goes into the video",
     "columns": [
-      "Format",
-      "Possible?",
-      "Why"
+      "Asset",
+      "Have it?"
     ],
     "rows": [
       [
-        "Founder on camera",
-        "Yes",
-        "Head roaster is happy to film"
+        "Logo",
+        "Yes"
       ],
       [
-        "Own voiceover",
-        "Yes",
-        "Founder's voice"
+        "Bag with roast date",
+        "Yes"
       ],
       [
-        "Customer testimonials",
-        "Not yet",
-        "No clips collected"
+        "Roastery clips",
+        "Yes"
       ],
       [
-        "Street interviews",
-        "No",
-        "Not comfortable filming strangers"
-      ],
-      [
-        "Screen recordings",
-        "Yes",
-        "Checkout flow on phone"
+        "Customer clips",
+        "Not yet"
       ]
     ]
   },
   "choices": [
     {
-      "choice": "Plan only founder-led and hands-only formats",
-      "why": "Every concept must be filmable this month"
+      "choice": "VideoClaw makes the video",
+      "why": "No filming time needed, and it can remake a proven video closely",
+      "instead_of": "Filming in-house"
     }
   ]
 }

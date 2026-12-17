@@ -85,7 +85,7 @@ STAGES = [
           what="One concept to make first.",
           you_do="Pick one from the shortlist. About 20 minutes."),
     Stage("references", "Build the reference board", "step", "Claude", "reference-board", phase="5. Choose what to test",
-          what="Eight to 12 visual style options for the picked concept, each a blend of videos from the research, plus videos that are strong on one element: hook, script, pacing, captions, messenger, proof, call to action, or sound.",
+          what="Eight to 12 real videos to copy for the picked concept, one video each, watched with every shot measured. Plus videos that are strong on one element: hook, script, pacing, captions, messenger, proof, call to action, or sound.",
           output="research/reference-board.md"),
     Stage("cp3b", "Checkpoint 3b: pick the style to copy", "checkpoint", "ads expert + founder", must_have=True, phase="5. Choose what to test",
           what="One primary video style the AI copies closely, plus any extra videos to borrow one element from.",
