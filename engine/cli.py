@@ -125,6 +125,20 @@ def main(argv=None) -> int:
                 if blocking:
                     print(text)
                     raise ValueError(f"'{a.stage}' can't close: {blocking} skill rule(s) failing. See {Path(a.folder) / 'research' / 'skill-rules.md'}.")
+            if a.stage == "lint":
+                import shutil as _sh
+                scripts = sorted((Path(a.folder) / "scripts").glob("*.md"))
+                if _sh.which("vale") and scripts:
+                    failing = {s.name: lint.run_vale(s) for s in scripts}
+                    failing = {k: v for k, v in failing.items() if v}
+                    if failing:
+                        for name, alerts in failing.items():
+                            print(f"{name}: {len(alerts)} alert(s)")
+                            for x in alerts[:8]:
+                                print(f"  line {x['line']}: [{x['severity']}] {x['rule']}: {x['message']}")
+                        raise ValueError("'lint' can't close while a script has Vale alerts. Rewrite the flagged lines and run it again.")
+                elif not _sh.which("vale"):
+                    print("Vale isn't installed, so the writing check didn't run. Closing the stage anyway; install Vale and run 'python -m engine lint' on each script before launch.")
             Run(a.folder).complete(a.stage, a.output)
             print(f"Done: {a.stage}")
             _show_visual(a.folder, a.stage)

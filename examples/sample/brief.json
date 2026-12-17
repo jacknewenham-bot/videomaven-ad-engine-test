@@ -13,7 +13,7 @@
   "script": {
     "hook": "When was your coffee roasted?",
     "lines": [
-      "Most supermarket bags were roasted months ago.",
+      "Most supermarket bags were roasted months ago. Old beans pull a flat shot.",
       "Ours ship the day after we roast them."
     ],
     "cta": "Your first bag is free. Cancel anytime."
@@ -31,8 +31,8 @@
     },
     {
       "screen": "Our head roaster at the bench, talking to camera",
-      "text": "Supermarket bags: months old",
-      "said": "Most supermarket bags were roasted months ago."
+      "text": "Supermarket bags are months old",
+      "said": "Most supermarket bags were roasted months ago. Old beans pull a flat shot."
     },
     {
       "screen": "Our beans pouring from the roaster drum",

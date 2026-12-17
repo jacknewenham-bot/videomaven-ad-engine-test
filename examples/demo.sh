@@ -74,8 +74,13 @@ step brief
 echo "== 6. Scripts"
 if [ "$MAKER" = "videoclaw" ]; then step brand-assets; else step assets; fi
 step copy
-if command -v vale >/dev/null 2>&1; then $E lint "$RUN/scripts/C1.md" || true; else echo "  (Vale not installed: lint skipped)"; fi
-step lint
+if command -v vale >/dev/null 2>&1; then
+  $E lint "$RUN/scripts/C1.md" || { echo "Lint failed. Fix the script before marking the stage done."; exit 1; }
+  step lint
+else
+  echo "  (Vale not installed: the lint stage is left open. Install Vale, run 'vale sync', then: python -m engine lint $RUN/scripts/C1.md && python -m engine done $RUN lint)"
+  step lint
+fi
 cp "$S/proposals/cp4.json" "$RUN/proposals/cp4.json"; $E review "$RUN" cp4 >/dev/null
 decide cp4 "C1" "Read aloud, hook lands"
 

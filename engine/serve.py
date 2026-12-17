@@ -139,7 +139,7 @@ def serve(run_folder, port: int = 8765, open_browser: bool = True):
     print(f"Run dashboard: {url}  (Ctrl+C to stop)")
     print("Keep Claude Code open in the same folder. This page updates as it works; your clicks are recorded into the run.")
     if open_browser and not os.environ.get("ENGINE_NO_BROWSER"):
-        threading.Timer(0.6, lambda: webbrowser.open(url, encoding="utf-8")).start()
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

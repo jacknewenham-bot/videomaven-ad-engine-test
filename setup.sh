@@ -11,7 +11,11 @@ echo "1. Python: $($PY --version)"
 echo "2. Vale (the four writing checks)"
 if ! command -v vale >/dev/null 2>&1; then
   if command -v brew >/dev/null 2>&1; then brew install vale
-  elif command -v apt-get >/dev/null 2>&1; then echo "   Install Vale from https://vale.sh/docs/install (apt has no package), then run this again."
+  elif [ "$(uname -s)" = "Linux" ] && command -v curl >/dev/null 2>&1; then
+    arch=$(uname -m); [ "$arch" = "x86_64" ] && arch=64-bit; [ "$arch" = "aarch64" ] && arch=arm64
+    curl -sL "https://github.com/errata-ai/vale/releases/download/v3.24.0/vale_3.24.0_Linux_${arch}.tar.gz" | tar -xz vale 2>/dev/null \
+      && mkdir -p "$HOME/.local/bin" && mv vale "$HOME/.local/bin/vale" && export PATH="$HOME/.local/bin:$PATH" && echo "   Installed Vale to ~/.local/bin (add it to your PATH)." \
+      || echo "   Couldn't download Vale. Install it from https://vale.sh/docs/install, then run this again."
   else echo "   Install Vale 3.24.0 or later from https://vale.sh/docs/install, then run this again."; fi
 fi
 if command -v vale >/dev/null 2>&1; then

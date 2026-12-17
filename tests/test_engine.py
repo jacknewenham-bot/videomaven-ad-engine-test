@@ -538,3 +538,33 @@ def test_serve_records_a_decision_and_stays_in_the_folder(tmp_path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_serve_opens_the_browser_with_a_plain_url(monkeypatch, tmp_path):
+    import webbrowser
+    from engine import serve
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", lambda url, *a, **k: opened.append((url, a, k)) or True)
+    monkeypatch.setattr(serve.ThreadingHTTPServer, "serve_forever", lambda self: None)
+    monkeypatch.delenv("ENGINE_NO_BROWSER", raising=False)
+    serve.serve(folder, port=0, open_browser=True)
+    import time
+    time.sleep(0.9)
+    assert opened and opened[0][0].startswith("http://127.0.0.1:") and not opened[0][2]
+
+
+@pytest.mark.skipif(not __import__("shutil").which("vale"), reason="needs Vale")
+def test_lint_stage_refuses_a_script_with_alerts(tmp_path):
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    run = Run(folder)
+    _finish_until(run, "lint")
+    (folder / "scripts").mkdir(exist_ok=True)
+    (folder / "scripts" / "C1.md").write_text((SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8"), encoding="utf-8")
+    assert main(["done", str(folder), "lint"]) == 0  # the sample passes all four layers
+    Run(folder).reopen("lint")
+    bad = (SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8").replace("| 1.5-5.5s | Problem | Most", "| 1.5-5.5s | Problem | This is why it matters. Most")
+    (folder / "scripts" / "C1.md").write_text(bad, encoding="utf-8")
+    assert main(["done", str(folder), "lint"]) != 0

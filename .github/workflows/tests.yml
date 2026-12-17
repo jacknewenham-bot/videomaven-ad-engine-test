@@ -12,9 +12,15 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install Vale and the four styles
+        run: |
+          curl -sL https://github.com/errata-ai/vale/releases/download/v3.24.0/vale_3.24.0_Linux_64-bit.tar.gz | tar -xz vale
+          sudo mv vale /usr/local/bin/vale
+          vale sync
       - run: pip install -r requirements-dev.txt
       - run: python -m engine doctor --fix
       - run: python -m pytest -q
+      - run: python -m engine lint examples/sample/scripts/C1.md
       - run: ./examples/demo.sh
       - run: MAKER=film ./examples/demo.sh
   macos:
