@@ -49,7 +49,7 @@ def next_card(run: Run) -> str:
     ]
     if stage.output:
         lines.append(f"You'll get:   {run.folder}/{stage.output}")
-    lines += ["", "Reply \"next\" to continue, or tell me what to change.", f"Map: {run.folder}/journey.html", RULE]
+    lines += ["", "Reply \"next\" to continue, or tell me what to change.", f"Dashboard: http://127.0.0.1:8765 (python -m engine serve {run.folder}) or {run.folder}/journey.html", RULE]
     return "\n".join(lines)
 
 
