@@ -18,7 +18,10 @@ jobs:
       - run: ./examples/demo.sh
       - run: MAKER=film ./examples/demo.sh
   macos:
+    # GitHub's free Mac runners queue for a long time and get cancelled. Advisory only.
     runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
