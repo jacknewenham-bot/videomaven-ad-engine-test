@@ -25,7 +25,7 @@ Proposal format:
 Optional "groups" split the options into separate tables, each with its own
 pick rule. Each option then names its group. Picks stay one flat list of ids.
   "groups": [{"id": "primary", "label": "Primary style", "min": 1, "max": 1,
-              "columns": ["blend", "look"], "note": "..."}, ...]
+              "columns": ["look", "copy_closely"], "note": "..."}, ...]
 Options may list "sources" (links), shown as a column.
 """
 

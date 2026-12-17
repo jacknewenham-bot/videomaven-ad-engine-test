@@ -33,6 +33,12 @@ def build(run_folder) -> Path:
     if state.get("offer"):
         parts += [f"Offer: {state['offer']}. Market: {state.get('market', '')}.", ""]
 
+    prod = folder / "production.json"
+    if prod.exists():
+        maker = json.loads(prod.read_text()).get("maker", "both")
+        parts += [{"videoclaw": "Video: VideoClaw makes it from the brief. Nothing filmed by the brand.",
+                   "film": "Video: filmed by the brand, first cut by Claude.",
+                   "both": "Video: VideoClaw and the brand's own filming."}.get(maker, ""), ""]
     parts += ["## Checkpoint decisions", "", "| Checkpoint | Decision | Reviewer | Picks | Reason |", "| --- | --- | --- | --- | --- |"]
     for s in STAGES:
         if s.kind == "checkpoint":
@@ -44,6 +50,10 @@ def build(run_folder) -> Path:
         body = _read(folder / rel)
         if body:
             parts += [f"## {title}", "", body.split("\n", 1)[-1] if body.startswith("# ") else body, ""]
+
+    rules_md = _read(folder / "research" / "skill-rules.md")
+    if rules_md:
+        parts += ["## Skill rules check", "", rules_md.split("\n", 1)[-1].strip(), ""]
 
     vb = folder / "videoclaw-brief.md"
     if vb.exists():

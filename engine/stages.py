@@ -120,7 +120,7 @@ STAGES = [
     Stage("edit", "First cut", "step", "Claude", "video-edit", phase="7. Video", only=(FILM, BOTH),
           what="Claude cuts the footage to the script's timings, adds captions, and exports 9:16 and 4:5 versions.",
           output="cuts/"),
-    Stage("cp5", "Checkpoint 5: cut review", "checkpoint", "ads expert", must_have=True, phase="7. Video",
+    Stage("cp5", "Checkpoint 5: video review", "checkpoint", "ads expert", must_have=True, phase="7. Video",
           what="Which videos are ready to launch, checked side by side against the source video.",
           you_do="Watch each video next to the source, sound off and on. Approve or list fixes."),
     Stage("launch", "Launch, one campaign per concept", "input", "you", "ad-engine", phase="8. Launch",

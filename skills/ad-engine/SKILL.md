@@ -1,6 +1,6 @@
 ---
 name: ad-engine
-description: Use to guide a user step by step through the full ad process for any brand, from kickoff questions and buyer research to approved scripts and first-cut videos for Meta ads, with a visual map, chat checkpoints, and resume.
+description: Use to guide a user step by step through the full ad process for any brand, from kickoff questions and buyer research to approved scripts and a shot-for-shot VideoClaw brief for Meta ads, with a visual map, chat checkpoints, and resume.
 ---
 
 # Ad engine: guided run

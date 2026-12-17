@@ -1,6 +1,6 @@
 # Ad engine (test)
 
-Buyer research in, approved scripts and first-cut videos out. Works for any brand. Claude guides you step by step, asks only what it needs, shows you a visual map of where you are and a visual summary of every stage, and stops for a person to decide at every key point.
+Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude guides you step by step, asks only what it needs, shows you a visual map of where you are and a visual summary of every stage, and stops for a person to decide at every key point.
 
 See the process, original vs proposed: open `docs/process.html` in a browser.
 
@@ -12,7 +12,7 @@ See the process, original vs proposed: open `docs/process.html` in a browser.
 4. At every checkpoint you get a decision page (options, evidence, recommendations pre-ticked) and answer in the chat.
 5. `runs/my-brand/journey.html` updates after every step: a map of all eight phases, what's done, what's next, and every place you come in.
 6. Every stage gets its own page in `runs/my-brand/visuals/`: what went in, what happened, what came out, a chart of what stood out, and the choices made and why. The map links to each one.
-6. You end with a plan, approved scripts, and a VideoClaw brief that remakes one proven video shot for shot (or captioned first cuts, if you film your own).
+7. You end with a plan, approved scripts, and a VideoClaw brief that remakes one proven video shot for shot (or captioned first cuts, if you film your own).
 
 Stop any time. Next session, Claude picks up where you left off.
 
@@ -78,7 +78,7 @@ Needs Python 3.10 or later. The engine has no other Python dependencies.
 git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test
 cd videomaven-ad-engine-test
 ./setup.sh                 # installs Vale and ffmpeg if it can, syncs styles, checks your setup
-./examples/demo.sh         # walks every stage with a fictional brand, first cut included
+./examples/demo.sh         # walks every stage with a fictional brand (MAKER=film for the filming path)
 python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
 ```
 
@@ -90,14 +90,16 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 
 - `journey.html`: the visual map of the run, rebuilt after every step
 - `visuals/<stage>.html`: a visual summary of each stage and the choices made
-- `style.json`: the one primary style to copy, plus any borrowed elements, from checkpoint 3b
+- `style.json`: the one video to copy, its measured shots, and any borrowed elements, from checkpoint 3b
+- `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, and the transcript
+- `research/skill-rules.md`: the pass/fail table for the meta-ad-concepts and meta-ad-copy rules
 - `reviews/<checkpoint>.html`: a decision page per checkpoint
 - `research/`: primary research, the ads audit, where competitors lose, where you win, evidence, and ranked angles
 - `research/listening.md`: which groups of people talk about the problem, including new ones
 - `concepts.json`: five to 10 distinct, producible concepts
-- `videoclaw-brief.md`: the single brief VideoClaw acts on: one concept, one primary style to copy plus any borrowed elements, the script wording, and which skill to apply
-- `scripts/<concept>.md`: on-camera questions, five hooks, a timed script, proof, objections answered, and five versions each of primary text, headline, and description
-- `cuts/<concept>-9x16.mp4`, `-4x5.mp4`, `.srt`: captioned first cuts from real footage
+- `videoclaw-brief.md`: the single brief VideoClaw acts on: one concept, the one video to copy with a shot-by-shot remake map, the script wording, and which skill to apply
+- `scripts/<concept>.md`: buyer words, five hooks, a script in the order of persuasion, proof, objections answered, and five versions each of primary text, headline, and description
+- `cuts/`: the video VideoClaw returns, or, if you film, captioned first cuts in 9:16 and 4:5 from your footage
 - `plan.md`: everything above in one document
 
 ## Commands

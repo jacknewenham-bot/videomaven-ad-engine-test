@@ -11,6 +11,16 @@ Claude asks these one group at a time, with choices where possible, and writes t
 
 ## 2. What you can produce (asked early: it reshapes the whole plan)
 Ask these with clear yes or no choices, then save the answers in `production.json`.
+Ask first: **who makes the video?** VideoClaw (AI makes it from the brief, nothing to film), you film it, or both.
+
+If VideoClaw makes it, ask only these:
+- What brand assets can it use: logo, product images, packaging, existing clips?
+- Can you share screenshots (results, reviews, messages), with details blurred?
+- Do you have client clips or quotes you have permission to use?
+- Is an AI voice OK, or will you send a voiceover in your own voice?
+- Are static image ads and carousels OK too?
+
+If you film it, or both:
 - Can anyone appear on camera? Who: founder, team, customers, hired creators?
 - Can someone record voiceovers in their own voice? Is an AI voice ever acceptable? (Default: no.)
 - Can you screen-record the product or real work? Share screenshots, with details blurred?
