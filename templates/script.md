@@ -5,15 +5,14 @@
 - Desire:
 - Awareness:
 - Offer:
+- For / not for: <who this is for>; not for <who to filter out>
 - Messenger brief (who, setting, wardrobe):
 - Ad name: <concept>_<avatar>_<format>_<hook>
-- Production: who's on camera, who records the voice, which screen recordings or footage (from production.json)
+- Production: from production.json. If VideoClaw makes it, list only the brand assets used.
 
-## On-camera questions for the founder
-Ask these first, film the answers, then shape the script from the best real lines.
-1.
-2.
-3.
+## Buyer words used
+Real phrases from interviews, calls, or reviews. Each one must appear in a hook or the script.
+- ""
 
 ## Hook
 1.
@@ -24,12 +23,16 @@ Ask these first, film the answers, then shape the script from the best real line
 
 ## Script
 
-| Time | Voiceover | On-screen text | Visual or B-roll |
-| --- | --- | --- | --- |
-| 0-3s | | | |
-| 3-8s | | | |
-| 8-15s | | | |
-| 15-22s | | | |
+Beats, in this order: hook, problem, transformation, proof, answer (right after the claim it answers), logistics, act now.
+
+| Time | Beat | Voiceover | On-screen text | Visual or B-roll |
+| --- | --- | --- | --- | --- |
+| 0-2s | Hook | | | |
+| 2-6s | Problem | | | |
+| 6-10s | Transformation | | | |
+| 10-14s | Proof | | | |
+| 14-17s | Answer | | | |
+| 17-20s | Act now | | | |
 
 ## Proof used
 -
@@ -66,7 +69,7 @@ Ask these first, film the answers, then shape the script from the best real line
 
 CTA button:
 
-## Variations to film
+## Variations
 - Standard UGC cut
 - Green screen
 - Reply-to-comment bubble

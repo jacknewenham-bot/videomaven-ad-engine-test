@@ -17,5 +17,11 @@
         "value": 7
       }
     ]
-  }
+  },
+  "stats": [
+    {
+      "label": "Skill rules passed",
+      "value": "24 of 24"
+    }
+  ]
 }

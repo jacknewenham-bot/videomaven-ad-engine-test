@@ -81,11 +81,11 @@ def test_sample_angles_rank():
 
 def test_diversity_flags_variation_and_gaps():
     concepts = json.loads((SAMPLE / "concepts.json").read_text())
-    result = diversity.check(concepts)
+    assert diversity.check(concepts)["passes"]
+    copy = dict(concepts[0], id="C6", format="Static")  # same avatar, desire, awareness, messenger, visual
+    result = diversity.check(concepts + [copy])
     assert result["variations"] == [{"id": "C6", "same_as": "C1"}]
     assert result["counts"]["concepts"] == 5
-    passing = diversity.check(concepts[:5])
-    assert passing["passes"], passing
 
 
 def test_review_themes():
@@ -464,3 +464,41 @@ def test_brief_remake_needs_one_row_per_source_shot(tmp_path):
     assert any("one row per source shot" in x for x in brief.validate(short))
     md = brief.to_markdown(dict(good, maker="videoclaw"))
     assert "Nothing is filmed or recorded" in md and "0.0s to 1.5s" in md
+
+
+def test_skill_rules_pass_on_the_sample_and_catch_drift():
+    from engine import rules
+    concepts = json.loads((SAMPLE / "concepts.json").read_text())
+    assert not rules.summarize(rules.check_concepts(concepts))["blocking"]
+    script = (SAMPLE / "scripts" / "C1.md").read_text()
+    assert not rules.summarize(rules.check_script(script, "videoclaw"))["blocking"]
+    # Drift the skills forbid
+    bad = dict(concepts[0], source="", variations=[], destination="Checkout")
+    fails = {r["rule"] for r in rules.check_concept(bad) if not r["ok"]}
+    assert any("matrix column" in f for f in fails) and any("education step" in f for f in fails) and any("variations" in f for f in fails)
+    drift = script.replace("1. When was your coffee roasted?", "1. Hi, I'm Sam, the founder of Harbor Roast, and today I want to tell you our story")
+    drift = drift.replace("| Hook |", "| Proof |", 1).replace("Rated 4.8", "Rated 4.8 \u2014 trusted")
+    drift = drift.replace("2. Roasted yesterday, shipped today", "2. Roasted yesterday and shipped to your door the very next day")
+    fails = {r["rule"] for r in rules.check_script(drift, "videoclaw") if not r["ok"] and r["block"]}
+    assert any("introduces" in f for f in fails), fails
+    assert any("two seconds" in f for f in fails)
+    assert any("order" in f for f in fails)
+    assert any("40 characters" in f for f in fails)
+    assert any("em dash" in f for f in fails)
+    filming = script + "\n- Film the founder at the roastery\n"
+    assert any("No filming asks" in r["rule"] and not r["ok"] for r in rules.check_script(filming, "videoclaw"))
+
+
+def test_done_refuses_concepts_and_copy_that_break_the_skills(tmp_path):
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    run = Run(folder)
+    _finish_until(run, "concepts")
+    bad = json.loads((SAMPLE / "concepts.json").read_text())
+    for c in bad:
+        c["source"] = ""
+    (folder / "concepts.json").write_text(json.dumps(bad))
+    assert main(["done", str(folder), "concepts"]) != 0
+    (folder / "concepts.json").write_text((SAMPLE / "concepts.json").read_text())
+    assert main(["done", str(folder), "concepts"]) == 0
+    assert (folder / "research" / "skill-rules.md").exists()

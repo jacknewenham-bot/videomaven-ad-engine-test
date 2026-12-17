@@ -116,3 +116,7 @@ For each static deliver: headline on image, sub-copy, visual direction, proof el
 - Will this pull buyers, not tire kickers?
 - Would Meta see this as different from the other ads in the batch? (new avatar, desire, awareness stage, messenger, or visual)
 - Plain, punchy American English, Oxford commas, no em dashes, no AI-sounding filler.
+
+## Hard check
+
+In the ad engine repo, `python -m engine rules RUN` checks this skill's rules on every script and names the section each rule comes from. `done copy` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.

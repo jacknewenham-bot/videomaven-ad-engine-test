@@ -82,7 +82,7 @@ The engine blocks every step past an undecided checkpoint. Never work around it.
 
 ### Phase 4. Concepts
 
-- **`concepts`**: run `skills/meta-ad-concepts` steps 3 to 5. Then `python -m engine diversity RUN/concepts.json` and `python -m engine feasible RUN/concepts.json RUN/production.json`. Fix every gap, variation, or blocked concept before moving on.
+- **`concepts`**: run `skills/meta-ad-concepts` steps 3 to 5. Then `python -m engine diversity RUN/concepts.json` and `python -m engine feasible RUN/concepts.json RUN/production.json`. Fix every gap, variation, or blocked concept before moving on. Then `python -m engine rules RUN`: every concept must pass the meta-ad-concepts rules (every matrix column including the research source, a top-10% awareness level, beliefs matched to the destination, a specific offer, two or three variations, the diversity test, and the batch spread). `done concepts` refuses until they pass. Show the user the pass/fail table.
 
 ### Phase 5. Choose what to test
 
@@ -97,7 +97,7 @@ Follow `skills/choose-test`. This phase narrows everything to one brief VideoCla
 
 - **`assets`** (only if they film): for the picked concept, go through `templates/asset-checklist.md` with them: what exists, and what they'll record. Save `RUN/assets.md`.
 - **`brand-assets`** (only if VideoClaw makes it): ask only for files that go into the video: logo, product images, packaging, screenshots, existing clips. Nothing to film or record. Save the list in `RUN/assets.md`.
-- **`copy`**: follow `skills/meta-ad-copy` within the production limits. Write on-camera questions first. One file per concept at `RUN/scripts/<id>.md` using `templates/script.md`.
+- **`copy`**: follow `skills/meta-ad-copy` within the production limits. Then `python -m engine rules RUN` and fix every FAIL before anything else: at least five hooks that open a question in about two seconds with no intro, beats in the order of persuasion, proof, copyboarding, a reason to act now, buyer words used in the hooks or script, five primary texts, headlines, and descriptions, a real CTA button, the ad name, and who it's for and not for. `done copy` and the VideoClaw brief refuse a script that fails. Show the user the table. Write on-camera questions first. One file per concept at `RUN/scripts/<id>.md` using `templates/script.md`.
 - **`lint`**: follow `skills/script-lint` (four Vale linters, up to three passes).
 - **`cp4`** (must have): script review before anything is made.
 

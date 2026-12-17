@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, rules, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -65,6 +65,7 @@ def main(argv=None) -> int:
     g = s.add_mutually_exclusive_group(); g.add_argument("--approve", action="store_true"); g.add_argument("--reject", action="store_true")
     s.add_argument("--picks", default="", help="Comma-separated option ids, e.g. C1,C4")
     s.add_argument("--reviewer", default=""); s.add_argument("--notes", default="")
+    s = sub.add_parser("rules", help="Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules"); s.add_argument("folder"); s.add_argument("--script", default="")
     s = sub.add_parser("watch", help="Watch a video file: frames, contact sheet, cuts, and audio for transcription"); s.add_argument("video"); s.add_argument("--out", required=True); s.add_argument("--every", type=float, default=1.0)
     s = sub.add_parser("visual", help="Build the visual summary page for a stage from RUN/visuals/<stage>.json"); s.add_argument("folder"); s.add_argument("stage")
     s = sub.add_parser("reopen", help="Send a stage back to pending"); s.add_argument("folder"); s.add_argument("stage")
@@ -114,6 +115,11 @@ def main(argv=None) -> int:
         elif a.cmd == "journey":
             print(f"Open: {journey.build(a.folder)}")
         elif a.cmd == "done":
+            if a.stage in ("concepts", "copy"):
+                text, blocking = rules.check_run(a.folder, a.stage)
+                if blocking:
+                    print(text)
+                    raise ValueError(f"'{a.stage}' can't close: {blocking} skill rule(s) failing. See {Path(a.folder) / 'research' / 'skill-rules.md'}.")
             Run(a.folder).complete(a.stage, a.output)
             print(f"Done: {a.stage}")
             _show_visual(a.folder, a.stage)
@@ -145,6 +151,15 @@ def main(argv=None) -> int:
             print(f"{a.checkpoint}: {'approved' if approve else 'sent back'}" + (f" · picks: {', '.join(picks)}" if picks else ""))
             _show_visual(a.folder, a.checkpoint)
             _after_change(a.folder)
+        elif a.cmd == "rules":
+            if a.script:
+                res = rules.check_script(Path(a.script).read_text(), rules.maker_of(a.folder))
+                print(rules.report(Path(a.script).stem, res))
+                return 1 if rules.summarize(res)["blocking"] else 0
+            text, blocking = rules.check_run(a.folder)
+            print(text)
+            print("All skill rules pass." if not blocking else f"{blocking} rule(s) failing. Fix them, then run this again.")
+            return 1 if blocking else 0
         elif a.cmd == "watch":
             info = watch.watch(a.video, a.out, a.every)
             print(f"Watched {a.video}: {info['seconds']}s, {info['frames']} frames, {len(info['cuts_at_s'])} cuts")

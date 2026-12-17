@@ -101,7 +101,7 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 <div class="ph">Stage 3: rank</div>
 <div class="lane l"><button class="nd" data-id="l3"><span class="t">Original</span><b>Rank, then choose</b><span class="s">Score combinations, pick angles</span></button></div>
 <div class="lane"><button class="nd" data-id="r3"><span class="t">Adjusted · in progress</span><b>Rank angles</b><span class="s">Buyer 50, complaint 25, demand 25 with a bar</span></button><i class="ar"></i>
-<button class="nd" data-id="matrix"><span class="t k">Meta skill</span><b>meta-ad-concepts: concept matrix</b><span class="s">Steps three to five, diversity test</span></button></div>
+<button class="nd" data-id="matrix"><span class="t k">Meta skill</span><b>meta-ad-concepts: concept matrix</b><span class="s">Steps three to five, rules checked</span></button></div>
 
 <div class="ph">Choose what to test</div>
 <div class="lane l"><button class="nd ghost" data-id="lchoose"><span class="t">Original</span><b>No narrowing step</b><span class="s">Scores went straight to scripts</span></button></div>
@@ -118,7 +118,7 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 <div class="ph">Making the ads</div>
 <div class="lane l"><button class="nd ghost" data-id="l5"><span class="t">Run 1</span><b>Scripted voiceover briefs</b><span class="s">Written copy, read aloud</span></button><i class="ar"></i>
 <button class="nd ghost" data-id="l6"><span class="t">Run 1</span><b>AI tool made the videos</b><span class="s">No review, sounded AI</span></button></div>
-<div class="lane"><button class="nd" data-id="copy"><span class="t k">Meta skill</span><b>meta-ad-copy</b><span class="s">Hooks, script, ad copy</span></button><i class="ar"></i>
+<div class="lane"><button class="nd" data-id="copy"><span class="t k">Meta skill</span><b>meta-ad-copy</b><span class="s">Hooks, script, ad copy, rules checked</span></button><i class="ar"></i>
 <button class="nd val" data-id="vale1"><span class="t v">Vale linter 1</span><b>ai-tells</b><span class="s">The base layer</span></button><i class="ar"></i>
 <button class="nd val" data-id="vale2"><span class="t v">Vale linter 2</span><b>Fiction</b><span class="s">The storytelling layer</span></button><i class="ar"></i>
 <button class="nd val" data-id="vale3"><span class="t v">Vale linter 3</span><b>Voices, Human voice</b><span class="s">The spoken-feel layer</span></button><i class="ar"></i>
@@ -310,7 +310,7 @@ r3:["Weights","Buyer evidence up to 50 points (10 per interview or call that rai
 kick:["What","Claude asks about the business, the offer these ads promote, customers, proof, ad data, and competitors, one short group at a time.","Why","Run 1 started without the real business context.","You","About 10 minutes of answers."],
 listen:["What","Searches Reddit and Google around the problem with no ICP filter, and reports which groups of people show up.","Why","The old flow set the ICP before anyone looked outward, so ICPs nobody had tried never surfaced.","Then","New groups go to checkpoint 1 as candidate ICPs. Layer 2 later enriches the ICPs you pick."],
 prod:["Asks first","Who makes the video: VideoClaw (nothing to film), you film it, or both?","If VideoClaw","Only brand assets: logo, product images, screenshots, existing clips. Nobody is asked to shoot or record, and the filming steps drop out.","If you film","Who's on camera, who records voice, screen recordings, footage, and client clips.","Why","Asked at kickoff because it reshapes the whole plan.","How","Answers become a production profile. The AI only plans what's on it, and concepts you can't produce are blocked."],
-matrix:["What","Five to 10 distinct concepts, each with avatar, desire, format, and messenger.","Why","Meta treats look-alike ads as one ad. Diversity reaches new people.","How","meta-ad-concepts, steps three to five, plus the diversity test."],
+matrix:["What","Five to 10 distinct concepts, each with avatar, desire, format, and messenger.","Hard check","Every concept must pass the skill's rules before the stage closes: research source, awareness level, beliefs matched to the destination, a specific offer, planned variations, and the diversity test.","Why","Meta treats look-alike ads as one ad. Diversity reaches new people.","How","meta-ad-concepts, steps three to five, plus the diversity test."],
 cp3:["Expert and founder do","Pick one concept to make first.","Why","VideoClaw needs one narrow direction, not a pile of data.","Time","20 minutes."],
 refboard:["What","Eight to 12 real videos to copy, from the research (references, outliers, competitor ads, your own winners). One video each, never a blend.","How","Claude watches each one and measures every shot: start, length, framing, what's on screen, text, and what's said.","Plus","Videos that are strong on one element: hook, script, pacing, captions, messenger, proof, call to action, or sound, with the evidence for each.","Why","More real options to choose from, and the AI copies best from one clear style."],
 cp3b:["Expert and founder do","Pick the one video VideoClaw remakes shot for shot. Then, if you want, at most two borrows (for example captions or sound).","Why","Copying one real video closely leaves nothing to guess. Blends made the output weak.","Rule","Borrows change one element inside the source's shots, never the shots.","Time","20 minutes."],
@@ -321,7 +321,7 @@ l4:["What","Cited thread and demo per pick. Stops before scripts."],
 assets:["If VideoClaw makes it","Only what goes in the video: logo, product images, packaging, screenshots, existing clips. Nothing to film.","If you film","Founder takes, client clips, screen recordings, organic winners, from the asset checklist.","Why","Run 1's AI tool invented missing product shots."],
 l5:["What","Full scripts with timed voiceover.","Problem","Read like written copy."],
 l6:["What","AI tool made voice and visuals.","Problem","No review. Sounded AI."],
-copy:["What","Five hooks, timed script, objections answered, five versions of ad copy.","Why","Built-in persuasion order and proof.","How","Founder answers questions on camera first. Best real lines become the script."],
+copy:["What","Five hooks, timed script, objections answered, five versions of ad copy.","Hard check","24 rules from the skill, checked automatically: hooks under two seconds with no intro, beats in the order of persuasion, proof, copyboarding, buyer words, headlines under 40 characters. The stage and the VideoClaw brief refuse a script that fails.","Why","Built-in persuasion order and proof.","How","Founder answers questions on camera first. Best real lines become the script."],
 vale1:["What","Flags AI fingerprints: dashes, triads, clichés.","Why","Removes the obvious tells first."],
 vale2:["What","Flags filter words and told emotions.","Why","Show the change, don't say it."],
 vale3:["What","Flags hedging, puffery, and stock tics. Human voice setting.","Why","Sounds like a person talking."],

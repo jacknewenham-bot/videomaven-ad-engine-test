@@ -54,6 +54,10 @@
     {
       "label": "Dropped: can't be made",
       "value": 2
+    },
+    {
+      "label": "Skill rules passed",
+      "value": "32 of 32"
     }
   ]
 }

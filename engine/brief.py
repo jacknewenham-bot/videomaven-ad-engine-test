@@ -138,6 +138,11 @@ def build(run_folder, brief_json) -> Path:
     if not b.get("maker") and prod.exists():
         b["maker"] = json.loads(prod.read_text()).get("maker", "")
     problems = validate(b)
+    script = Path(run_folder) / "scripts" / f"{b.get('concept', {}).get('id', '')}.md"
+    if script.exists():
+        from . import rules
+        res = rules.summarize(rules.check_script(script.read_text(), b.get("maker") or rules.maker_of(run_folder)))
+        problems += [f"Script breaks a skill rule ({r['skill']}): {r['rule']}. {r['fix']}" for r in res["blocking"]]
     if problems:
         raise ValueError("Brief problems:\n- " + "\n- ".join(problems))
     out = Path(run_folder) / "videoclaw-brief.md"

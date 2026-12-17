@@ -1,8 +1,103 @@
 [
-  {"id": "C1", "avatar": "Home espresso owner", "problem": "Stale grocery beans waste a good machine", "desire": "Enjoying life", "awareness": "problem", "beliefs": "Freshness matters; ours is fresher", "angle": "Your machine deserves beans roasted yesterday", "offer": "First bag free", "format": "Founder-led demo", "messenger": "Head roaster at the roaster", "visual": "Roast-date stamp close-up", "proof": "Roast-date stamp, review average", "destination": "Subscription page"},
-  {"id": "C2", "avatar": "Remote worker", "problem": "Cafe runs cost money and time", "desire": "Comfortable living", "awareness": "solution", "beliefs": "Home coffee can match a cafe", "angle": "The $6 latte habit, fixed at home", "offer": "First bag free", "format": "UGC talking head", "messenger": "Remote worker at a home desk", "visual": "Desk setup, morning routine", "proof": "Cost comparison on screen", "destination": "Subscription page"},
-  {"id": "C3", "avatar": "Gift buyer", "problem": "Gifts that get forgotten", "desire": "Social approval", "awareness": "product", "beliefs": "A subscription is a thoughtful gift", "angle": "A gift that keeps showing up", "offer": "First bag free", "format": "Carousel static", "messenger": "Gift recipient unboxing", "visual": "Unboxing at the door", "proof": "Review quotes from gift buyers", "destination": "Gift page"},
-  {"id": "C4", "avatar": "Home espresso owner", "problem": "Competitors ship old beans", "desire": "Being superior", "awareness": "solution", "beliefs": "Not all subscriptions are fresh", "angle": "Check the roast date on your last bag", "offer": "First bag free", "format": "Reply-to-comment bubble", "messenger": "Head roaster at the roaster", "visual": "Two bags, two roast dates", "proof": "Roast-date stamp", "destination": "Subscription page"},
-  {"id": "C5", "avatar": "Remote worker", "problem": "Afternoon slump", "desire": "Enjoying life", "awareness": "problem", "beliefs": "Better coffee changes the afternoon", "angle": "The 3pm coffee that's worth drinking", "offer": "First bag free", "format": "Green screen", "messenger": "Remote worker at a home desk", "visual": "3pm desk scene", "proof": "Customer quote", "destination": "Subscription page"},
-  {"id": "C6", "avatar": "Home espresso owner", "problem": "Stale grocery beans waste a good machine", "desire": "Enjoying life", "awareness": "problem", "beliefs": "Freshness matters; ours is fresher", "angle": "Same as C1 with a new background", "offer": "First bag free", "format": "Founder-led demo", "messenger": "Head roaster at the roaster", "visual": "Roast-date stamp close-up", "proof": "Roast-date stamp", "destination": "Subscription page"}
+  {
+    "id": "C1",
+    "avatar": "Home espresso owner",
+    "problem": "Stale grocery beans waste a good machine",
+    "desire": "Enjoying life",
+    "awareness": "problem",
+    "beliefs": "Freshness matters; ours is fresher",
+    "angle": "Your machine deserves beans roasted yesterday",
+    "offer": "First bag free",
+    "format": "Founder-led demo",
+    "messenger": "Head roaster at the roaster",
+    "visual": "Roast-date stamp close-up",
+    "proof": "Roast-date stamp, review average",
+    "destination": "Sales page: roast-date proof, then the subscription",
+    "source": "5 of 6 interviews, top competitor complaint (stale)",
+    "variations": [
+      "Hook: 'Check the date on your coffee bag'",
+      "Messenger: a female roaster",
+      "Visual: grocery bag next to ours"
+    ]
+  },
+  {
+    "id": "C2",
+    "avatar": "Remote worker",
+    "problem": "Cafe runs cost money and time",
+    "desire": "Comfortable living",
+    "awareness": "solution",
+    "beliefs": "Home coffee can match a cafe",
+    "angle": "The $6 latte habit, fixed at home",
+    "offer": "First bag free",
+    "format": "UGC talking head",
+    "messenger": "Remote worker at a home desk",
+    "visual": "Desk setup, morning routine",
+    "proof": "Cost comparison on screen",
+    "destination": "Subscription page",
+    "source": "Interview 5, r/WorkFromHome threads",
+    "variations": [
+      "Hook: the $6 latte math",
+      "Setting: home office desk"
+    ]
+  },
+  {
+    "id": "C3",
+    "avatar": "Gift buyer",
+    "problem": "Gifts that get forgotten",
+    "desire": "Social approval",
+    "awareness": "product",
+    "beliefs": "A subscription is a thoughtful gift",
+    "angle": "A gift that keeps showing up",
+    "offer": "First bag free",
+    "format": "Carousel static",
+    "messenger": "Gift recipient unboxing",
+    "visual": "Unboxing at the door",
+    "proof": "Review quotes from gift buyers",
+    "destination": "Gift page",
+    "source": "2 interviews, seasonal gift reviews",
+    "variations": [
+      "Card order: gift box first",
+      "Messenger: the gift receiver unboxing"
+    ]
+  },
+  {
+    "id": "C4",
+    "avatar": "Home espresso owner",
+    "problem": "Competitors ship old beans",
+    "desire": "Being superior",
+    "awareness": "solution",
+    "beliefs": "Not all subscriptions are fresh",
+    "angle": "Check the roast date on your last bag",
+    "offer": "First bag free",
+    "format": "Reply-to-comment bubble",
+    "messenger": "Head roaster at the roaster",
+    "visual": "Two bags, two roast dates",
+    "proof": "Roast-date stamp",
+    "destination": "Subscription page",
+    "source": "Competitor reviews: 'weeks old'",
+    "variations": [
+      "Reply to 'all subscriptions are the same'",
+      "Static: side-by-side dates"
+    ]
+  },
+  {
+    "id": "C5",
+    "avatar": "Remote worker",
+    "problem": "Afternoon slump",
+    "desire": "Enjoying life",
+    "awareness": "problem",
+    "beliefs": "Better coffee changes the afternoon",
+    "angle": "The 3pm coffee that's worth drinking",
+    "offer": "First bag free",
+    "format": "Green screen",
+    "messenger": "Remote worker at a home desk",
+    "visual": "3pm desk scene",
+    "proof": "Customer quote",
+    "destination": "Subscription page",
+    "source": "Own reviews: 'my afternoon coffee'",
+    "variations": [
+      "Green screen over a cafe receipt",
+      "Messenger: a parent at the kitchen table"
+    ]
+  }
 ]

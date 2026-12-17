@@ -109,6 +109,7 @@ Full setup, which tools to connect, and what to do without them: [docs/setup.md]
 | `next RUN` | Where you are, what happens next, what you need to do |
 | `status RUN` | Every stage by phase, with where you come in |
 | `journey RUN` | Rebuild the visual map |
+| `rules RUN` | Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules. `done` won't close those stages until they pass |
 | `watch VIDEO --out DIR` | Frames, a contact sheet, cut timings, and audio, so Claude watches the video itself |
 | `visual RUN STAGE` | Build a stage's visual summary from `visuals/STAGE.json` |
 | `style RUN [--check]` | Check the reference board, or write `style.json` from the checkpoint 3b picks |
