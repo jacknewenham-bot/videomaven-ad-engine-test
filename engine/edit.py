@@ -32,8 +32,8 @@ def _need_ffmpeg():
         raise RuntimeError("ffmpeg is not installed. Install it (brew install ffmpeg), then run edit again.")
 
 
-def _run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def _run(cmd, cwd=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd)
     if r.returncode != 0:
         raise RuntimeError(f"ffmpeg failed: {r.stderr.strip()[-600:]}")
 
@@ -150,20 +150,22 @@ def build(run_folder, cutlist_path) -> dict:
         inputs = ["-i", str(joined)]
         n = 1
         audio_src = "0:a"  # an input stream; mapped without brackets
-        filters = [f"[0:v]subtitles='{ass_path}'[v]"]
+        # Run from the temp folder and name the file bare: ffmpeg's filter parser chokes on quoted
+        # absolute paths on macOS, and on drive letters on Windows.
+        filters = ["[0:v]subtitles=filename=captions.ass[v]"]
         if cut.get("voiceover"):
-            inputs += ["-i", str(folder / cut["voiceover"])]
+            inputs += ["-i", str((folder / cut["voiceover"]).resolve())]
             audio_src = f"{n}:a"
             n += 1
         audio = audio_src
         if cut.get("music"):
-            inputs += ["-stream_loop", "-1", "-i", str(folder / cut["music"])]
+            inputs += ["-stream_loop", "-1", "-i", str((folder / cut["music"]).resolve())]
             filters.append(f"[{n}:a]volume=0.15[mus];[{audio_src}][mus]amix=inputs=2:duration=first:dropout_transition=0[aout]")
             audio = "[aout]"
             n += 1
         main = out_dir / f"{name}-9x16.mp4"
         _run(["ffmpeg", "-nostdin", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "[v]", "-map", audio,
-              "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(main)])
+              "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(main.resolve())], cwd=str(tmp))
 
         feed = out_dir / f"{name}-4x5.mp4"
         _run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(main), "-vf", f"crop={W}:1350:0:(ih-1350)/2", "-c:v", "libx264",
