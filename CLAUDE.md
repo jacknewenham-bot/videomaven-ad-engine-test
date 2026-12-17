@@ -10,7 +10,8 @@ This repo turns buyer research into a full ad plan and filmable scripts for any 
 - End every stage with the next-step block from the ad-engine skill, set apart from the results by blank lines and a horizontal rule, so it's obvious what to do next.
 - Ask one question or one short group at a time, with choices where possible.
 - At each checkpoint: write `RUN/proposals/<cp>.json`, build the page with `python -m engine review RUN <cp>`, show the options in the chat, then record the answer with `python -m engine decide RUN <cp> --approve|--reject --picks ... --notes ...`.
-- Ask the production questions at kickoff. Plan only what `RUN/production.json` allows.
+- Ask the production questions at kickoff, starting with who makes the video. If VideoClaw makes it, never ask the user to shoot, film, or record anything. Plan only what `RUN/production.json` allows.
+- The video copies one watched source video, shot for shot, through the remake map in the brief. Never a blend.
 - Get approval before any paid data call, and log it with `python -m engine cost`.
 - Never ask the user to describe a video. Get the video itself (connector, then Claude in Chrome, then ask for the file upload) and watch it with `python -m engine watch`. See `skills/watch-video/SKILL.md`.
 - Never invent footage, people, voices, results, quotes, or reviews.

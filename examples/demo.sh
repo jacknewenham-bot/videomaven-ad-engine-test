@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Walk the whole engine with the fictional coffee brand, so you can see every step work.
 # Writes to runs/demo (git ignores runs/). Safe to run again.
+# Default: VideoClaw makes the video (nothing to film). MAKER=film ./examples/demo.sh walks the filming path.
 set -e
 cd "$(dirname "$0")/.."
 RUN=runs/demo
@@ -10,7 +11,9 @@ rm -rf "$RUN"
 
 $E init "$RUN" --brand "Harbor Roast (demo)" --offer "First bag free, then \$18 a bag" >/dev/null
 cp "$S/brand.md" "$RUN/brand.md"
-cp "$S/production.json" "$RUN/production.json"
+MAKER="${MAKER:-videoclaw}"
+python3 -c "import json,sys; p=json.load(open('$S/production.json')); p['maker']='$MAKER'; json.dump(p, open('$RUN/production.json','w'), indent=2)"
+echo "Who makes the video: $MAKER"
 cp "$S"/research/*.csv "$RUN/research/"
 cp "$S/concepts.json" "$RUN/concepts.json"
 cp "$S/scripts/C1.md" "$RUN/scripts/C1.md"
@@ -62,19 +65,27 @@ cp "$S/proposals/cp3b.json" "$RUN/proposals/cp3b.json"
 $E style "$RUN" --check
 step references
 $E review "$RUN" cp3b
-decide cp3b "S1,H1,CA1" "Closest to our best ad and we can film it"
+decide cp3b "S1,CA1" "Closest to our best ad, and the captions read with sound off"
 $E brief "$RUN" "$RUN/brief.json"
 step brief
 
 echo "== 6. Scripts"
-step assets
+if [ "$MAKER" = "videoclaw" ]; then step brand-assets; else step assets; fi
 step copy
 if command -v vale >/dev/null 2>&1; then $E lint "$RUN/scripts/C1.md" || true; else echo "  (Vale not installed: lint skipped)"; fi
 step lint
 decide cp4 "C1" "Read aloud, hook lands"
 
 echo "== 7. Video"
-if command -v ffmpeg >/dev/null 2>&1; then
+if [ "$MAKER" = "videoclaw" ]; then
+  echo "  (VideoClaw makes it: record and first cut not needed)"
+  if command -v ffmpeg >/dev/null 2>&1; then
+    # Stand-in for the video VideoClaw returns, so cp5 can compare it with the source.
+    ffmpeg -v error -y -f lavfi -i testsrc=size=1080x1920:rate=30 -f lavfi -i sine=frequency=330 -t 15 -shortest "$RUN/cuts/C1-videoclaw.mp4"
+    $E watch "$RUN/cuts/C1-videoclaw.mp4" --out "$RUN/research/watch/C1-videoclaw" | head -1
+  fi
+  step videoclaw
+elif command -v ffmpeg >/dev/null 2>&1; then
   ffmpeg -v error -y -f lavfi -i testsrc=size=1920x1080:rate=30 -f lavfi -i sine=frequency=330:sample_rate=48000 -t 4 -shortest "$RUN/footage/hook.mp4"
   ffmpeg -v error -y -f lavfi -i smptebars=size=1080x1920:rate=30 -t 4 "$RUN/footage/proof.mp4"
   cat > "$RUN/cuts/C1.json" <<JSON
@@ -83,12 +94,14 @@ JSON
   $E watch "$RUN/footage/hook.mp4" --out "$RUN/research/watch/hook" | head -1
   step record
   $E edit "$RUN" "$RUN/cuts/C1.json"
+  [ "$MAKER" = "both" ] && step videoclaw
+  step edit
 else
   step record
   echo "  (ffmpeg not installed: first cut skipped)"
+  step edit
 fi
-step edit
-decide cp5 "C1" "Hook lands with sound off"
+decide cp5 "C1" "Matches the source shot for shot, hook lands with sound off"
 
 echo "== 8. Launch"
 step launch

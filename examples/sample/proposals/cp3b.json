@@ -12,22 +12,21 @@
     },
     {
       "step": "Reference board",
-      "detail": "10 primary styles, 17 element picks"
+      "detail": "10 single-video styles, 17 element picks"
     }
   ],
   "groups": [
     {
       "id": "primary",
-      "label": "Primary style: the one the AI copies closely",
+      "label": "Primary style: the one video VideoClaw copies",
       "min": 1,
       "max": 1,
       "columns": [
-        "blend",
         "look",
         "copy_closely",
         "fit"
       ],
-      "note": "Each option blends two or more videos from the research. Pick one. The AI replicates it shot by shot, so pick the one you'd be happy to see copied closely.",
+      "note": "Each option is one real video Claude has watched. Pick one. VideoClaw remakes it shot for shot, so pick the one you'd be happy to see copied closely.",
       "layout": "cards"
     },
     {
@@ -38,7 +37,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     },
     {
       "id": "script",
@@ -48,7 +48,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     },
     {
       "id": "pacing",
@@ -58,7 +59,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     },
     {
       "id": "captions",
@@ -68,7 +70,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     },
     {
       "id": "messenger",
@@ -78,7 +81,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     },
     {
       "id": "proof",
@@ -88,7 +92,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     },
     {
       "id": "cta",
@@ -98,7 +103,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     },
     {
       "id": "sound",
@@ -108,7 +114,8 @@
       "columns": [
         "strong_because",
         "take"
-      ]
+      ],
+      "note": "Optional. At most two borrows in total. They change one element inside the source's shots, never the shots."
     }
   ],
   "options": [
@@ -121,18 +128,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v1",
-        "https://example.com/v4"
+        "https://example.com/v1"
       ],
       "fields": {
-        "blend": "Video 1's bag-date close-up opening, video 4's single-take bench talk",
         "look": "Warm tungsten roastery, handheld chest height, one person, natural sound",
         "copy_closely": "Open on the date stamp, cut to the roaster mid-sentence, two cuts total, captions low center",
         "fit": "Head roaster on camera, own voice, roastery access",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 1, 4 from the checkpoint 2 pool"
+        "Watched: research/watch/S1/watch.md",
+        "4 shots, 15 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 1.5,
+          "framing": "Extreme close-up, handheld",
+          "screen": "Bag date stamp in thumb and finger",
+          "text": "ROASTED YESTERDAY?",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 1.5,
+          "len": 4.0,
+          "framing": "Medium, chest height",
+          "screen": "Roaster at the bench, talking to camera",
+          "text": "Most bags are months old",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 5.5,
+          "len": 5.0,
+          "framing": "Close-up",
+          "screen": "Beans pouring from the roaster drum",
+          "text": "The proof: date on every bag",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.5,
+          "len": 4.5,
+          "framing": "Medium",
+          "screen": "Roaster back at the bench, holds bag up",
+          "text": "First bag free",
+          "said": ""
+        }
       ]
     },
     {
@@ -144,18 +188,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v2",
-        "https://example.com/v7"
+        "https://example.com/v2"
       ],
       "fields": {
-        "blend": "Video 2's split-screen pour, video 7's reaction close-ups",
         "look": "Bright home kitchen, tripod at counter height, two mugs in frame",
         "copy_closely": "Split screen for the first five seconds, then alternating close-ups, cut every 1.5 seconds",
         "fit": "Needs a home kitchen and a second person",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 2, 7 from the checkpoint 2 pool"
+        "Watched: research/watch/S2/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -167,19 +248,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v3",
-        "https://example.com/v9",
-        "https://example.com/v12"
+        "https://example.com/v3"
       ],
       "fields": {
-        "blend": "Video 3's direct-to-camera framing, video 9's B-roll rhythm, video 12's text cards",
         "look": "Neutral wall, eye-level, B-roll every third line",
         "copy_closely": "Talking head for lines one and three, B-roll over the rest, bold text cards on the proof",
         "fit": "Founder on camera, B-roll at the roastery",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 3, 9, 12 from the checkpoint 2 pool"
+        "Watched: research/watch/S3/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -191,18 +308,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v5",
-        "https://example.com/v11"
+        "https://example.com/v5"
       ],
       "fields": {
-        "blend": "Video 5's phone screen recording, video 11's voiceover pace",
         "look": "Phone screen, finger taps visible, clean background",
         "copy_closely": "Screen first, voiceover starts on the second tap, zoom on the price",
         "fit": "Screenshots and own voice; no one on camera",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 5, 11 from the checkpoint 2 pool"
+        "Watched: research/watch/S4/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -214,18 +368,55 @@
       "why": "Strong format, harder to produce",
       "risks": "Production profile doesn't cover it",
       "sources": [
-        "https://example.com/v6",
-        "https://example.com/v10"
+        "https://example.com/v6"
       ],
       "fields": {
-        "blend": "Video 6's vox-pop opening, video 10's reveal cut",
         "look": "Outdoor, handheld, mic in frame",
         "copy_closely": "Question to stranger, answer, cut to the date on our bag",
         "fit": "Needs strangers on camera; production.json says no",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 6, 10 from the checkpoint 2 pool"
+        "Watched: research/watch/S5/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -237,18 +428,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v8",
-        "https://example.com/v13"
+        "https://example.com/v8"
       ],
       "fields": {
-        "blend": "Video 8's macro pour, video 13's calm voiceover",
         "look": "Macro lens, dark background, steam visible",
         "copy_closely": "Three macro shots, then voiceover, captions word by word",
         "fit": "Own voice and roastery footage",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 8, 13 from the checkpoint 2 pool"
+        "Watched: research/watch/S6/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -260,18 +488,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v14",
-        "https://example.com/v15"
+        "https://example.com/v14"
       ],
       "fields": {
-        "blend": "Video 14's green-screen layout, video 15's review highlights",
         "look": "Founder cut out over review screenshots",
         "copy_closely": "Founder bottom third, review text top, highlight the phrase as it's said",
         "fit": "Founder on camera, real reviews (own reviews audit)",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 14, 15 from the checkpoint 2 pool"
+        "Watched: research/watch/S7/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -283,18 +548,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v16",
-        "https://example.com/v2"
+        "https://example.com/v16"
       ],
       "fields": {
-        "blend": "Video 16's top-down unboxing, video 2's mug finish",
         "look": "Top-down, daylight, hands only",
         "copy_closely": "Box, tissue, bag, date stamp held to camera, pour",
         "fit": "Hands only; easy to film",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 16, 2 from the checkpoint 2 pool"
+        "Watched: research/watch/S8/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -306,18 +608,55 @@
       "why": "Strong format, harder to produce",
       "risks": "Production profile doesn't cover it",
       "sources": [
-        "https://example.com/v17",
-        "https://example.com/v18"
+        "https://example.com/v17"
       ],
       "fields": {
-        "blend": "Video 17's two-panel text, video 18's beat-synced cuts",
         "look": "Text over roastery footage",
         "copy_closely": "Myth panel, fact panel, three times, beat-synced",
         "fit": "No one on camera; roastery footage",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 17, 18 from the checkpoint 2 pool"
+        "Watched: research/watch/S9/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {
@@ -329,18 +668,55 @@
       "why": "Fits the concept and what you can film",
       "risks": "",
       "sources": [
-        "https://example.com/v19",
-        "https://example.com/v20"
+        "https://example.com/v19"
       ],
       "fields": {
-        "blend": "Video 19's timestamp captions, video 20's doorstep ending",
         "look": "Handheld, mixed locations",
         "copy_closely": "Monday roast, Tuesday pack, Wednesday doorstep, each with a timestamp",
         "fit": "Roastery plus a customer doorstep clip",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Videos 19, 20 from the checkpoint 2 pool"
+        "Watched: research/watch/S10/watch.md",
+        "4 shots, 13 seconds"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 2.0,
+          "framing": "Close-up",
+          "screen": "Opening shot",
+          "text": "Hook text",
+          "said": ""
+        },
+        {
+          "shot": 2,
+          "at": 2.0,
+          "len": 4.0,
+          "framing": "Medium",
+          "screen": "Main shot",
+          "text": "Point",
+          "said": ""
+        },
+        {
+          "shot": 3,
+          "at": 6.0,
+          "len": 4.0,
+          "framing": "Close-up",
+          "screen": "Proof shot",
+          "text": "Proof",
+          "said": ""
+        },
+        {
+          "shot": 4,
+          "at": 10.0,
+          "len": 3.0,
+          "framing": "Medium",
+          "screen": "Closing shot",
+          "text": "Offer",
+          "said": ""
+        }
       ]
     },
     {

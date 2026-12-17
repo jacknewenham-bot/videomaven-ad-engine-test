@@ -18,16 +18,15 @@
   "groups": [
     {
       "id": "primary",
-      "label": "Primary style: the one the AI copies closely",
+      "label": "Primary style: the one video VideoClaw copies",
       "min": 1,
       "max": 1,
       "columns": [
-        "blend",
         "look",
         "copy_closely",
         "fit"
       ],
-      "note": "Each option blends two or more videos from the research. Pick one. The AI replicates it shot by shot, so pick the one you'd be happy to see copied closely.",
+      "note": "Each option is one real video Claude has watched. Pick one. VideoClaw remakes it shot for shot.",
       "layout": "cards"
     },
     {
@@ -121,19 +120,28 @@
       "why": "Why it suits this concept and what you can produce",
       "risks": "",
       "sources": [
-        "https://link-to-video-1",
-        "https://link-to-video-2"
+        "https://link-to-the-one-video"
       ],
       "fields": {
-        "blend": "Video 1's framing and opening, video 2's pacing",
         "look": "Shot types, framing, light, color, setting",
         "copy_closely": "Shot order, cut timing, camera height, caption position",
-        "fit": "Matches production.json: founder on camera, own voice",
+        "fit": "What VideoClaw needs, and any brand assets",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [
-        "Outlier: 6x the channel's median views",
-        "Spot-checked at checkpoint 2"
+        "Watched: research/watch/S1/watch.md",
+        "Outlier: 6x the channel's median views"
+      ],
+      "shots": [
+        {
+          "shot": 1,
+          "at": 0,
+          "len": 1.5,
+          "framing": "From shots.json after watching",
+          "screen": "What's on screen",
+          "text": "On-screen text",
+          "said": "What's said"
+        }
       ]
     },
     {
@@ -154,7 +162,7 @@
     }
   ],
   "notes": [
-    "Offer at least 8 primary styles and element picks for at least three elements. Check with: python -m engine style RUN --check",
-    "Element picks are optional. The primary style wins any conflict."
+    "Offer at least 8 primary styles, each ONE watched video with its shots from `python -m engine watch`. Check with: python -m engine style RUN --check",
+    "Element picks are optional, at most two in total, and never change the shots."
   ]
 }

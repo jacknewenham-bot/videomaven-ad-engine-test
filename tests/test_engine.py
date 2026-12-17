@@ -1,5 +1,6 @@
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,6 +21,8 @@ def _finish_until(run, stop_id):
     for s in STAGES:
         if s.id == stop_id:
             return
+        if not run.applies(s):
+            continue
         if s.kind == "checkpoint":
             run.review(s.id, "tester", True, "looks right")
         else:
@@ -295,7 +298,7 @@ def test_videoclaw_brief_has_one_of_everything(tmp_path):
     (tmp_path / "style.json").write_text(json.dumps(picked))
     good = dict(json.loads((SAMPLE / "brief.json").read_text()), style=picked)
     out = brief.build(tmp_path, SAMPLE / "brief.json").read_text()
-    for part in ("1. The video concept", "2. The style to copy", "Copy this closely", "Hook style", "3. Script wording", "4. Skill to apply", "Offer:"):
+    for part in ("1. The video concept", "2. The video to copy", "shot for shot", "Remake map", "ROASTED YESTERDAY?", "Hook style", "3. Script wording", "4. Skill to apply", "Offer:"):
         assert part in out
     bad = dict(good, skill="anything", style=dict(picked, primary=[picked["primary"], picked["primary"]]))
     assert brief.validate(bad)
@@ -344,7 +347,15 @@ def test_reference_board_gives_a_real_choice_and_one_primary():
     with pytest.raises(ValueError):
         style.resolve(board, ["S1", "H1", "H2"])  # two hooks
     picked = style.resolve(board, ["S1", "H1"])
-    assert picked["primary"]["id"] == "S1" and len(picked["primary"]["sources"]) >= 2
+    assert picked["primary"]["id"] == "S1" and len(picked["primary"]["sources"]) == 1 and len(picked["primary"]["shots"]) == 4
+    with pytest.raises(ValueError):
+        style.resolve(board, ["S1", "H1", "CA1", "SO1"])  # three borrows: too far from the source
+    blended = json.loads(json.dumps(board))
+    blended["options"][0]["sources"].append("https://example.com/v99")
+    assert any("exactly one source video" in x for x in style.check_board(blended))
+    unwatched = json.loads(json.dumps(board))
+    unwatched["options"][0]["shots"] = []
+    assert any("shot list" in x for x in style.check_board(unwatched))
     assert picked["elements"][0]["element"] == "hook"
 
 
@@ -400,7 +411,9 @@ def test_watch_extracts_frames_sheet_cuts_and_audio(tmp_path):
     assert info["frames"] >= 5 and (tmp_path / "w" / "sheet.jpg").exists()
     assert any(2.5 <= t <= 3.5 for t in info["cuts_at_s"])
     assert (tmp_path / "w" / "audio.wav").exists()
-    assert "Shot log" in (tmp_path / "w" / "watch.md").read_text()
+    assert "Shots" in (tmp_path / "w" / "watch.md").read_text()
+    shots = json.loads((tmp_path / "w" / "shots.json").read_text())
+    assert len(shots) == 2 and abs(shots[1]["at"] - 3.0) < 0.5
 
 
 def test_no_skill_asks_the_user_to_describe_a_video():
@@ -408,3 +421,46 @@ def test_no_skill_asks_the_user_to_describe_a_video():
     assert "Never ask the user to describe" in text or "never ask the user to explain or describe" in text.lower()
     assert "watch-video" in (ROOT / "skills" / "own-ads-audit" / "SKILL.md").read_text()
     assert "Never ask the user to describe a video" in (ROOT / "CLAUDE.md").read_text()
+
+
+def test_videoclaw_mode_never_asks_to_film(tmp_path):
+    from engine import production
+    run = Run.init(tmp_path / "r", "Brand")
+    (tmp_path / "r" / "production.json").write_text(json.dumps({"maker": "videoclaw", "existing_footage": ["logo"]}))
+    ids = [s.id for s, st in run.status() if st != "not needed"]
+    assert "record" not in ids and "edit" not in ids and "assets" not in ids
+    assert "brand-assets" in ids and "videoclaw" in ids
+    for s, st in run.status():
+        if st != "not needed" and s.you_do:
+            text = s.you_do.lower().replace("nothing to film", "")
+            assert not re.search(r"\b(film|shoot|record)\b", text) and "you'll record" not in text, s.id
+    with pytest.raises(ValueError):
+        run.complete("record")
+    _finish_until(run, None)
+    assert run.next_stage() is None
+    keys = [k for k, _ in production.questions_for({"maker": "videoclaw"})]
+    assert "on_camera" not in keys and "filming_days" not in keys
+    assert "Never ask them to shoot" in production.limits_text({"maker": "videoclaw"})
+    from engine import journey
+    journey.build(tmp_path / "r")
+    assert "Not needed: VideoClaw makes the video" in (tmp_path / "r" / "journey.html").read_text()
+
+
+def test_film_mode_keeps_recording(tmp_path):
+    run = Run.init(tmp_path / "r", "Brand")
+    (tmp_path / "r" / "production.json").write_text(json.dumps({"maker": "film"}))
+    ids = [s.id for s, st in run.status() if st != "not needed"]
+    assert "record" in ids and "edit" in ids and "videoclaw" not in ids
+
+
+def test_brief_remake_needs_one_row_per_source_shot(tmp_path):
+    from engine import brief, style
+    board = json.loads((SAMPLE / "proposals" / "cp3b.json").read_text())
+    good = dict(json.loads((SAMPLE / "brief.json").read_text()), style=style.resolve(board, ["S1"]))
+    assert brief.validate(good) == []
+    drift = dict(good, script=dict(good["script"], hook="A hook that isn't in any shot"))
+    assert any("word for word" in x for x in brief.validate(drift))
+    short = dict(good, remake=good["remake"][:2])
+    assert any("one row per source shot" in x for x in brief.validate(short))
+    md = brief.to_markdown(dict(good, maker="videoclaw"))
+    assert "Nothing is filmed or recorded" in md and "0.0s to 1.5s" in md

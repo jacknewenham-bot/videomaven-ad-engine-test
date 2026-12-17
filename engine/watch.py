@@ -7,6 +7,9 @@ Writes:
 - sheet.jpg               a contact sheet of those frames, in order, left to right
 - cuts.json               the timestamps where the shot changes, and cuts per 10 seconds
 - audio.wav               the soundtrack, ready for transcription
+- shots.json              one row per shot, with start and length measured from the cuts,
+                          to fill in (framing, what's on screen, on-screen text, what's said).
+                          This is what VideoClaw copies, shot by shot.
 - watch.md                a shot log to fill in from the frames and transcript
 
 Claude then reads sheet.jpg (and single frames where it needs detail), transcribes
@@ -78,6 +81,11 @@ def watch(video, out_dir, every: float = 1.0) -> dict:
         "audio": str(audio) if audio else None,
     }
     (out / "cuts.json").write_text(json.dumps(info, indent=2) + "\n")
+    bounds = [0.0] + [t for t in cut_times if 0 < t < length] + [round(length, 2)]
+    shots = [{"shot": i + 1, "at": round(a, 2), "len": round(b - a, 2), "framing": "", "screen": "", "text": "", "said": ""}
+             for i, (a, b) in enumerate(zip(bounds, bounds[1:])) if b - a > 0.05]
+    (out / "shots.json").write_text(json.dumps(shots, indent=2) + "\n")
+    info["shots"] = len(shots)
     rows_md = "\n".join(f"| {round(every * i, 1)}s | | | |" for i in range(len(shots)))
     (out / "watch.md").write_text(f"""# Watched: {video.name}
 
@@ -89,7 +97,11 @@ Filled from the frames in `sheet.jpg` and the transcript of `audio.wav`, not fro
 
 (paste the transcript of audio.wav here, with timestamps)
 
-## Shot log
+## Shots
+
+Fill `shots.json` (one row per shot, start and length already measured): framing, what's on screen, on-screen text, and what's said. If this video becomes the primary style, VideoClaw copies these shots one for one.
+
+## Second by second
 
 | Time | What's on screen | On-screen text | What's said |
 | --- | --- | --- | --- |

@@ -7,7 +7,7 @@ See the process, original vs proposed: open `docs/process.html` in a browser.
 ## How a run feels
 
 1. You say: "Run the ad-engine skill for runs/my-brand."
-2. Claude asks the kickoff questions, a few at a time: the business, **the offer these ads promote**, **what you can film and record**, customers, proof, ad data, competitors.
+2. Claude asks the kickoff questions, a few at a time: the business, **the offer these ads promote**, **who makes the video (VideoClaw, or you film it)**, customers, proof, ad data, competitors.
 3. At every stage Claude tells you where you are, what happens next, and what it needs from you. Then it runs the work and shows you the result.
 4. At every checkpoint you get a decision page (options, evidence, recommendations pre-ticked) and answer in the chat.
 5. `runs/my-brand/journey.html` updates after every step: a map of all eight phases, what's done, what's next, and every place you come in.
@@ -21,7 +21,7 @@ Stop any time. Next session, Claude picks up where you left off.
 ```mermaid
 flowchart TD
   subgraph P1[1. Kickoff]
-    K{{Kickoff interview}} --> PR{{Production check: can you film, record, screen-record?}}
+    K{{Kickoff interview}} --> PR{{Production check: VideoClaw makes it, or you film?}}
   end
   subgraph P2[2. Research]
     OL[Layer 1: open social listening, no ICP filter] --> A[Primary research: customer interviews + sales calls]
@@ -42,17 +42,17 @@ flowchart TD
   end
   subgraph P5[5. Choose what to test]
     SL[Shortlist 2 or 3 concepts] --> CP3{{Checkpoint 3: pick one}}
-    CP3 --> RB[Reference board: 8 to 12 styles plus element picks] --> CP3B{{Checkpoint 3b: one primary style, optional elements}}
-    CP3B --> VB[VideoClaw brief: one concept, one style to copy, script wording, skill]
+    CP3 --> RB[Reference board: 8 to 12 watched videos plus element picks] --> CP3B{{Checkpoint 3b: the one video to copy}}
+    CP3B --> VB[VideoClaw brief: remake map, shot for shot]
   end
   subgraph P6[6. Scripts]
-    J[Gather real assets] --> L[meta-ad-copy: hooks, scripts, ad copy]
+    J[Brand assets: logo, product, screenshots] --> L[meta-ad-copy: hooks, scripts, ad copy]
     L --> V[Vale linters: ai-tells, Fiction, Voices, AvoidAIWriting]
     V --> CP4{{Checkpoint 4: script review}}
   end
   subgraph P7[7. Video]
-    R{{Record with real people}} --> X[First cut: 9:16 and 4:5 with captions]
-    X --> CP5{{Checkpoint 5: cut review}}
+    VC[VideoClaw remakes the source video] --> CP5{{Checkpoint 5: side by side with the source}}
+    R{{Only if you film: record}} -.-> X[First cut: 9:16 and 4:5] -.-> CP5
   end
   subgraph P8[8. Launch]
     N{{Launch: one campaign per concept}} --> CP6{{Checkpoint 6: weekly results}}
@@ -62,12 +62,13 @@ flowchart TD
   H --> I
   I --> SL
   VB --> J
-  CP4 --> R
+  CP4 --> VC
+  CP4 -.-> R
   CP5 --> N
   CP6 -.-> A
 ```
 
-Hexagons are where you come in.
+Hexagons are where you come in. Dotted steps run only if you film your own video. If VideoClaw makes it, nothing asks you to shoot or record.
 
 ## Quick start
 

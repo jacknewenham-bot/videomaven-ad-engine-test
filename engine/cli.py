@@ -150,6 +150,7 @@ def main(argv=None) -> int:
             print(f"Watched {a.video}: {info['seconds']}s, {info['frames']} frames, {len(info['cuts_at_s'])} cuts")
             print(f"  Contact sheet: {info['sheet']}  ({info['sheet_layout']})")
             print(f"  Audio for transcript: {info['audio'] or 'none'}")
+            print(f"  Shots measured: {info['shots']} in {Path(a.out) / 'shots.json'} (fill framing, screen, text, said)")
             print(f"  Shot log to fill: {Path(a.out) / 'watch.md'}")
         elif a.cmd == "visual":
             out = visual.build(a.folder, a.stage)
@@ -213,8 +214,13 @@ def main(argv=None) -> int:
             if a.profile:
                 print(production.limits_text(production.load(a.profile)))
             else:
+                key, q = production.MAKER_QUESTION
+                print(f"Ask first:\n  {key:20} {q}\n\nIf VideoClaw makes it (no filming questions):")
+                for key, q in production.VIDEOCLAW_QUESTIONS:
+                    print(f"  {key:20} {q}")
+                print("\nIf you film it, or both:")
                 for key, q in production.QUESTIONS:
-                    print(f"{key:20} {q}")
+                    print(f"  {key:20} {q}")
         elif a.cmd == "feasible":
             rows = production.feasible(json.loads(Path(a.concepts).read_text()), production.load(a.profile))
             for r in rows:

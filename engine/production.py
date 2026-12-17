@@ -5,6 +5,7 @@ profile allows. `limits_text` turns the profile into plain rules for the AI.
 
 production.json:
 {
+  "maker": "videoclaw",            # who makes the video: "videoclaw" (AI, no filming), "film", or "both"
   "on_camera": {"available": true, "who": ["founder"]},
   "human_voiceover": {"available": true, "who": "founder"},
   "ai_voice_allowed": false,
@@ -22,6 +23,9 @@ production.json:
 import json
 from pathlib import Path
 
+MAKER_QUESTION = ("maker", "Who makes the video? VideoClaw (AI makes it from the brief, nothing to film), you film it, or both?")
+
+# Asked only if you film (maker "film" or "both").
 QUESTIONS = [
     ("on_camera", "Will anyone appear on camera? Who (founder, team, customers, hired creators)?"),
     ("human_voiceover", "Can someone record voiceovers in their own voice? Who?"),
@@ -36,6 +40,29 @@ QUESTIONS = [
 ]
 
 
+# Asked if VideoClaw makes the video: only what goes into it. No filming questions.
+VIDEOCLAW_QUESTIONS = [
+    ("existing_footage", "What brand assets can VideoClaw use: logo, product images, packaging, existing clips?"),
+    ("screenshots", "Can you share screenshots (results, reviews, messages), with details blurred?"),
+    ("client_testimonials", "Do you have client clips or quotes you have permission to use?"),
+    ("ai_voice_allowed", "Is an AI voice OK, or do you want to send a voiceover in your own voice?"),
+    ("statics_ok", "Are static image ads and carousels OK too?"),
+]
+
+
+def maker(profile: dict) -> str:
+    m = str(profile.get("maker", "both")).lower()
+    return m if m in ("videoclaw", "film", "both") else "both"
+
+
+def questions_for(profile: dict) -> list:
+    """The production questions to ask, given who makes the video."""
+    m = maker(profile)
+    if m == "videoclaw":
+        return [MAKER_QUESTION] + VIDEOCLAW_QUESTIONS
+    return [MAKER_QUESTION] + QUESTIONS
+
+
 def _has(profile: dict, key: str) -> bool:
     v = profile.get(key)
     if isinstance(v, dict):
@@ -48,6 +75,11 @@ def _has(profile: dict, key: str) -> bool:
 
 
 def capabilities(profile: dict) -> dict:
+    if maker(profile) == "videoclaw":
+        # VideoClaw generates the people, voice, and footage. Real proof still has to be real.
+        return {"on_camera": True, "voice": True, "human_voice": _has(profile, "human_voiceover"), "screen": True,
+                "screenshots": _has(profile, "screenshots"), "footage": True,
+                "testimonials": _has(profile, "client_testimonials"), "statics": _has(profile, "statics_ok")}
     return {
         "on_camera": _has(profile, "on_camera"),
         "voice": _has(profile, "human_voiceover") or bool(profile.get("ai_voice_allowed")),
@@ -93,6 +125,18 @@ def feasible(concepts: list, profile: dict) -> list:
 def limits_text(profile: dict) -> str:
     caps = capabilities(profile)
     yes = lambda b: "Yes" if b else "No"
+    if maker(profile) == "videoclaw":
+        lines = [
+            "VideoClaw makes the video. Nothing is filmed or recorded by the brand. Never ask them to shoot or record.",
+            "- VideoClaw remakes one source video shot by shot, with AI visuals and voice.",
+            f"- Brand assets to use: {', '.join(profile.get('existing_footage') or []) or 'logo and product images only'}",
+            f"- Screenshots: {yes(caps['screenshots'])}",
+            f"- Client testimonials with permission: {yes(caps['testimonials'])}. Never present an AI person as a real customer.",
+            f"- Static ads and carousels: {yes(caps['statics'])}",
+        ]
+        if profile.get("notes"):
+            lines.append(f"- Notes: {profile['notes']}")
+        return "\n".join(lines)
     who = profile.get("on_camera", {}).get("who", []) if isinstance(profile.get("on_camera"), dict) else []
     vo = profile.get("human_voiceover", {}).get("who", "") if isinstance(profile.get("human_voiceover"), dict) else ""
     lines = [

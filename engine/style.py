@@ -1,10 +1,14 @@
 """The reference board and the style pick at checkpoint 3b.
 
 The board (RUN/proposals/cp3b.json) has two kinds of option:
-- Primary styles (group "primary"): eight to 12 options, each a blend of
-  videos from the research, described closely enough for the AI to copy.
+- Primary styles (group "primary"): eight to 12 options. Each is ONE real video
+  from the research that Claude has watched, with its shots measured
+  ("shots", from `engine watch`). VideoClaw remakes the picked one shot for
+  shot: same shot count, lengths, framing, and caption position. Only the
+  brand, product, and words change. One video, not a blend, so nothing is guessed.
 - Element picks (group = an element in ELEMENTS): videos that are strong on
-  one thing, such as the hook or the captions. Optional, up to one per element.
+  one thing, such as the captions. Optional, at most MAX_ELEMENTS in total.
+  They change that one element inside the source's shots, never the shots.
 
 After the decision, `python -m engine style RUN` writes RUN/style.json, which
 the VideoClaw brief uses.
@@ -24,7 +28,21 @@ ELEMENTS = {
     "sound": "Music and sound",
 }
 MIN_PRIMARY = 8
-PRIMARY_FIELDS = ("blend", "look", "copy_closely")
+MAX_ELEMENTS = 2
+PRIMARY_FIELDS = ("look", "copy_closely")
+SHOT_FIELDS = ("at", "len", "framing", "screen")
+
+
+def check_shots(shots) -> list:
+    """A primary style's shots must come from watching it: measured times and what's in each shot."""
+    if not shots or len(shots) < 2:
+        return ["needs its shot list from `python -m engine watch` (shots.json), filled in. At least two shots."]
+    problems = []
+    for i, sh in enumerate(shots, start=1):
+        missing = [k for k in SHOT_FIELDS if sh.get(k) in (None, "")]
+        if missing:
+            problems.append(f"shot {i} is missing {', '.join(missing)}.")
+    return problems
 
 
 def check_board(proposal: dict) -> list:
@@ -39,8 +57,9 @@ def check_board(proposal: dict) -> list:
         for k in PRIMARY_FIELDS:
             if not f.get(k):
                 problems.append(f"{o.get('id')}: primary style needs '{k}'.")
-        if len(o.get("sources", [])) < 2:
-            problems.append(f"{o.get('id')}: a primary style blends at least two videos. List them in 'sources'.")
+        if len(o.get("sources", [])) != 1:
+            problems.append(f"{o.get('id')}: a primary style is exactly one source video, so VideoClaw copies it closely. Move other videos to element picks.")
+        problems += [f"{o.get('id')}: {x}" for x in check_shots(o.get("shots"))]
     groups = {o.get("group") for o in options if o.get("group") != "primary"}
     unknown = groups - set(ELEMENTS)
     if unknown:
@@ -70,11 +89,15 @@ def resolve(proposal: dict, picks: list) -> dict:
             continue
         if g in seen:
             raise ValueError(f"Pick at most one video for {ELEMENTS.get(g, g)}.")
+        if len(seen) >= MAX_ELEMENTS:
+            raise ValueError(f"Pick at most {MAX_ELEMENTS} element borrows, so the video stays close to its source.")
         seen.add(g)
         elements.append({"element": g, "label": ELEMENTS.get(g, g), "title": o.get("title", ""),
                          "sources": o.get("sources", []), "take": o.get("fields", {}).get("take", o.get("why", ""))})
     p = primary[0]
-    return {"primary": {"id": p["id"], "title": p.get("title", ""), "sources": p.get("sources", []), **p.get("fields", {})},
+    return {"primary": {"id": p["id"], "title": p.get("title", ""), "sources": p.get("sources", []),
+                        "seconds": round(sum(float(x.get("len") or 0) for x in p.get("shots", [])), 2),
+                        "shots": p.get("shots", []), **p.get("fields", {})},
             "elements": elements}
 
 

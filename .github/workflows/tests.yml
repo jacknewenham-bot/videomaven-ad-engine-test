@@ -12,3 +12,4 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
       - run: ./examples/demo.sh
+      - run: MAKER=film ./examples/demo.sh

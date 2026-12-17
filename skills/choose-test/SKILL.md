@@ -33,11 +33,12 @@ Use the `reference-board` skill: eight to 12 primary styles to pick one from, pl
 Fill `RUN/brief.json` from `templates/brief.json`:
 - **Concept:** the one picked, with avatar, awareness, desire, format, and messenger
 - **Offer:** what this ad promotes, from kickoff
-- **Style:** read from `RUN/style.json`: the one primary style the AI copies closely, and any borrowed elements
+- **Style:** read from `RUN/style.json`: the one source video VideoClaw remakes, its measured shots, and any borrowed elements
+- **Remake map (`remake`):** one row per shot of the source video, in order. For each: what our version shows, its on-screen text, and the line said. The script's lines go into these shots, so timing and framing come from the source and nothing is guessed. If the script has more lines than the source has shots, cut lines, don't add shots.
 - **Script wording:** the hook and the key lines, in buyer words, plus the call to action
 - **Skill to apply:** `meta-ad-concepts` if the concept still needs shaping, or `meta-ad-copy` if it's set and needs the script and copy written
 - Proof to show, production notes, and target length
 
-Then `python -m engine brief RUN RUN/brief.json`. It refuses a brief with more than one concept or primary style, two picks for one element, or a missing hook. Give the user `RUN/videoclaw-brief.md`: that's the hand-off.
+Then `python -m engine brief RUN RUN/brief.json`. It refuses a brief with more than one concept or primary style, two picks for one element, a missing hook, or a remake map that doesn't have one row per source shot. When VideoClaw makes the video, the brief says nothing is filmed. Give the user `RUN/videoclaw-brief.md`: that's the hand-off.
 
 More concepts can be tested later by running this stage again.

@@ -1,0 +1,54 @@
+{
+  "headline": "VideoClaw remade S1 shot for shot: four shots, 15 seconds, same cuts.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Remake map",
+        "Brand assets"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "VideoClaw generated each shot to the source's timing"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "cuts/C1-videoclaw.mp4"
+      ]
+    }
+  ],
+  "table": {
+    "title": "Source vs ours",
+    "columns": [
+      "Shot",
+      "Source",
+      "Ours"
+    ],
+    "rows": [
+      [
+        "1 (0 to 1.5s)",
+        "Date stamp close-up",
+        "Our bag's date stamp"
+      ],
+      [
+        "2 (1.5 to 5.5s)",
+        "Roaster at the bench",
+        "Our roaster at the bench"
+      ],
+      [
+        "3 (5.5 to 10.5s)",
+        "Beans pouring",
+        "Our beans pouring"
+      ],
+      [
+        "4 (10.5 to 15s)",
+        "Bag to camera",
+        "Our bag, first bag free"
+      ]
+    ]
+  }
+}

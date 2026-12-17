@@ -1,0 +1,44 @@
+{
+  "headline": "Logo, product shots, and roastery clips are in. Nothing to film.",
+  "flow": [
+    {
+      "label": "Went in",
+      "items": [
+        "Asked for brand files only"
+      ]
+    },
+    {
+      "label": "What happened",
+      "items": [
+        "Checked each against the remake map"
+      ]
+    },
+    {
+      "label": "Came out",
+      "items": [
+        "assets.md",
+        "4 files for VideoClaw"
+      ]
+    }
+  ],
+  "table": {
+    "columns": [
+      "Asset",
+      "For shot"
+    ],
+    "rows": [
+      [
+        "Bag with roast date",
+        "1"
+      ],
+      [
+        "Roastery clips",
+        "3"
+      ],
+      [
+        "Logo",
+        "End card"
+      ]
+    ]
+  }
+}

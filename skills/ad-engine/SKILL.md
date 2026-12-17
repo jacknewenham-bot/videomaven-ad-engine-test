@@ -59,7 +59,9 @@ The engine blocks every step past an undecided checkpoint. Never work around it.
 - **Setup check.** `python -m engine doctor`. Tell them about any WARN or FAIL in plain words, with its fallback.
 - **Start.** `python -m engine init RUN --brand "Name" --offer "The offer"` if the run doesn't exist yet.
 - **`kickoff`**: ask `templates/kickoff-questions.md` group by group. Write the answers into `RUN/brand.md`.
-- **`production`**: asked early, because it reshapes the whole plan. Ask the "What you can produce" group with yes or no choices: people on camera, voiceover, AI voice, screen recordings, screenshots, existing footage, client clips, AI visuals, statics, filming time. Save `RUN/production.json`, then run `python -m engine production RUN/production.json` and tell them in two lines what it means for the ads (for example: "No one on camera, so we'll plan screen recordings, screenshots, and text-led video"). Follow these limits in every later stage.
+- **`production`**: asked early, because it reshapes the whole plan. **Ask first: who makes the video?** VideoClaw (AI makes it from the brief, nothing to film), you film it, or both. Save it as `"maker"` in `RUN/production.json`.
+  - **VideoClaw:** ask only `python -m engine production`'s VideoClaw questions: brand assets (logo, product images, packaging, existing clips), screenshots, client clips with permission, AI voice or their own voiceover, statics. **Never ask them to shoot, film, or record anything** for the rest of the run. The record and first-cut stages drop out automatically, and the map shows them as not needed.
+  - **Film or both:** ask the filming group with yes or no choices: people on camera, voiceover, AI voice, screen recordings, screenshots, existing footage, client clips, AI visuals, statics, filming time. Save `RUN/production.json`, then run `python -m engine production RUN/production.json` and tell them in two lines what it means for the ads (for example: "No one on camera, so we'll plan screen recordings, screenshots, and text-led video"). Follow these limits in every later stage.
 
 ### Phase 2. Research
 
@@ -87,22 +89,24 @@ The engine blocks every step past an undecided checkpoint. Never work around it.
 Follow `skills/choose-test`. This phase narrows everything to one brief VideoClaw can act on.
 - **`shortlist`**: two or three candidates, with the references that fit and a draft hook.
 - **`cp3`** (must have): expert and founder pick one concept.
-- **`references`**: the `reference-board` skill builds eight to 12 primary styles, each a blend of researched videos, plus videos strong on one element (hook, script, pacing, captions, messenger, proof, call to action, sound).
-- **`cp3b`** (must have): pick one primary style for the AI to copy closely, then up to one video per element to borrow from. Writes `RUN/style.json`.
+- **`references`**: the `reference-board` skill builds eight to 12 primary styles, **each one real video Claude has watched**, with its shots measured, plus videos strong on one element (hook, script, pacing, captions, messenger, proof, call to action, sound).
+- **`cp3b`** (must have): pick the one video VideoClaw remakes shot for shot, then at most two element borrows. Writes `RUN/style.json`.
 - **`brief`**: one concept, the primary style and element picks, the script wording, and which skill to apply. `python -m engine brief RUN RUN/brief.json` writes `RUN/videoclaw-brief.md`.
 
 ### Phase 6. Scripts
 
-- **`assets`**: for the picked concept, go through `templates/asset-checklist.md` with them: what exists, and what they'll record. Save `RUN/assets.md`.
+- **`assets`** (only if they film): for the picked concept, go through `templates/asset-checklist.md` with them: what exists, and what they'll record. Save `RUN/assets.md`.
+- **`brand-assets`** (only if VideoClaw makes it): ask only for files that go into the video: logo, product images, packaging, screenshots, existing clips. Nothing to film or record. Save the list in `RUN/assets.md`.
 - **`copy`**: follow `skills/meta-ad-copy` within the production limits. Write on-camera questions first. One file per concept at `RUN/scripts/<id>.md` using `templates/script.md`.
 - **`lint`**: follow `skills/script-lint` (four Vale linters, up to three passes).
-- **`cp4`** (must have): script review before anyone films.
+- **`cp4`** (must have): script review before anything is made.
 
 ### Phase 7. Video
 
-- **`record`**: give them a shot list per approved script: the hooks to film, the questions to answer, and the screen recordings to capture. Ask them to put files in `RUN/footage/`. Pause until they confirm.
-- **`edit`**: follow `skills/video-edit`. Build a cut list per script and run `python -m engine edit RUN RUN/cuts/<id>.json`. Point them to the 9:16 and 4:5 files.
-- **`cp5`** (must have): cut review, sound off and on.
+- **`videoclaw`** (VideoClaw or both): hand `RUN/videoclaw-brief.md` to VideoClaw with the brand assets. The remake map tells it every shot: timing and framing from the source video, our screen, text, and line. Save what comes back in `RUN/cuts/`.
+- **`record`** (only if they film): give them a shot list per approved script: the hooks to film, the questions to answer, and the screen recordings to capture. Ask them to put files in `RUN/footage/`. Pause until they confirm.
+- **`edit`** (only if they film): follow `skills/video-edit`. Build a cut list per script and run `python -m engine edit RUN RUN/cuts/<id>.json`. Point them to the 9:16 and 4:5 files.
+- **`cp5`** (must have): play each video next to the source video, sound off and on. Anything that drifts from the source's shots is a fix.
 
 ### Phase 8. Launch
 

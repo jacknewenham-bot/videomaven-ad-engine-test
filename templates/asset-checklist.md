@@ -1,5 +1,7 @@
 # Asset checklist: <concept id>
 
+Use this checklist only if you film your own video. If VideoClaw makes it, the `brand-assets` stage asks only for logo, product images, packaging, screenshots, and existing clips. Nothing to film.
+
 Nothing gets invented. If an asset is missing, record it or drop the shot.
 
 | Asset | Needed for | Have it? | Where it lives | Permission | Owner to record if missing |

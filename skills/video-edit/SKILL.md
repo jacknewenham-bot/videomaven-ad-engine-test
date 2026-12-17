@@ -1,6 +1,6 @@
 ---
 name: video-edit
-description: Use after scripts are approved and real footage is filmed, to cut a captioned first draft of each ad in 9:16 and 4:5 from the script's timings.
+description: Use only when the brand films its own footage (production maker "film" or "both"), after scripts are approved and footage is in, to cut a captioned first draft of each ad in 9:16 and 4:5 from the script's timings.
 ---
 
 # First cut

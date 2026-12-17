@@ -8,7 +8,7 @@ import csv
 import html
 from pathlib import Path
 
-from .run import APPROVED, DONE, REJECTED, Run
+from .run import APPROVED, DONE, REJECTED, SKIPPED, Run
 from .stages import BY_ID as BY_ID_J, PHASES, STAGES
 
 
@@ -32,13 +32,14 @@ def next_card(run: Run) -> str:
     stage = run.next_stage()
     statuses = dict((s.id, st) for s, st in run.status())
     done = sum(1 for st in statuses.values() if st in (DONE, APPROVED))
+    total = sum(1 for st in statuses.values() if st != SKIPPED)
     if stage is None:
-        return "\n".join([RULE, "NEXT STEP", "", f"All {len(STAGES)} stages done.",
+        return "\n".join([RULE, "NEXT STEP", "", f"All {total} stages done.",
                            f"Reply \"export\" to build the final plan: python -m engine export {run.folder}", RULE])
     rejected = statuses.get(stage.id) == REJECTED
     lines = [
         RULE,
-        f"NEXT STEP  ·  {done} of {len(STAGES)} done  ·  {stage.phase}",
+        f"NEXT STEP  ·  {done} of {total} done  ·  {stage.phase}",
         "",
         f"{stage.name}" + ("  (sent back, redo it)" if rejected else ""),
         "",
@@ -73,6 +74,7 @@ h1{font:400 clamp(26px,4vw,40px)/1.1 Georgia,serif;margin:0 0 6px}
 .st.now{border:2px solid var(--teal);box-shadow:0 0 0 3px var(--tint)}
 .st.chk{border-color:var(--ink);border-width:1.5px}
 .st.rej{border-color:#b3261e}
+.st.skip{border-style:dashed;opacity:.45}.st.skip b{text-decoration:line-through}
 .st b{display:block;font-weight:600}
 .st small{display:block;color:var(--mute);margin-top:2px}
 .key{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px;font-size:13px;color:var(--mute)}
@@ -88,7 +90,9 @@ def build(run_folder) -> Path:
     statuses = dict((s.id, st) for s, st in run.status())
     nxt = run.next_stage()
     done = sum(1 for st in statuses.values() if st in (DONE, APPROVED))
-    pct = round(100 * done / len(STAGES))
+    total = sum(1 for st in statuses.values() if st != SKIPPED) or 1
+    pct = round(100 * done / total)
+    maker = {"videoclaw": "VideoClaw makes the video", "film": "You film the video", "both": "VideoClaw and your own filming"}[run.mode()]
 
     if nxt:
         you = f"<p><span class='you'>You</span> {_e(nxt.you_do)}</p>" if nxt.you_do else "<p class='mute'>Nothing needed from you. Claude handles this one.</p>"
@@ -119,6 +123,9 @@ def build(run_folder) -> Path:
                 cls.append("chk")
             if st == REJECTED:
                 cls.append("rej")
+            if st == SKIPPED:
+                items.append(f"<div class='st skip'><b>{_e(s.name)}</b><small>Not needed: {_e(maker)}</small></div>")
+                continue
             tag = "<span class='you'>You</span> " if s.you_do else ""
             out = ""
             if s.output and st in (DONE, APPROVED) and (folder / s.output.split(" ")[0]).exists():
@@ -126,7 +133,7 @@ def build(run_folder) -> Path:
             vis = folder / "visuals" / f"{s.id}.html"
             if vis.exists():
                 out += f"<small><a href='visuals/{_e(s.id)}.html'>See what happened</a></small>"
-            note = state["stages"][s.id].get("notes", "")
+            note = state["stages"].get(s.id, {}).get("notes", "")
             note_html = f"<small>Decision: {_e(note)}</small>" if note else ""
             items.append(f"<div class='{' '.join(cls)}'>{tag}<b>{_e(s.name)}</b><small>{_e(s.owner)}</small>{out}{note_html}</div>")
         cols.append(f"<div class='ph'><h2>{_e(phase)}</h2>{''.join(items)}</div>")
@@ -136,7 +143,7 @@ def build(run_folder) -> Path:
 <title>Journey: {_e(state['brand'])}</title><style>{CSS}</style></head><body><main>
 <p class="mute">Ad engine run</p><h1>{_e(state['brand'])}</h1>
 <div class="bar" role="img" aria-label="{pct}% complete"><i style="width:{pct}%"></i></div>
-<p class="mute">{done} of {len(STAGES)} stages done · {pct}% · data spend so far ${cost:.2f}</p>
+<p class="mute">{done} of {total} stages done · {_e(maker)} · {pct}% · data spend so far ${cost:.2f}</p>
 {next_html}
 <div class="key"><span><span class="you">You</span> needs you</span><span style="border-color:var(--ink)">Checkpoint: a person decides</span><span style="border:2px solid var(--teal)">Up next</span><span>&#10003; Done</span></div>
 <div class="map">{''.join(cols)}</div>

@@ -19,6 +19,11 @@ class Stage:
     what: str = ""
     you_do: str = ""  # empty means nothing needed from the user
     output: str = ""
+    only: tuple = ()  # who makes the video, from production.json "maker": empty means every mode
+
+
+FILM, VIDEOCLAW, BOTH = "film", "videoclaw", "both"
+MODES = (VIDEOCLAW, FILM, BOTH)
 
 
 STAGES = [
@@ -26,8 +31,8 @@ STAGES = [
           what="Claude asks about the brand, the offer these ads promote, customers, proof, competitors, and how you'll share ad data.",
           you_do="Answer the questions, one group at a time. About 10 minutes.",
           output="brand.md"),
-    Stage("production", "Production check: what can you film, record, or show?", "input", "you", "ad-engine", phase="1. Kickoff",
-          what="Asked up front because it reshapes the whole ad plan: can you film people, record voice, share screen recordings or screenshots, use existing footage or client clips?",
+    Stage("production", "Production check: who makes the video, and what can you show?", "input", "you", "ad-engine", phase="1. Kickoff",
+          what="Asked up front because it reshapes the whole plan. First: does VideoClaw make the video (no filming), do you film it, or both? Then only the questions that apply: brand assets and screenshots for VideoClaw, or people, voice, and footage if you film.",
           you_do="Answer the production questions. About 5 minutes.",
           output="production.json"),
     Stage("listening", "Open social listening (fuzzy)", "step", "Claude", "social-listening", phase="2. Research",
@@ -88,9 +93,13 @@ STAGES = [
     Stage("brief", "Write the VideoClaw brief", "step", "Claude", "choose-test", phase="5. Choose what to test",
           what="One brief VideoClaw can act on: one video concept, the primary style to copy, any element picks, the script wording, and which skill to apply.",
           output="videoclaw-brief.md"),
-    Stage("assets", "Gather real assets", "input", "you", "ad-engine", phase="6. Scripts",
+    Stage("assets", "Gather real assets", "input", "you", "ad-engine", phase="6. Scripts", only=(FILM, BOTH),
           what="Founder takes, client clips, screen recordings, and organic winners for each concept.",
           you_do="Fill in the asset checklist: what you have, and what you'll record.",
+          output="assets.md"),
+    Stage("brand-assets", "Share brand assets for VideoClaw", "input", "you", "ad-engine", phase="6. Scripts", only=(VIDEOCLAW,),
+          what="Only what VideoClaw puts in the video: logo, product images, packaging, screenshots, and any existing clips. Nothing to film.",
+          you_do="Drop the files in the run's assets folder. About 5 minutes.",
           output="assets.md"),
     Stage("copy", "Write hooks, scripts, and ad copy", "step", "Claude", "meta-ad-copy", phase="6. Scripts",
           what="On-camera questions, five hooks, a timed script, and five versions each of primary text, headline, and description.",
@@ -101,16 +110,19 @@ STAGES = [
     Stage("cp4", "Checkpoint 4: script review", "checkpoint", "ads expert", must_have=True, phase="6. Scripts",
           what="Which scripts are ready to film.",
           you_do="Read each script aloud and approve or send back. About 15 minutes per script."),
-    Stage("record", "Record with real people", "input", "you", "ad-engine", phase="7. Video",
+    Stage("record", "Record with real people", "input", "you", "ad-engine", phase="7. Video", only=(FILM, BOTH),
           what="Film the approved hooks and answers. Record voice in your own words.",
           you_do="Film, then put the footage and audio in the run's footage folder.",
           output="footage/"),
-    Stage("edit", "First cut", "step", "Claude", "video-edit", phase="7. Video",
+    Stage("videoclaw", "VideoClaw makes the video", "step", "VideoClaw", "choose-test", phase="7. Video", only=(VIDEOCLAW, BOTH),
+          what="VideoClaw remakes the source video shot by shot from the brief: same shot count, shot lengths, framing, and caption position, with the brand's product and approved script.",
+          output="cuts/"),
+    Stage("edit", "First cut", "step", "Claude", "video-edit", phase="7. Video", only=(FILM, BOTH),
           what="Claude cuts the footage to the script's timings, adds captions, and exports 9:16 and 4:5 versions.",
           output="cuts/"),
     Stage("cp5", "Checkpoint 5: cut review", "checkpoint", "ads expert", must_have=True, phase="7. Video",
-          what="Which cuts are ready to launch.",
-          you_do="Watch each cut with the sound off and on. Approve or list fixes."),
+          what="Which videos are ready to launch, checked side by side against the source video.",
+          you_do="Watch each video next to the source, sound off and on. Approve or list fixes."),
     Stage("launch", "Launch, one campaign per concept", "input", "you", "ad-engine", phase="8. Launch",
           what="One campaign per concept, with UGC, green screen, reply bubble, and static variations.",
           you_do="Upload the approved cuts and copy to Meta. Claude gives you names and copy."),

@@ -23,5 +23,13 @@
   "skill_reason": "Concept is set; write the script and ad copy",
   "production": "Who's on camera, voice, footage, from production.json",
   "proof": "",
-  "length": "20 seconds"
+  "length": "20 seconds",
+  "remake": [
+    {
+      "screen": "What our version shows in source shot 1",
+      "text": "On-screen text",
+      "said": "Line said"
+    }
+  ],
+  "_remake": "One row per shot of the source video, in order. Timing and framing come from the source."
 }

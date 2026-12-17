@@ -9,9 +9,11 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .stages import BY_ID, STAGES, index_of
+from .stages import BOTH, BY_ID, MODES, STAGES, index_of
 
 PENDING, DONE, APPROVED, REJECTED = "pending", "done", "approved", "rejected"
+SKIPPED = "not needed"  # the stage doesn't apply to who makes the video
+FINISHED = (DONE, APPROVED, SKIPPED)
 
 
 class GateError(RuntimeError):
@@ -50,20 +52,36 @@ class Run:
     def _save(self, state: dict) -> None:
         self.state_path.write_text(json.dumps(state, indent=2) + "\n")
 
+    def mode(self) -> str:
+        """Who makes the video: "videoclaw", "film", or "both". Before the production check, "both"."""
+        prod = self.folder / "production.json"
+        if prod.exists():
+            try:
+                maker = str(json.loads(prod.read_text()).get("maker", BOTH)).lower()
+            except ValueError:
+                maker = BOTH
+            return maker if maker in MODES else BOTH
+        return BOTH
+
+    def applies(self, stage) -> bool:
+        return not stage.only or self.mode() in stage.only
+
     def status(self) -> list:
         state = self._load()
-        return [(s, state["stages"][s.id]["status"]) for s in STAGES]
+        return [(s, state["stages"].get(s.id, {"status": PENDING})["status"] if self.applies(s) else SKIPPED) for s in STAGES]
 
     def next_stage(self):
         """The first stage that is not finished, or None when the run is complete."""
         for stage, status in self.status():
-            if status not in (DONE, APPROVED):
+            if status not in FINISHED:
                 return stage
         return None
 
     def _check_gates(self, stage_id: str, state: dict) -> None:
         for earlier in STAGES[: index_of(stage_id)]:
-            if earlier.kind == "checkpoint" and state["stages"][earlier.id]["status"] != APPROVED:
+            if not self.applies(earlier):
+                continue
+            if earlier.kind == "checkpoint" and state["stages"].get(earlier.id, {}).get("status") != APPROVED:
                 raise GateError(
                     f"'{BY_ID[stage_id].name}' is blocked: {earlier.name} has not been approved."
                 )
@@ -72,6 +90,8 @@ class Run:
         stage = BY_ID[stage_id]
         if stage.kind == "checkpoint":
             raise ValueError("Checkpoints are approved or rejected, not completed.")
+        if not self.applies(stage):
+            raise ValueError(f"'{stage.name}' isn't needed: production.json says {self.mode()} makes the video.")
         state = self._load()
         self._check_gates(stage_id, state)
         state["stages"][stage_id] = {"status": DONE, "output": output, "at": _now()}
@@ -86,7 +106,7 @@ class Run:
         state = self._load()
         self._check_gates(checkpoint_id, state)
         for earlier in STAGES[: index_of(checkpoint_id)]:
-            if earlier.kind != "checkpoint" and state["stages"][earlier.id]["status"] != DONE:
+            if self.applies(earlier) and earlier.kind != "checkpoint" and state["stages"].get(earlier.id, {}).get("status") != DONE:
                 raise GateError(f"Cannot review yet: '{earlier.name}' is not done.")
         status = APPROVED if approve else REJECTED
         picks = list(picks or [])
