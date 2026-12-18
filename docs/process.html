@@ -225,7 +225,7 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 </section>
 <section aria-label="What a checkpoint looks like">
 <h2>Every checkpoint gets a decision page</h2>
-<p class="lede">Your run opens as a local web page (one command: <code>python -m engine serve</code>). Each checkpoint is a page in four parts: what to weigh, our recommendation, the options as clickable cards with the evidence one click away, and the pick. Press Approve and it's recorded. Claude also asks in the chat with clickable choices, so you can answer there instead. Once the script is approved, a hand-off page gives three paths: make the video, tweak the script, or tweak the plan. Example below uses a fictional coffee brand.</p>
+<p class="lede">Your run opens as a local web page (one command: <code>python -m engine serve</code>). Each checkpoint is a page in four parts: what to weigh, our recommendation, the options as clickable cards with the evidence one click away, and the pick. Press Approve and it's recorded. Claude also asks in the chat with clickable choices, so you can answer there instead. Once the script is approved, a hand-off page gives three paths: make the video, tweak the script, or tweak the plan. A fourth is optional: make it pop, a short list of changes the research argues for, each with its evidence, measured against the videos watched. Example below uses a fictional coffee brand.</p>
 <div class="dp">
 <p class="q">Which one concept should VideoClaw make first?</p>
 <div class="bar"><span>C1 · Beans roasted yesterday</span><i class="r" style="width:100%"></i><span>73.6</span></div>
@@ -326,7 +326,7 @@ vale1:["What","Flags AI fingerprints: dashes, triads, clichés.","Why","Removes 
 vale2:["What","Flags filter words and told emotions.","Why","Show the change, don't say it."],
 vale3:["What","Flags hedging, puffery, and stock tics. Human voice setting.","Why","Sounds like a person talking."],
 vale4:["What","75 rules for common AI patterns.","Why","Final sweep, few false alarms.","How","All four layers: flagged lines rewritten, up to three passes."],
-cp4:["Reviewer does","Reads each script aloud, checks the first three seconds, and approves it before anything is made.","Why","Fixing a script costs minutes. Remaking a video costs days.","Time","15 minutes per script."],
+cp4:["Reviewer does","Reads each script aloud, checks the first three seconds, and approves it before anything is made. Then, optionally, asks for the pop list: hook length against the references, the beat they won on, buyer words the script skips, a second hook worth a cheap test.","Why","Fixing a script costs minutes. Remaking a video costs days.","Time","15 minutes per script."],
 vcmake:["What","VideoClaw makes the video from the brief: the source video's shots, timing, and framing, with the brand's product and the approved script.","You","Nothing to film or record.","Why","A close remake of a proven video beats a guess."],
 record:["When","Only if you film your own video. When VideoClaw makes it, this step is skipped and nobody is asked to shoot.","What","Claude gives you a shot list per script: hooks to film, questions to answer, screens to record.","Why","Real people and real voices fix \"sounds AI\" at the source.","You","Film, then drop the files in the run's footage folder."],
 cut:["When","Only if you film.","What","Claude cuts your footage to the script's timings, adds captions, and exports 9:16 and 4:5.","Why","A first cut in minutes, using only what people filmed. No AI faces or voices.","How","A cut list per script, built with ffmpeg."],
