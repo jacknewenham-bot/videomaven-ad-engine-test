@@ -1,0 +1,53 @@
+{
+  "video": "v5 screen-recorded order flow (competitor ad)",
+  "source": "https://example.com/v5",
+  "kind": "competitor ad",
+  "picked_because": "Competitor's only ad with no person on camera; 41 days live.",
+  "hook_type": "demo",
+  "hook_why": "A finger tapping through a real checkout is a promise the ad can keep: this is how easy it is.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "finger taps 'order'"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 5,
+      "note": "'never run out' text"
+    },
+    {
+      "beat": "proof",
+      "at": 5,
+      "len": 10,
+      "note": "delivery date on screen"
+    },
+    {
+      "beat": "offer",
+      "at": 10,
+      "len": 14,
+      "note": "first bag free"
+    }
+  ],
+  "strongest_beat": "proof: the delivery date is a real screen, not a claim",
+  "weakest_beat": "problem: told in text, never felt",
+  "copy": [
+    "screen first, voice second",
+    "real UI, no mockups"
+  ],
+  "dont_copy": [
+    "their checkout",
+    "their prices"
+  ],
+  "buyer_words": [
+    "ran out again",
+    "forgot to reorder"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

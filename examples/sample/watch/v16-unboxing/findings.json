@@ -1,0 +1,53 @@
+{
+  "video": "v16 unboxing, date stamp as the reveal (organic outlier)",
+  "source": "https://example.com/v16",
+  "kind": "outlier",
+  "picked_because": "Outlier: 7x median views; comments ask where to buy.",
+  "hook_type": "object to lens",
+  "hook_why": "Hands open a box toward the lens; the viewer wants to see what's inside.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "box opens to lens"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 6,
+      "note": "'ordered because mine tasted flat'"
+    },
+    {
+      "beat": "proof",
+      "at": 6,
+      "len": 13,
+      "note": "turns bag, finds the date, reacts"
+    },
+    {
+      "beat": "offer",
+      "at": 13,
+      "len": 17,
+      "note": "'code in caption'"
+    }
+  ],
+  "strongest_beat": "proof: the reaction to the date is unscripted and reads as true",
+  "weakest_beat": "offer: buried in a caption",
+  "copy": [
+    "hands and product, no face needed",
+    "the date as the reveal, not the opener"
+  ],
+  "dont_copy": [
+    "their box",
+    "their reaction"
+  ],
+  "buyer_words": [
+    "tasted flat",
+    "it says yesterday"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

@@ -1,6 +1,7 @@
 import html
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -373,6 +374,12 @@ def test_cli_style_pick_writes_style_json(tmp_path):
     run = Run(folder)
     _finish_until(run, "cp3b")
     (folder / "proposals" / "cp3b.json").write_text((SAMPLE / "proposals" / "cp3b.json").read_text(encoding="utf-8"), encoding="utf-8")
+    assert main(["style", str(folder), "--check"]) != 0  # nothing watched yet: no primary can play on the page
+    for d in (SAMPLE / "watch").iterdir():
+        (folder / "research" / "watch" / d.name).mkdir(parents=True)
+        for f in d.iterdir():
+            (folder / "research" / "watch" / d.name / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+        (folder / "research" / "watch" / d.name / "sheet.jpg").write_bytes(b"")
     assert main(["style", str(folder), "--check"]) == 0
     assert main(["decide", str(folder), "cp3b", "--approve", "--picks", "S1,S2", "--reviewer", "J", "--notes", "x"]) != 0
     assert main(["decide", str(folder), "cp3b", "--approve", "--picks", "S1,H1", "--reviewer", "J", "--notes", "closest to what we can film"]) == 0
@@ -617,7 +624,7 @@ def test_findings_gathers_watched_videos_and_gates_the_stage(tmp_path):
         for f in d.iterdir():
             (w / d.name / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
     r = findings.build(folder)
-    assert r["videos"] == 4 and r["with_findings"] == 4 and not r["incomplete"]
+    assert r["videos"] == 12 and r["with_findings"] == 12 and not r["incomplete"]
     md = (folder / "research" / "findings.md").read_text(encoding="utf-8")
     assert "hook > problem > proof > offer" in md and "object to lens" in md and "Strongest:" in md
     page = (folder / "visuals" / "findings.html").read_text(encoding="utf-8")
@@ -634,7 +641,7 @@ def test_findings_gathers_watched_videos_and_gates_the_stage(tmp_path):
     # our own cut is never a reference
     (w / "mine").mkdir()
     (w / "mine" / "cuts.json").write_text(json.dumps({"video": "cuts/C1.mp4", "ours": True, "seconds": 15}), encoding="utf-8")
-    assert findings.build(folder)["videos"] == 5
+    assert findings.build(folder)["videos"] == 13
 
 
 def test_pop_recommends_from_findings_and_brief(tmp_path):
@@ -662,3 +669,45 @@ def test_pop_recommends_from_findings_and_brief(tmp_path):
     from engine import handoff
     handoff.build(folder)
     assert "Make it pop" in (folder / "handoff.html").read_text(encoding="utf-8")
+
+
+def test_watched_videos_play_on_the_pages(tmp_path):
+    """watch keeps the file; findings, gallery, and review pages embed a player; the server streams ranges."""
+    import shutil
+    from engine import gallery, media, review_page, watch
+    if not shutil.which("ffmpeg"):
+        return
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    src = tmp_path / "ref.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=180x320:rate=12", "-t", "3", "-pix_fmt", "yuv420p", str(src)], check=True)
+    out = folder / "research" / "watch" / "v1"
+    watch.watch(src, out)
+    assert (out / "video.mp4").exists() and media.file_for(folder, "v1") is not None
+    (out / "findings.json").write_text(json.dumps({"video": "ref", "source": "https://x.test/ref", "kind": "outlier", "hook_type": "question", "hook_why": "asks",
+                                                   "beats": [{"beat": "hook", "at": 0, "len": 1}], "strongest_beat": "hook", "copy": ["ask"]}), encoding="utf-8")
+    assert media.find(folder, "https://x.test/ref") == "v1"
+    main(["findings", str(folder)])
+    assert "<video" in (folder / "visuals" / "findings.html").read_text(encoding="utf-8")
+    page = gallery.build(folder).read_text(encoding="utf-8")
+    assert "<video" in page and "Organic outliers" in page
+    (folder / "proposals").mkdir(exist_ok=True)
+    (folder / "proposals" / "cp3b.json").write_text(json.dumps({"checkpoint": "cp3b", "question": "q", "groups": [{"id": "primary", "label": "P", "min": 1, "max": 1, "columns": []}],
+                                                                "options": [{"id": "S1", "group": "primary", "title": "t", "why": "w", "sources": ["https://x.test/ref"], "fields": {}}]}), encoding="utf-8")
+    html = review_page.build(folder, "cp3b").read_text(encoding="utf-8")
+    assert "<video" in html and "research/watch/v1/video.mp4" in html
+    # range requests
+    import threading, urllib.request
+    from engine import serve
+    httpd = serve.make_server(folder, 0) if hasattr(serve, "make_server") else None
+    if httpd is None:
+        return
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/research/watch/v1/video.mp4", headers={"Range": "bytes=0-9"})
+        with urllib.request.urlopen(req) as r:
+            assert r.status == 206 and len(r.read()) == 10 and r.headers["Content-Range"].startswith("bytes 0-9/")
+    finally:
+        httpd.shutdown()

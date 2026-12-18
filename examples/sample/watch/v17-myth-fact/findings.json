@@ -1,0 +1,52 @@
+{
+  "video": "v17 myth vs fact text-on-screen (competitor ad)",
+  "source": "https://example.com/v17",
+  "kind": "competitor ad",
+  "picked_because": "Competitor ad, 33 days live, high comment count.",
+  "hook_type": "mistake",
+  "hook_why": "'Myth: dark roast is stronger' tells the viewer they might be wrong, and people stay to check.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "'MYTH' text card"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 7,
+      "note": "three myths, fast"
+    },
+    {
+      "beat": "proof",
+      "at": 7,
+      "len": 12,
+      "note": "'FACT' with a chart"
+    },
+    {
+      "beat": "offer",
+      "at": 12,
+      "len": 15,
+      "note": "subscribe"
+    }
+  ],
+  "strongest_beat": "hook: the correction instinct holds attention",
+  "weakest_beat": "proof: a chart with no source",
+  "copy": [
+    "myth then fact rhythm",
+    "text cards cut on the beat"
+  ],
+  "dont_copy": [
+    "their myths",
+    "their chart"
+  ],
+  "buyer_words": [
+    "I thought dark meant strong"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

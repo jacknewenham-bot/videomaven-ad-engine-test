@@ -1,0 +1,53 @@
+{
+  "video": "v19 day in the life, roast to doorstep (organic outlier)",
+  "source": "https://example.com/v19",
+  "kind": "outlier",
+  "picked_because": "Outlier: 4x median views, strongest completion rate of the pool (52%).",
+  "hook_type": "demo",
+  "hook_why": "'6am: roasting' time stamp promises a story with an end, so people watch to the doorstep.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "'6am' time stamp over the roaster"
+    },
+    {
+      "beat": "proof",
+      "at": 2,
+      "len": 12,
+      "note": "bagging, stamping, courier"
+    },
+    {
+      "beat": "problem",
+      "at": 12,
+      "len": 16,
+      "note": "'vs the shelf: months'"
+    },
+    {
+      "beat": "offer",
+      "at": 16,
+      "len": 20,
+      "note": "'at your door tomorrow'"
+    }
+  ],
+  "strongest_beat": "proof: the whole chain shown, nothing claimed",
+  "weakest_beat": "hook: a time stamp is a quiet opener for a paid placement",
+  "copy": [
+    "time stamps as structure",
+    "end on the doorstep"
+  ],
+  "dont_copy": [
+    "their roastery",
+    "their courier"
+  ],
+  "buyer_words": [
+    "at my door the next day",
+    "you can see the date"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

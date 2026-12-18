@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, findings, handoff, pop, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, findings, gallery, handoff, pop, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -89,6 +89,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("edit", help="Cut real footage into a captioned 9:16 and 4:5 first cut"); s.add_argument("folder"); s.add_argument("cutlist")
     s = sub.add_parser("serve", help="Open the run as a live local web page: click decisions, watch it update"); s.add_argument("folder"); s.add_argument("--port", type=int, default=8765); s.add_argument("--no-open", action="store_true")
     s = sub.add_parser("handoff", help="Build the what-to-do-next page (make the video, tweak the script, or tweak the plan)"); s.add_argument("folder")
+    s = sub.add_parser("videos", help="Build the video gallery: every video found and watched, with a player, plus our cuts"); s.add_argument("folder")
     s = sub.add_parser("pop", help="Optional: recommendations to make the video land harder, measured against the references plus Claude's own from RUN/pop.json"); s.add_argument("folder")
     s = sub.add_parser("findings", help="Gather what every watched video taught us: hooks, beats, what to copy, patterns across them"); s.add_argument("folder")
     s = sub.add_parser("final", help="Final review: every skill rule, the four Vale layers, the brief, and production fit, over the finished plan"); s.add_argument("folder")
@@ -215,7 +216,7 @@ def main(argv=None) -> int:
         elif a.cmd == "style":
             if a.check:
                 proposal = json.loads((Path(a.folder) / "proposals" / "cp3b.json").read_text(encoding="utf-8"))
-                problems = style.check_board(proposal)
+                problems = style.check_board(proposal, Path(a.folder))
                 primary = sum(1 for o in proposal.get("options", []) if o.get("group") == "primary")
                 elements = sorted({o.get("group") for o in proposal.get("options", []) if o.get("group") not in (None, "primary")})
                 print(f"Board: {primary} primary styles, element picks for {', '.join(elements) or 'nothing'}.")
@@ -300,6 +301,8 @@ def main(argv=None) -> int:
             print(f"Findings: {r['with_findings']} of {r['videos']} watched videos. {r['md']} and {r['html']}")
             if r["incomplete"]:
                 print("No findings yet for: " + ", ".join(r["incomplete"]) + ". Fill research/watch/<id>/findings.json for each.")
+        elif a.cmd == "videos":
+            print(f"Video gallery: {gallery.build(a.folder)}")
         elif a.cmd == "pop":
             r = pop.build(a.folder)
             print(f"Make it pop: {r['own']} from the analysis, {r['measured']} measured, {r['ok']} already right. {r['md']} and {r['html']}")

@@ -20,7 +20,7 @@ This repo turns buyer research into a full ad plan, approved scripts, and a shot
 - Concepts and scripts must pass `python -m engine rules RUN` (the meta-ad-concepts and meta-ad-copy rules). Fix every FAIL; never skip it.
 - The video copies one watched source video, shot for shot, through the remake map in the brief. Never a blend.
 - Get approval before any paid data call, and log it with `python -m engine cost`.
-- Every watched video gets findings (hook type and why, beats with times, strongest beat, what to copy) in `research/watch/<id>/findings.json`. `python -m engine findings RUN` gathers them into one page; show it and say the patterns. The evidence and references stages won't close without them.
+- Every watched video gets findings (hook type and why, beats with times, strongest beat, what to copy) in `research/watch/<id>/findings.json`. `python -m engine findings RUN` gathers them into one page; show it and say the patterns. `watch` keeps the video file with its frames, so the dashboard plays every video it found: the gallery (`visuals/videos.html`), the findings page, the reference board cards, and the stage pages (`"watch": "<id>"` in a visual's media). The evidence and references stages won't close without them.
 - Never ask the user to describe a video. Get the video itself (connector, then Claude in Chrome, then ask for the file upload) and watch it with `python -m engine watch`. See `skills/watch-video/SKILL.md`.
 - Never invent footage, people, voices, results, quotes, or reviews.
 - Keep runs in `runs/` (git ignores it). Never commit customer data.

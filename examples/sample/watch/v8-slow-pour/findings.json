@@ -1,0 +1,53 @@
+{
+  "video": "v8 slow pour, founder voiceover (organic outlier)",
+  "source": "https://example.com/v8",
+  "kind": "outlier",
+  "picked_because": "Outlier: 5x median views, top saves on the channel.",
+  "hook_type": "object to lens",
+  "hook_why": "Macro steam and a slow pour fill the frame; nothing to read, so the eye rests and stays.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 3,
+      "note": "macro pour, steam"
+    },
+    {
+      "beat": "problem",
+      "at": 3,
+      "len": 8,
+      "note": "voiceover: 'most coffee tastes like the bag'"
+    },
+    {
+      "beat": "proof",
+      "at": 8,
+      "len": 14,
+      "note": "roast date stamped on camera"
+    },
+    {
+      "beat": "offer",
+      "at": 14,
+      "len": 18,
+      "note": "soft: 'try a bag'"
+    }
+  ],
+  "strongest_beat": "proof: stamping the date on camera is the one thing a viewer can't fake",
+  "weakest_beat": "hook: slow for the feed, loses the impatient",
+  "copy": [
+    "one long macro shot to open",
+    "stamp the date on camera"
+  ],
+  "dont_copy": [
+    "their music",
+    "their pace unless the concept is premium"
+  ],
+  "buyer_words": [
+    "tastes like the bag",
+    "actually fresh"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

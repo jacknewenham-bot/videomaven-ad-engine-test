@@ -1,0 +1,53 @@
+{
+  "video": "v3 talking head with stamped-bag B-roll (competitor ad)",
+  "source": "https://example.com/v3",
+  "kind": "competitor ad",
+  "picked_because": "Competitor's longest-running ad: 94 days live. Safe shape.",
+  "hook_type": "callout",
+  "hook_why": "'Your coffee is stale' names the viewer's problem in three words before any face registers.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "'your coffee is stale' on text card"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 6,
+      "note": "talking head, supermarket shelf"
+    },
+    {
+      "beat": "proof",
+      "at": 6,
+      "len": 11,
+      "note": "B-roll of stamped bag"
+    },
+    {
+      "beat": "offer",
+      "at": 11,
+      "len": 16,
+      "note": "subscription price"
+    }
+  ],
+  "strongest_beat": "proof: B-roll cutaways keep the eye moving while the voice carries the claim",
+  "weakest_beat": "hook: a text card with no object, easy to scroll past",
+  "copy": [
+    "B-roll over every third line",
+    "bold text cards on the proof"
+  ],
+  "dont_copy": [
+    "their script",
+    "their spokesperson"
+  ],
+  "buyer_words": [
+    "stale",
+    "how long has this been sitting"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

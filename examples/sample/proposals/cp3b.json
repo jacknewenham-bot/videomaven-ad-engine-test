@@ -177,7 +177,8 @@
           "text": "First bag free",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v1-roaster-bench"
     },
     {
       "id": "S2",
@@ -237,7 +238,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v2-kitchen-split"
     },
     {
       "id": "S3",
@@ -297,7 +299,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v3-talking-head"
     },
     {
       "id": "S4",
@@ -357,7 +360,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v5-order-flow"
     },
     {
       "id": "S5",
@@ -417,7 +421,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v6-street-question"
     },
     {
       "id": "S6",
@@ -477,7 +482,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v8-slow-pour"
     },
     {
       "id": "S7",
@@ -537,7 +543,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v14-green-screen"
     },
     {
       "id": "S8",
@@ -597,7 +604,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v16-unboxing"
     },
     {
       "id": "S9",
@@ -657,7 +665,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v17-myth-fact"
     },
     {
       "id": "S10",
@@ -717,7 +726,8 @@
           "text": "Offer",
           "said": ""
         }
-      ]
+      ],
+      "watch": "v19-day-in-life"
     },
     {
       "id": "H1",
@@ -733,7 +743,8 @@
         "strong_because": "Held 41% to three seconds, top competitor ad",
         "take": "Open with a cost question to the viewer"
       },
-      "evidence": []
+      "evidence": [],
+      "watch": "v21-price-shock"
     },
     {
       "id": "H2",
@@ -749,7 +760,8 @@
         "strong_because": "Outlier, 6x channel median",
         "take": "Physical object in the first frame"
       },
-      "evidence": []
+      "evidence": [],
+      "watch": "v1-roaster-bench"
     },
     {
       "id": "H3",
@@ -781,7 +793,8 @@
         "strong_because": "Three-beat script in five of the top 10 ads",
         "take": "Three beats, one line each"
       },
-      "evidence": []
+      "evidence": [],
+      "watch": "v3-talking-head"
     },
     {
       "id": "SC2",
@@ -845,7 +858,8 @@
         "strong_because": "Readable with sound off; used by 7 of 10 winners",
         "take": "Caption style and position"
       },
-      "evidence": []
+      "evidence": [],
+      "watch": "v13-captions"
     },
     {
       "id": "CA2",
@@ -922,10 +936,11 @@
         "https://example.com/v14"
       ],
       "fields": {
-        "strong_because": "Own reviews: 'tastes like a caf\u00e9'",
+        "strong_because": "Own reviews: 'tastes like a café'",
         "take": "Real review on screen"
       },
-      "evidence": []
+      "evidence": [],
+      "watch": "v14-green-screen"
     },
     {
       "id": "CT1",
@@ -989,7 +1004,8 @@
         "strong_because": "Used by three outlier videos",
         "take": "Quiet music bed"
       },
-      "evidence": []
+      "evidence": [],
+      "watch": "v8-slow-pour"
     }
   ],
   "notes": [

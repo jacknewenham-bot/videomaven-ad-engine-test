@@ -1,5 +1,7 @@
 {
+  "video": "v21 price-shock hook (competitor ad)",
   "source": "https://example.com/v21",
+  "kind": "outlier",
   "picked_because": "Best three-second hold of any hook in the pool: 41%.",
   "hook_type": "price shock",
   "hook_why": "Two numbers side by side ($700 machine, $4 beans) make the viewer do the math themselves. Self-generated conclusions stick.",
@@ -38,6 +40,5 @@
     "hold_3s": 0.41,
     "outlier_x": null,
     "spend_days": 40
-  },
-  "video": "v21 price-shock hook (competitor ad)"
+  }
 }

@@ -26,6 +26,15 @@ cp "$S/brief.json" "$RUN/brief.json"
 cp "$S/research/competitors.md" "$RUN/research/competitors.md"
 mkdir -p "$RUN/visuals" && cp "$S"/visuals/*.json "$RUN/visuals/"
 mkdir -p "$RUN/research/watch" && cp -r "$S"/watch/* "$RUN/research/watch/"
+if command -v ffmpeg >/dev/null 2>&1; then
+  # Stand-in clips for the reference videos (a real run keeps the actual files), so every page can play them.
+  hz=300
+  for d in "$RUN"/research/watch/*/; do
+    id=$(basename "$d"); secs=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1])).get('seconds',15)))" "$d/cuts.json"); hz=$((hz+40))
+    ffmpeg -v error -y -f lavfi -i "testsrc2=size=540x960:rate=24" -f lavfi -i "sine=frequency=$hz" -t "$secs" -shortest -pix_fmt yuv420p "$d/video.mp4"
+    ffmpeg -v error -y -i "$d/video.mp4" -vf "fps=1,scale=180:-2,tile=6x4:padding=4:margin=4:color=white" -frames:v 1 -q:v 5 "$d/sheet.jpg"
+  done
+fi
 step () { $E done "$RUN" "$1" >/dev/null; echo "  done: $1"; }
 decide () { out=$($E decide "$RUN" "$1" --approve --picks "$2" --reviewer demo --notes "$3"); echo "  ${out%%$'\n'*}"; }
 

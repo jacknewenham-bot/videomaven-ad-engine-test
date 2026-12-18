@@ -1,5 +1,7 @@
 {
+  "video": "v2 kitchen split-screen taste test (competitor ad)",
   "source": "https://example.com/v2",
+  "kind": "competitor ad",
   "picked_because": "Ran 94 days in the ad library. Highest hold rate in the competitor set.",
   "hook_type": "question",
   "hook_why": "'Can you taste the difference?' puts the viewer in the chair. They stay to find out if they could.",
@@ -45,6 +47,5 @@
     "hold_3s": 0.38,
     "outlier_x": null,
     "spend_days": 94
-  },
-  "video": "v2 kitchen split-screen taste test (competitor ad)"
+  }
 }

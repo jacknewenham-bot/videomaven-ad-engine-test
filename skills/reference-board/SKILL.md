@@ -3,6 +3,8 @@ name: reference-board
 description: Use after checkpoint 3 picks a concept: build a reference board of eight to 12 real videos to copy (each watched, with its shots measured), plus videos strong on one element, so the human picks the one video VideoClaw remakes shot for shot.
 ---
 
+**Every option plays on the page.** Each primary style and element pick names a watched video: set `"watch": "<research/watch id>"` on the option (or make sure its first `sources` URL is the `source` in that video's findings.json). The decision page then shows the player in the card, so the person watches before they pick. `python -m engine style RUN --check` fails any primary without one.
+
 # Reference board
 
 The AI copies best when it has **one real video** to remake, shot for shot. Blends and descriptions leave it guessing, and guessing is what makes the output weak. This stage gives the human lots of real videos to choose from, then narrows to one.

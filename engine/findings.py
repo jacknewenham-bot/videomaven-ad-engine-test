@@ -18,7 +18,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from . import theme
+from . import media, theme
 from .run import APPROVED, DONE, SKIPPED, Run
 
 _e = theme.e
@@ -96,7 +96,8 @@ def markdown(items: list, pat: dict) -> str:
     return "\n".join(lines)
 
 
-def page(items: list, pat: dict, brand: str, progress, demo: bool) -> str:
+def page(items: list, pat: dict, brand: str, progress, demo: bool, folder=None) -> str:
+    folder = Path(folder) if folder else Path('.')
     stats = "".join(f"<div class='card stat'><b>{_e(v)}</b><span>{_e(k)}</span></div>" for k, v in [
         ("videos watched", pat["videos"]), ("with findings", pat["with_findings"]),
         ("hook length", f"{pat['hook_seconds']}s" if pat["hook_seconds"] is not None else "n/a"),
@@ -109,10 +110,10 @@ def page(items: list, pat: dict, brand: str, progress, demo: bool) -> str:
     for i in items:
         f, info = i["findings"], i["info"]
         if not i["complete"]:
-            cards.append(f"<div class='card'><span class='label'>{_e(i['id'])}</span><p class='muted' style='margin:6px 0 0'>Watched, no findings yet. Missing: {_e(', '.join(i['missing']))}</p></div>")
+            cards.append(f"<div class='card'>{media.player(folder, i['id'], 'visuals')}<span class='label'>{_e(i['id'])}</span><p class='muted' style='margin:6px 0 0'>Watched, no findings yet. Missing: {_e(', '.join(i['missing']))}</p></div>")
             continue
         beats = "".join(f"<span class='beat'><b>{_e(b.get('beat'))}</b> {_e(b.get('at', ''))}s</span>" for b in f.get("beats", []))
-        cards.append(f"<div class='card'><span class='label'>{_e(i['id'])} · {_e(info.get('seconds', ''))}s · {_e(info.get('shots', ''))} shots</span>"
+        cards.append(f"<div class='card'>{media.player(folder, i['id'], 'visuals', caption=f.get('video') or i['id'], link=f.get('source', ''))}<span class='label'>{_e(i['id'])} · {_e(info.get('seconds', ''))}s · {_e(info.get('shots', ''))} shots</span>"
                      f"<h3 style='margin:6px 0 4px'>Hook: {_e(f.get('hook_type', ''))}</h3><p>{_e(f.get('hook_why', ''))}</p>"
                      f"<div class='beats'>{beats}</div>"
                      f"<p><b>Strongest:</b> {_e(f.get('strongest_beat', ''))}<br><b>Weakest:</b> {_e(f.get('weakest_beat', ''))}</p>"
@@ -129,10 +130,11 @@ def page(items: list, pat: dict, brand: str, progress, demo: bool) -> str:
 <section><div class="section-head"><h2>By the numbers</h2></div><div class="grid c4">{stats}</div></section>
 <section><div class="section-head"><h2>Hook types that keep showing up</h2></div><div class="bars">{bars or "<p class='muted'>No findings yet.</p>"}</div></section>
 <section><div class="grid c2"><div><h2>Most common beat order</h2><ul>{orders or '<li class=muted>No findings yet.</li>'}</ul></div><div><h2>What to copy</h2><ul>{copy or '<li class=muted>No findings yet.</li>'}</ul></div></div></section>
-<section><div class="section-head"><h2>Each video</h2></div><div class="grid c2">{''.join(cards)}</div></section>
+<section><div class="section-head"><h2>Each video</h2><p class="muted">Press play. Every one was watched frame by frame; the frames sit next to each player's findings.</p></div><div class="grid c2">{''.join(cards)}</div></section>
+<section><div class="card tint next-up"><div><span class="label">All the videos</span><p class="lead" style="margin:4px 0 0">Every video this run found and watched, grouped by where it came from, is on one page.</p></div><div><a class="btn" href="videos.html">Open the video gallery</a></div></div></section>
 <section><div class="card tint next-up"><div><span class="label">Feeds into</span><p class="lead" style="margin:4px 0 0">The reference board (one video to copy, chosen from these) and the script's hook and beat order.</p></div><div><a class="btn" href="../journey.html">Back to the journey</a></div></div></section>
 </div>"""
-    extra = ".beats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.beat{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}.beat b{text-transform:capitalize}"
+    extra = media.CSS + ".beats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.beat{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}.beat b{text-transform:capitalize}"
     return theme.page("What the videos taught us", body, brand=brand, crumb="Findings", progress=progress, extra_css=extra, script=theme.BARS_SCRIPT, home="../journey.html", demo=demo)
 
 
@@ -146,6 +148,8 @@ def build(run_folder) -> dict:
     statuses = [st for _, st in run.status()]
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     (folder / "visuals").mkdir(exist_ok=True)
-    (folder / "visuals" / "findings.html").write_text(page(items, pat, run._load().get("brand", ""), progress, run.is_demo()), encoding="utf-8")
+    (folder / "visuals" / "findings.html").write_text(page(items, pat, run._load().get("brand", ""), progress, run.is_demo(), folder), encoding="utf-8")
+    from . import gallery
+    gallery.build(folder)
     return {"md": folder / "research" / "findings.md", "html": folder / "visuals" / "findings.html", "videos": pat["videos"], "with_findings": pat["with_findings"],
             "incomplete": [i["id"] for i in items if not i["complete"]]}

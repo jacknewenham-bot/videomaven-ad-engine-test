@@ -1,0 +1,53 @@
+{
+  "video": "v6 street-style 'when was this roasted?' (organic outlier)",
+  "source": "https://example.com/v6",
+  "kind": "outlier",
+  "picked_because": "Outlier: 9x the channel's median views. 38% held to 3 seconds.",
+  "hook_type": "question",
+  "hook_why": "A stranger is asked a question they can't answer; the viewer tries to answer it too.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "'when was this roasted?' to a stranger"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 6,
+      "note": "shrugs, guesses"
+    },
+    {
+      "beat": "proof",
+      "at": 6,
+      "len": 10,
+      "note": "our bag's date shown"
+    },
+    {
+      "beat": "offer",
+      "at": 10,
+      "len": 13,
+      "note": "link in bio"
+    }
+  ],
+  "strongest_beat": "hook: the stranger's blank look does the selling",
+  "weakest_beat": "offer: a 'link in bio' mumble, no reason to act",
+  "copy": [
+    "ask a question the viewer can't answer",
+    "cut to the answer on our product"
+  ],
+  "dont_copy": [
+    "strangers' faces",
+    "their location"
+  ],
+  "buyer_words": [
+    "no idea",
+    "months ago probably"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

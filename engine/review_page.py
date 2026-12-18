@@ -54,9 +54,7 @@ def _links(sources) -> str:
     for i, src in enumerate(sources or [], start=1):
         src = str(src)
         if src.startswith(("http://", "https://")):
-            out.append(f"<a href='{_e(src)}' target='_blank' rel='noopener'>Watch video {i}</a>")
-        else:
-            out.append(f"<span class='muted'>{_e(src)}</span>")
+            out.append(f"<a href='{_e(src)}' target='_blank' rel='noopener'>Original video {i}</a>")
     return "<div class='links'>" + " ".join(out) + "</div>" if out else ""
 
 
@@ -80,6 +78,7 @@ def _option(o: dict, columns: list, group: str, single: bool, top: float) -> str
             f"<input type='checkbox' name='pick' value='{_e(o.get('id'))}' data-group='{_e(group)}' data-single='{1 if single else 0}'{checked}>"
             f"<span class='box' aria-hidden='true'></span>"
             f"<span class='id'>{_e(o.get('id'))}</span>{rec}<span class='title'>{_e(o.get('title'))}</span>"
+            f"{o.get('_player', '')}"
             f"<p class='why'>{_e(o.get('why'))}</p>{score}<dl>{rows}</dl>{_links(o.get('sources'))}{risk}{details}</label>")
 
 
@@ -199,7 +198,9 @@ document.getElementById('copycmd').onclick=()=>{if(!D)return;copy('python -m eng
 document.getElementById('save').onclick=()=>{if(!D)return;const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(D,null,2));a.download=D.checkpoint+'-decision.json';a.click();};
 refresh();
 """ % json.dumps(rules)
-    return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script, home="../journey.html", demo=demo)
+    from . import media
+    return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script, home="../journey.html", demo=demo,
+                      extra_css=media.CSS + ".opt .player{margin:10px 0}.opt .player video{max-height:300px}")
 
 
 def build(run_folder, checkpoint_id: str) -> Path:
@@ -212,5 +213,8 @@ def build(run_folder, checkpoint_id: str) -> Path:
     out_dir = folder / "reviews"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{checkpoint_id}.html"
+    from . import media
+    for o in proposal.get("options", []):
+        o["_player"] = media.players_for_sources(folder, o.get("sources"), "reviews", str(o.get("watch", "")))
     out.write_text(render(proposal, run._load().get("brand", ""), progress, run.is_demo()), encoding="utf-8")
     return out

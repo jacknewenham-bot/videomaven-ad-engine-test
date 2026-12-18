@@ -44,7 +44,7 @@ Number the kickoff questions ("Question 3 of about 12") so they can see the end.
 1. **Say where we are.** One line: the stage name and what it's for. Then run.
 2. **Ask only for what this stage needs.** One question or one short group at a time, as **clickable choices** (the AskUserQuestion tool) whenever the answer is a choice: who makes the video, yes or no on each production question, which file they'll share. Never ask for something a file or their website already answers: confirm it instead.
 3. **Run the work.** One line on what's running, then run it. Before any paid data call, state the cost or cap and get approval. Log each paid call with `python -m engine cost RUN --provider P --tool T --usd X`.
-4. **Show it visually.** Write `RUN/visuals/<stage>.json` (format in `engine/visual.py`): the headline, the flow (in, what happened, out), a few numbers, a chart with the picks highlighted, the choices and why, any videos. `done` builds the page and the dashboard shows it. In the chat, give the headline, the chart or a three-line table, and the link. Never dump raw output.
+4. **Show it visually.** Write `RUN/visuals/<stage>.json` (format in `engine/visual.py`): the headline, the flow (in, what happened, out), a few numbers, a chart with the picks highlighted, the choices and why, any videos. For videos, give `"watch": "<id>"` (a watched video) or a path inside the run (`cuts/C1.mp4`) and the page plays them inline; a bare URL is only a link. Every video the research finds and watches shows up in `visuals/videos.html` (`python -m engine videos RUN`), grouped by where it came from; point to it whenever a stage watched something. `done` builds the page and the dashboard shows it. In the chat, give the headline, the chart or a three-line table, and the link. Never dump raw output.
 5. **Close the stage.** `python -m engine done RUN <stage>`.
 6. **End with the next-step block, set apart.** Every message that finishes a stage ends with this block after a blank line and a horizontal rule:
 
@@ -146,7 +146,7 @@ Follow `skills/choose-test`. This phase narrows everything to one brief VideoCla
 - **`videoclaw`** (VideoClaw or both): hand `RUN/videoclaw-brief.md` to VideoClaw with the brand assets. The remake map tells it every shot: timing and framing from the source video, our screen, text, and line. Save what comes back in `RUN/cuts/`.
 - **`record`** (only if they film): give them a shot list per approved script: the hooks to film, the questions to answer, and the screen recordings to capture. Ask them to put files in `RUN/footage/`. Pause until they confirm.
 - **`edit`** (only if they film): follow `skills/video-edit`. Build a cut list per script and run `python -m engine edit RUN RUN/cuts/<id>.json`. Point them to the 9:16 and 4:5 files.
-- **`cp5`** (must have): play each video next to the source video, sound off and on. Anything that drifts from the source's shots is a fix.
+- **`cp5`** (must have): play each video next to the source video, sound off and on. Anything that drifts from the source's shots is a fix. In `proposals/cp5.json`, each option's `sources` lists our cut's path inside the run (`cuts/C1.mp4`) and the source video's URL, so the decision page plays both side by side.
 
 ### Phase 8. Launch
 

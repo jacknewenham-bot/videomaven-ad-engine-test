@@ -1,0 +1,53 @@
+{
+  "video": "v14 green-screen founder over reviews (competitor ad)",
+  "source": "https://example.com/v14",
+  "kind": "competitor ad",
+  "picked_because": "Competitor's top spend ad by estimated days live (71).",
+  "hook_type": "callout",
+  "hook_why": "'Read this review' points at a screenshot; the viewer reads before they decide to scroll.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "'read this review' + screenshot"
+    },
+    {
+      "beat": "proof",
+      "at": 2,
+      "len": 8,
+      "note": "founder reads three reviews"
+    },
+    {
+      "beat": "problem",
+      "at": 8,
+      "len": 11,
+      "note": "'you're paying for stale'"
+    },
+    {
+      "beat": "offer",
+      "at": 11,
+      "len": 15,
+      "note": "20% off first order"
+    }
+  ],
+  "strongest_beat": "proof: real reviews read aloud, names visible",
+  "weakest_beat": "problem: arrives late, after the proof",
+  "copy": [
+    "reviews on screen while they're read",
+    "founder small, review big"
+  ],
+  "dont_copy": [
+    "their reviews",
+    "green screen if we have a real room"
+  ],
+  "buyer_words": [
+    "finally tastes like something",
+    "worth the price"
+  ],
+  "scores": {
+    "hold_3s": null,
+    "outlier_x": null,
+    "spend_days": null
+  }
+}

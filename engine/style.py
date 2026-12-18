@@ -45,9 +45,15 @@ def check_shots(shots) -> list:
     return problems
 
 
-def check_board(proposal: dict) -> list:
-    """Problems with a reference board, so it gives a real choice."""
+def check_board(proposal: dict, run_folder=None) -> list:
+    """Problems with a reference board, so it gives a real choice. With run_folder, every primary must play on the page."""
     problems = []
+    if run_folder is not None:
+        from . import media
+        for o in [o for o in proposal.get("options", []) if o.get("group") == "primary"]:
+            w = str(o.get("watch", "")) or media.find(run_folder, (o.get("sources") or [""])[0])
+            if not w or not (media.file_for(run_folder, w) or media.sheet_for(run_folder, w)):
+                problems.append(f"{o.get('id')}: no watched video to show. Watch it (python -m engine watch) and set \"watch\": \"<id>\" on the option, so the person can play it on the page.")
     options = proposal.get("options", [])
     primary = [o for o in options if o.get("group") == "primary"]
     if len(primary) < MIN_PRIMARY:

@@ -1,5 +1,7 @@
 {
+  "video": "v1 roaster at the bench (organic outlier)",
   "source": "https://example.com/v1",
+  "kind": "outlier",
   "picked_because": "Outlier: 6x the channel's median views. 41% held to 3 seconds.",
   "hook_type": "object to lens",
   "hook_why": "A physical thing (the date stamp) fills the frame before anyone speaks. The eye has a question before the ear does.",
@@ -48,6 +50,5 @@
     "hold_3s": 0.41,
     "outlier_x": 6,
     "spend_days": null
-  },
-  "video": "v1 roaster at the bench (organic outlier)"
+  }
 }

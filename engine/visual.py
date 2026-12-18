@@ -88,17 +88,25 @@ def _table(t) -> str:
     return f"{title}<div class='scroll'><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>"
 
 
-def _media(media) -> str:
+def _media(media, folder=None) -> str:
+    from . import media as md
     out = []
     for i, m in enumerate(media, start=1):
         url = str(m.get("url", ""))
+        w = str(m.get("watch", "")) or (md.find(folder, url) if folder else None)
+        if folder and w and (md.file_for(folder, w) or md.sheet_for(folder, w)):
+            out.append(md.player(folder, w, "visuals", caption=f"{m.get('label') or f'Video {i}'}: {m.get('caption', '')}", link=url))
+            continue
+        if folder and url and not url.startswith(("http://", "https://")) and (Path(folder) / url).exists():
+            out.append(md.cut_player(folder, Path(url), "visuals", caption=f"{m.get('label') or f'Video {i}'}: {m.get('caption', '')}"))
+            continue
         safe = "#" if url.strip().lower().startswith(("javascript:", "data:", "vbscript:")) else url
         out.append(f"<a class='card lift' style='display:block;text-decoration:none' href='{_e(safe)}' target='_blank' rel='noopener'>"
                    f"<span class='label'>{_e(m.get('label') or f'Video {i}')}</span><p style='margin:4px 0 0'>{_e(m.get('caption'))}</p></a>")
     return "<div class='grid c3'>" + "".join(out) + "</div>"
 
 
-def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None, demo: bool = False) -> str:
+def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None, demo: bool = False, folder=None) -> str:
     stage = BY_ID[stage_id]
     kind = "Checkpoint" if stage.kind == "checkpoint" else "Stage"
     secs = []
@@ -114,7 +122,7 @@ def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None, d
     if data.get("table"):
         secs.append("<section><div class='section-head'><h2>Detail</h2></div>" + _table(data["table"]) + "</section>")
     if data.get("media"):
-        secs.append("<section><div class='section-head'><h2>Videos</h2></div>" + _media(data["media"]) + "</section>")
+        secs.append("<section><div class='section-head'><h2>Videos</h2></div>" + _media(data["media"], folder) + "</section>")
     nxt = data.get("next")
     secs.append(f"<section><div class='card tint next-up'><div><span class='label'>Feeds into</span><p class='lead' style='margin:4px 0 0'>{_e(nxt or 'The next stage. The journey map shows it.')}</p></div>"
                 f"<div><a class='btn' href='../journey.html'>Back to the journey</a></div></div></section>")
@@ -126,7 +134,8 @@ def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None, d
   {f"<p class='lead' data-enter='3'>{_e(data['headline'])}</p>" if data.get('headline') else ''}
 </div></section>
 <div class="wrap">{''.join(secs)}</div>"""
-    return theme.page(stage.name, body, brand=brand, crumb=f"{_e(stage.phase)} · {_e(stage.name)}", progress=progress, script=theme.BARS_SCRIPT, home="../journey.html", demo=demo)
+    from . import media as md
+    return theme.page(stage.name, body, brand=brand, crumb=f"{_e(stage.phase)} · {_e(stage.name)}", progress=progress, script=theme.BARS_SCRIPT, home="../journey.html", demo=demo, extra_css=md.CSS)
 
 
 def checkpoint_data(folder: Path, cp: str) -> dict:
@@ -185,7 +194,7 @@ def build(run_folder, stage_id: str):
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     (folder / "visuals").mkdir(exist_ok=True)
     out = folder / "visuals" / f"{stage_id}.html"
-    out.write_text(render(stage_id, data, brand, progress, run.is_demo()), encoding="utf-8")
+    out.write_text(render(stage_id, data, brand, progress, run.is_demo(), folder), encoding="utf-8")
     return out
 
 

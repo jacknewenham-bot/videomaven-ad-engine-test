@@ -54,6 +54,50 @@ def make_handler(folder: Path):
             self.end_headers()
             self.wfile.write(body)
 
+        def _send_file(self, target: Path, ctype: str):
+            """Stream a file with Range support, so videos play and seek in every browser."""
+            size = target.stat().st_size
+            start, end = 0, size - 1
+            rng = self.headers.get("Range", "")
+            partial = False
+            if rng.startswith("bytes="):
+                a, _, b = rng[6:].partition("-")
+                try:
+                    if a:
+                        start = int(a)
+                        end = int(b) if b else size - 1
+                    elif b:
+                        start = max(0, size - int(b))
+                    partial = True
+                except ValueError:
+                    start, end, partial = 0, size - 1, False
+                if start >= size or start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                end = min(end, size - 1)
+            self.send_response(206 if partial else 200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(end - start + 1))
+            if partial:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            with target.open("rb") as fh:
+                fh.seek(start)
+                left = end - start + 1
+                while left > 0:
+                    chunk = fh.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    try:
+                        self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        return
+                    left -= len(chunk)
+
         def do_GET(self):
             path = unquote(urlparse(self.path).path)
             if path == "/api/version":
@@ -74,6 +118,8 @@ def make_handler(folder: Path):
             if not target.exists():
                 return self._send(404, b"Not here yet. Claude hasn't written this file.", "text/plain")
             ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+            if target.suffix.lower() in (".mp4", ".mov", ".webm", ".m4v", ".wav", ".mp3"):
+                return self._send_file(target, ctype)
             body = target.read_bytes()
             if target.suffix == ".html":
                 body = body.replace(b"</head>", LIVE.encode() + b"</head>", 1)
@@ -115,6 +161,11 @@ def make_handler(folder: Path):
                 return self._send(400, json.dumps({"error": str(ex)}).encode(), "application/json")
 
     return Handler
+
+
+def make_server(run_folder, port: int = 0):
+    """A server bound to 127.0.0.1 (port 0 picks a free one). Used by tests and by serve()."""
+    return ThreadingHTTPServer(("127.0.0.1", port), make_handler(Path(run_folder)))
 
 
 def serve(run_folder, port: int = 8765, open_browser: bool = True):

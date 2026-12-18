@@ -155,7 +155,7 @@ def build(run_folder) -> Path:
 
     findings_link = ""
     if (folder / "visuals" / "findings.html").exists():
-        findings_link = "<p class='muted' data-enter='4' style='margin-top:12px'><a href='visuals/findings.html'>What the videos taught us</a>: hooks, beats, and what to copy, across every video watched.</p>"
+        findings_link = "<p class='muted' data-enter='4' style='margin-top:12px'><a href='visuals/findings.html'>What the videos taught us</a>: hooks, beats, and what to copy, across every video watched. <a href='visuals/videos.html'>Watch them all</a>.</p>"
     done_ids = [s.id for s in STAGES if statuses[s.id] in (DONE, APPROVED) and (folder / "visuals" / f"{s.id}.html").exists()]
     last_html = ""
     if done_ids:

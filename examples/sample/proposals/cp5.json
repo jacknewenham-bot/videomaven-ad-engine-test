@@ -46,7 +46,9 @@
         "Caption position matches"
       ],
       "sources": [
-        "cuts/C1-videoclaw.mp4"
+        "cuts/C1-videoclaw.mp4",
+        "cuts/C1-9x16.mp4",
+        "https://example.com/v1"
       ]
     }
   ],
