@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
-# One-line install. Paste this in Terminal (macOS, Linux, or Git Bash on Windows):
+# One-line install and start. Paste this in Terminal (macOS, Linux, or Git Bash on Windows):
 #
 #   curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash
 #
-# It clones the repo into ~/videomaven-ad-engine-test (or updates it), runs setup, and tells you the
-# one sentence to say in Claude Code. Add a brand to start a run straight away:
-#
-#   curl -fsSL .../install.sh | bash -s -- --brand "My Brand" --offer "What the ads promote"
+# It clones the repo into ~/videomaven-ad-engine-test (or updates it), runs setup, then opens Claude Code
+# in the folder with the run already started, so the first thing you see is Claude asking for your brand.
+# Options:  --brand "My Brand" --offer "What the ads promote"   start that brand's run
+#           --no-launch                                          install only, don't open Claude Code
 set -e
 
 REPO="https://github.com/jacknewenham-bot/videomaven-ad-engine-test"
 DIR="${AD_ENGINE_DIR:-$HOME/videomaven-ad-engine-test}"
-BRAND=""; OFFER=""
+BRAND=""; OFFER=""; LAUNCH=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --brand) BRAND="$2"; shift 2;;
     --offer) OFFER="$2"; shift 2;;
     --dir) DIR="$2"; shift 2;;
+    --no-launch) LAUNCH=0; shift;;
     *) shift;;
   esac
 done
@@ -40,7 +41,7 @@ else
 fi
 
 cd "$DIR"
-./setup.sh
+./setup.sh | grep -v "^Try the demo\|^Start a brand\|^Then open the folder"
 
 SLUG=""
 if [ -n "$BRAND" ]; then
@@ -50,21 +51,29 @@ if [ -n "$BRAND" ]; then
   fi
 fi
 
-cat <<EOF
-
-============================================================
-  Installed. Two steps left, both in Terminal:
-
-  1.  cd $DIR && claude
-
-  2.  Then say to Claude Code:
-      Run the ad-engine skill for runs/${SLUG:-my-brand}
-
-  Claude asks the questions, does the work, opens your run as
-  a web page, and stops for you at each checkpoint.
-============================================================
-EOF
-
-if ! command -v claude >/dev/null 2>&1; then
-  say "Claude Code isn't installed yet. Get it here first: https://claude.com/claude-code"
+RUN_REF="runs/${SLUG:-my-brand}"
+if [ -n "$SLUG" ]; then
+  PROMPT="Run the ad-engine skill for runs/$SLUG. Start with your first message, then the first question."
+else
+  PROMPT="Start an ad-engine run. Ask me for the brand name and the offer in one question, init the run under runs/, then follow the ad-engine skill from its first message."
 fi
+
+# Open Claude Code in the folder with the run started. stdin is the curl pipe, so hand Claude the terminal.
+if [ "$LAUNCH" = 1 ] && command -v claude >/dev/null 2>&1 && ( : < /dev/tty ) 2>/dev/null; then
+  say "Setup done. Opening Claude Code in $DIR ..."
+  cd "$DIR" && exec claude "$PROMPT" < /dev/tty
+fi
+
+echo
+echo "============================================================"
+echo "  Installed in $DIR"
+if ! command -v claude >/dev/null 2>&1; then
+  echo
+  echo "  Claude Code isn't installed yet. Get it: https://claude.com/claude-code"
+  echo "  Then paste the install line again and it opens straight into your run."
+else
+  echo
+  echo "  To start:   cd $DIR && claude"
+  echo "  Then say:   Run the ad-engine skill for $RUN_REF"
+fi
+echo "============================================================"

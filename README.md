@@ -2,29 +2,27 @@
 
 Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude asks the questions, does the research, and stops for you to decide at every checkpoint. You see the whole run as a web page.
 
-## Start here (two minutes)
+## Start here (one paste)
 
 **You need:** [Claude Code](https://claude.com/claude-code), Python 3.10 or later, and git. macOS, Linux, or Windows (Git Bash).
 
-**1. Paste this in Terminal**
+Paste this in Terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash
 ```
 
-It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, and links the skills. Run it again any time to update.
+It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, links the skills, and opens Claude Code in the folder with your run started. The first thing you see is Claude asking for the brand and the offer. Then it opens your run as a web page (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops six times for you to decide.
 
-**2. Open Claude Code in the folder and say "run this"**
+Already know the brand? Add it and skip that question:
 
 ```bash
-cd ~/videomaven-ad-engine-test && claude
+curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash -s -- --brand "My Brand" --offer "What the ads promote"
 ```
 
-Then type: **run this**
+**Coming back later:** `cd ~/videomaven-ad-engine-test && claude`, then say **run this**. It picks up where you left off. Pasting the install line again also works, and updates the repo first.
 
-That's all. Claude asks for the brand and the offer, starts the dashboard (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops six times for you to decide. Stop whenever you like; next session, say "run this" again and it picks up where you left off.
-
-Prefer to do it by hand? `git clone`, `./setup.sh`, `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`, then in Claude Code: "Run the ad-engine skill for runs/my-brand."
+Prefer to do it by hand? `git clone`, `./setup.sh`, `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`, then in Claude Code: "Run the ad-engine skill for runs/my-brand." The install line with `--no-launch` does the first two steps without opening Claude Code.
 
 Want to see a finished run first? `./examples/demo.sh && python -m engine serve runs/demo` walks a fictional coffee brand through all 28 stages.
 
