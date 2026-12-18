@@ -1,59 +1,63 @@
 # WMA
 
-WMA turns buyer research into one approved ad plan and a shot-for-shot VideoClaw brief, with you deciding at seven checkpoints.
+WMA turns buyer research into one approved ad plan and a shot-for-shot VideoClaw brief. You make the call at seven checkpoints.
 
-Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude asks the questions, does the research, and stops for you to decide at every checkpoint. You see the whole run as a web page.
+It works for any brand. Claude asks the questions and does the research. Then it stops at each checkpoint so you can decide, and you follow the whole run as a web page.
 
 ## Start here (one paste)
 
-**You need:** [Claude Code](https://claude.com/claude-code), Python 3.10 or later, and git. macOS, Linux, or Windows (Git Bash).
+**You need** [Claude Code](https://claude.com/claude-code), Python 3.10 or later, and git, on macOS, Linux, or Windows (Git Bash).
 
-Paste this in Terminal:
+Paste this in Terminal.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash
 ```
 
-It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, links the skills, and opens Claude Code in the folder. Claude offers you a two-minute look at a finished example or, the recommended choice, to start your run. It then asks for your brand and the offer, opens your run as a web page (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops at seven checkpoints for you to decide, each on its own page you click through.
+The script puts the repo in `~/videomaven-ad-engine-test` and installs ffmpeg and Vale where it can. It also links the skills and opens Claude Code in the folder.
 
-Already know the brand? Add it and skip that question:
+Claude then offers two choices. Start your run (the recommended one), or take two minutes to look at a finished example first. For your run, Claude asks for your brand and the offer and opens your WMA page at http://127.0.0.1:8765. From there it asks one thing at a time and does the research. At each of the seven checkpoints you get a page to click through and decide on.
+
+Already know the brand? Add it and skip that question.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash -s -- --brand "My Brand" --offer "What the ads promote"
 ```
 
-**Using the Claude app instead of Terminal?** In the Code tab, open a folder and say "Clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test and set it up". When it finishes, open the new `videomaven-ad-engine-test` folder as your project and say **run this**.
+**Using the Claude app instead of Terminal?** In the Code tab, open a folder and say "Clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test and set it up." When it finishes, open the new `videomaven-ad-engine-test` folder as your project and say **run this**.
 
-**Coming back later:** open the folder in Claude Code and say **run this**. It picks up where you left off.
+**To come back later**, open the folder in Claude Code and say **run this**. Claude picks up where you left off and opens your page again.
 
-Prefer to do it by hand? `git clone`, `./setup.sh`, `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`, then in Claude Code: "Run the ad-engine skill for runs/my-brand." The install line with `--no-launch` does the first two steps without opening Claude Code.
+**Your WMA page** opens in your browser by itself, and its link shows up in the chat after each step, so if the page ever fails to open you can click the link or ask Claude to open it again.
+
+Prefer to do it by hand? Run `git clone` and `./setup.sh`, then `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`. In Claude Code, say "Run the ad-engine skill for runs/my-brand." The install line with `--no-launch` does the first two steps without opening Claude Code.
 
 ## What happens in a run
 
-1. **Kickoff.** The business, the offer these ads promote, and **who makes the video**: VideoClaw (nothing to film) or you. If VideoClaw, nobody ever asks you to shoot or record.
-2. **Research.** Open social listening, your customer interviews and sales calls, your own ads watched one by one, competitors' negative reviews (where they lose), your own reviews (where you win).
-3. **Strategy.** Checkpoint 1: you approve the buyers and the offer. Then layer two: search in the buyer's words, communities, competitor ads sorted for fit, outlier videos. Checkpoint 2: you spot-check the labels.
+1. **Kickoff.** Claude asks about the business, the offer these ads promote, and **who makes the video**. That's VideoClaw (nothing to film) or you. If VideoClaw makes it, nobody ever asks you to shoot or record.
+2. **Research.** Open social listening, your customer interviews and sales calls, and your own ads, one by one. Then competitors' negative reviews (where they lose) and your own reviews (where you win).
+3. **Strategy.** At checkpoint 1 you approve the buyers and the offer. Layer two follows, with searches in the buyer's words, communities, competitor ads sorted for fit, and outlier videos. At checkpoint 2 you spot-check the labels.
 4. **Concepts.** A matrix of different ad concepts, checked against the meta-ad-concepts rules.
-5. **Choose what to test.** Checkpoint 3: one concept. Then a board of 8 to 12 real videos, each watched with every shot measured. Checkpoint 3b: the one video VideoClaw copies shot for shot.
-6. **Scripts.** Hooks, script, and ad copy, checked against the meta-ad-copy rules and four Vale writing layers. Checkpoint 4: you read it aloud and approve.
-7. **Video.** The hand-off page: make the video (copy the brief into VideoClaw), tweak the script, or tweak the plan. Checkpoint 5: the result next to the source.
-8. **Launch.** One campaign per concept. Checkpoint 6: weekly results against your baseline.
+5. **Choose what to test.** At checkpoint 3 you pick one concept. Claude builds a board of 8 to 12 real videos and measures every shot. At checkpoint 3b you pick the one video VideoClaw copies shot for shot.
+6. **Scripts.** Hooks, the script, and ad copy, checked against the meta-ad-copy rules and four Vale writing layers. At checkpoint 4 you read it aloud and approve.
+7. **Video.** The hand-off page gives you four paths. Make the video (copy the brief into VideoClaw), tweak the script, tweak the plan, or make it pop. At checkpoint 5 you see the result next to the source.
+8. **Launch.** One campaign per concept. At checkpoint 6 you compare weekly results with your baseline.
 
-Before the plan is written, a final review runs every check once more over the whole thing: the skill rules, the four writing layers, the brief against the approved script, and production fit. Nothing ships while a check fails.
+Before Claude writes the plan, a final review runs the skill rules, the four writing layers, and the brief check once more over the whole thing, plus production fit. While any check fails, `export` won't write the plan.
 
-Every stage gets its own page: what went in, what happened, what came out, a chart, and the choices made and why.
+Each stage gets its own page. It shows what went in and what came out, with a chart and the reasons behind each choice.
 
-See the process, original vs proposed: open `docs/process.html` in a browser.
+To compare the original process with this one, open `docs/process.html` in a browser.
 
 ## Setup details
 
-ffmpeg is needed to watch videos and make first cuts, Vale (3.24 or later) for the writing check. `setup.sh` installs both where it can: Vale as a prebuilt binary into `~/.local/bin` on Linux and Intel Macs (Homebrew builds it from source there, which takes 20 minutes), through Homebrew on Apple Silicon. On Windows, install them from ffmpeg.org and vale.sh.
+ffmpeg lets Claude watch videos and make first cuts. Vale (3.24 or later) runs the writing check. `setup.sh` installs both where it can. On Linux and Intel Macs it puts a prebuilt Vale binary in `~/.local/bin`, because Homebrew there builds it from source in about 20 minutes. On Apple Silicon it uses Homebrew. On Windows, install them from ffmpeg.org and vale.sh.
 
 If Claude Code doesn't see the skills (it happens when a clone drops symlinks, mostly on Windows), run `python -m engine doctor --fix`. `init` does this on its own too.
 
-Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
+For full setup, which tools to connect, and what to do without them, read [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
 
-The run's pages follow videomaven.com's branding (paper, ink, mint, Figtree, a squared all-caps display face) in one system dealt with the `design-taste-frontend` skill (tasteskill). It's baked into `engine/theme.py`; install the skill itself only if you want to restyle: `./setup.sh --design`. Figtree and Bruno Ace (standing in for the site's licensed display face) ship in the repo under their OFL licenses and are embedded in every page, so the pages look the same offline.
+The pages follow videomaven.com's branding (paper and ink with pale green highlights, Figtree, and a squared all-caps display face), set up with the `design-taste-frontend` skill (tasteskill). The styles live in `engine/theme.py`. Install the skill itself only to restyle, with `./setup.sh --design`. Figtree and Bruno Ace (in place of the site's licensed display face) ship in the repo under their OFL licenses. Both are embedded in each page, which keeps the pages looking the same offline.
 
 ## The flow
 
@@ -111,110 +115,112 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 
 ## What you get
 
-- `journey.html`: the visual map of the run, rebuilt after every step (the dashboard's home page)
-- `handoff.html`: what to do next once the script is approved
-- `visuals/pop.html` (optional): how to make the video land harder, each change with its evidence
-- `visuals/<stage>.html`: a visual summary of each stage and the choices made
-- `style.json`: the one video to copy, its measured shots, and any borrowed elements, from checkpoint 3b
-- `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, the transcript, and `findings.json` (hook, beats, what worked)
-- `visuals/videos.html`: every video the run found and watched, playable in the browser, plus the cuts that came back
-- `visuals/research.html` and `research/activity.csv`: what Claude searched and scraped, source by source, with links
-- `visuals/matrix.html`: the opportunity matrix, where every angle sits and what backs it
-- `visuals/scoring.html`: how the angles were ranked, every factor for every angle
-- `visuals/scorecard.html`: each concept scored on eight criteria, with a verdict, before any video
-- `visuals/report.html` and `research/{ranking,video-reviews,cells,picks,sources}.csv`: every video's labels and why it did or didn't count, each concept's gaps, duplicates caught
-- `comments.jsonl`: every comment left on the pages, with Claude's replies
-- `research/findings.md` and `visuals/findings.html`: what the videos taught us, one video at a time and the patterns across them
-- `research/skill-rules.md`: the pass/fail table for the meta-ad-concepts and meta-ad-copy rules
-- `reviews/<checkpoint>.html`: a decision page per checkpoint
-- `research/`: primary research, the ads audit, where competitors lose, where you win, evidence, and ranked angles
-- `research/listening.md`: which groups of people talk about the problem, including new ones
-- `concepts.json`: five to 10 distinct, producible concepts
-- `videoclaw-brief.md`: the single brief VideoClaw acts on: one concept, the one video to copy with a shot-by-shot remake map, the script wording, and which skill to apply
-- `scripts/<concept>.md`: buyer words, five hooks, a script in the order of persuasion, proof, objections answered, and five versions each of primary text, headline, and description
-- `cuts/`: the video VideoClaw returns, or, if you film, captioned first cuts in 9:16 and 4:5 from your footage
-- `plan.md`: everything above in one document
+| File | What's in it |
+| --- | --- |
+| `journey.html` | The map of the run, rebuilt after each step (your WMA page's home) |
+| `handoff.html` | What to do next once the script is approved |
+| `visuals/pop.html` | Optional. How to make the video land harder, each change with its evidence |
+| `visuals/<stage>.html` | A summary of each stage and the choices made |
+| `style.json` | The one video to copy, its measured shots, and any borrowed elements, from checkpoint 3b |
+| `research/watch/<video>/` | Frames, a contact sheet, cut timings, the shot list, the transcript, and `findings.json` (hook, beats, what worked) for each video |
+| `visuals/videos.html` | Each video the run found, playable in the browser, plus the cuts that came back |
+| `visuals/research.html` and `research/activity.csv` | Each search and scrape, by source, with links |
+| `visuals/matrix.html` | The opportunity matrix, where each angle sits and what backs it |
+| `visuals/scoring.html` | The ranking of the angles, factor by factor |
+| `visuals/scorecard.html` | Each concept scored on eight criteria, with a verdict, before any video |
+| `visuals/report.html` and `research/{ranking,video-reviews,cells,picks,sources}.csv` | Each video's labels and why it did or didn't count, plus each concept's gaps and the duplicates caught |
+| `comments.jsonl` | The comments left on the pages, with Claude's replies |
+| `research/findings.md` and `visuals/findings.html` | What the videos taught us, video by video, and the patterns across them |
+| `research/skill-rules.md` | The pass or fail table for the meta-ad-concepts and meta-ad-copy rules |
+| `reviews/<checkpoint>.html` | A decision page per checkpoint |
+| `research/` | Primary research, the ads audit, where competitors lose, where you win, evidence, and ranked angles |
+| `research/listening.md` | Which groups of people talk about the problem, including new ones |
+| `concepts.json` | Five to 10 distinct concepts you can produce |
+| `videoclaw-brief.md` | The brief VideoClaw acts on, with one concept and the video to copy, with a shot-by-shot remake map, the script wording, and the skill to apply |
+| `scripts/<concept>.md` | Buyer words, five hooks, a script in the order of persuasion, proof, objections answered, and five versions each of primary text, headline, and description |
+| `cuts/` | The video VideoClaw returns or, if you film, captioned first cuts in 9:16 and 4:5 |
+| `plan.md` | All of the above in one document |
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `doctor` | Check your setup and say what's missing |
-| `init RUN --brand --offer` | Start a run, with starter files and the journey map |
-| `serve RUN` | Open the run as a live local web page: the map, every stage, and clickable checkpoints that record your decision |
-| `final RUN` | Final review of the finished plan: every skill rule, the four Vale layers, the brief, production fit. `export` runs it and refuses while anything fails |
-| `handoff RUN` | Build the what-to-do-next page: make the video, tweak the script, tweak the plan, or make it pop |
-| `pop RUN` | Optional: recommendations to make the video land harder, measured against the references plus Claude's own from `pop.json` |
-| `next RUN` | Where you are, what happens next, what you need to do |
-| `status RUN` | Every stage by phase, with where you come in |
-| `journey RUN` | Rebuild the visual map |
-| `rules RUN` | Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules. `done` won't close those stages until they pass |
-| `videos RUN` | The video gallery: every video found and watched, playable, grouped by where it came from, plus our cuts |
-| `searched RUN --source S --what W --query Q --found N` | Log a search or scrape so it shows on the research page (`--usd` logs the cost too) |
-| `research RUN` | The research activity page: every source, what it turned up, every search |
-| `score RUN` | Rank angles, every factor shown: writes `ranking.csv` and the scoring page |
-| `matrix RUN` | The opportunity matrix: buyer group x awareness with each cell's score and evidence, and format x hook for the top angles |
-| `report RUN` | The research report: ranking, reviews, cells, picks, and sources CSVs, plus the report page |
-| `scorecard RUN` | Score each concept on eight criteria before any video is made |
-| `videoreview RUN [--prompt ID]` | The ten-question structured video review: print the request, or check every review |
-| `seen RUN LINK` | Has this ad or post been watched already? Check before paying |
-| `cache RUN KIND KEY [VALUE]` | Look up or save something already paid for, such as an Atria advertiser ID |
-| `comments RUN` | Read the comments left on the pages; `--resolve ID --reply "..."` to answer |
-| `open RUN [PAGE]` | Open the dashboard in the browser (starts it if needed) |
-| `findings RUN` | What every watched video taught us: hook, beats, strongest beat, what to copy, and the patterns across them |
+| `doctor` | Checks your setup and says what's missing |
+| `init RUN --brand --offer` | Starts a run with starter files and opens your WMA page |
+| `open RUN [PAGE]` | Opens your WMA page in the browser, and starts it if needed |
+| `serve RUN` | Runs the page in this terminal until you stop it with Ctrl+C |
+| `final RUN` | Final review of the finished plan, with the skill rules, the four Vale layers, the brief, and production fit. `export` runs it and refuses while anything fails |
+| `handoff RUN` | Builds the what-to-do-next page |
+| `pop RUN` | Optional recommendations to make the video land harder, measured against the references, plus Claude's own from `pop.json` |
+| `next RUN` | Where you are, what happens next, and what you need to do |
+| `status RUN` | Each stage by phase, with where you come in |
+| `journey RUN` | Rebuilds the map |
+| `rules RUN` | Checks concepts and scripts against the meta-ad-concepts and meta-ad-copy rules. `done` won't close those stages until they pass |
+| `videos RUN` | The video gallery, grouped by where each video came from, plus our cuts |
+| `searched RUN --source S --what W --query Q --found N` | Logs a search or scrape so it shows on the research page (`--usd` logs the cost too) |
+| `research RUN` | The research activity page, with each source, what it turned up, and each search |
+| `score RUN` | Ranks angles with each factor shown, and writes `ranking.csv` and the scoring page |
+| `matrix RUN` | The opportunity matrix, buyer group by awareness, plus format by hook for the top angles |
+| `report RUN` | The research report page and its CSVs |
+| `scorecard RUN` | Scores each concept on eight criteria before any video is made |
+| `videoreview RUN [--prompt ID]` | The ten-question video review. Prints the request, or checks each review |
+| `seen RUN LINK` | Says whether an ad or post is already in the run. Check before paying |
+| `cache RUN KIND KEY [VALUE]` | Looks up or saves something already paid for, such as an Atria advertiser ID |
+| `comments RUN` | Lists the comments left on the pages. Answer one with `--resolve ID --reply "..."` |
+| `findings RUN` | What the videos taught us, with hooks, beats, the strongest beat, what to copy, and the patterns |
 | `watch VIDEO --out DIR` | Frames, a contact sheet, cut timings, and audio, so Claude watches the video itself |
-| `visual RUN STAGE` | Build a stage's visual summary from `visuals/STAGE.json` |
-| `style RUN [--check]` | Check the reference board, or write `style.json` from the checkpoint 3b picks |
-| `done RUN STAGE` | Mark a step done (blocked past undecided checkpoints) |
-| `review RUN cpN` | Build the decision page from `RUN/proposals/cpN.json` |
-| `decide RUN cpN --approve --picks C1,C4 --notes "why"` | Record a decision (or `--reject`, or a decision file) |
-| `reopen RUN STAGE` | Send a stage back |
-| `cost RUN --provider --tool --usd` | Log a paid data call |
-| `adfit competitor-ads.csv --named competitors.md` | Keep only competitor ads that fit the ICP and niche |
-| `audit ads-export.csv` | Score your own ads: winners, losers, baseline |
-| `themes reviews.csv` | Competitors' negative reviews: where they lose |
-| `themes own-reviews.csv --positive` | Your positive reviews: where you win |
-| `listen listening.csv --known ...` | Open social listening: which groups show up, which are new |
-| `spotcheck video-labels.csv` | Random sample of AI labels for the reviewer; `--score` reports accuracy |
-| `brief RUN brief.json` | Write the single VideoClaw brief |
+| `visual RUN STAGE` | Builds a stage's summary page from `visuals/STAGE.json` |
+| `style RUN [--check]` | Checks the reference board, or writes `style.json` from the checkpoint 3b picks |
+| `done RUN STAGE` | Marks a step done (blocked past undecided checkpoints) |
+| `review RUN cpN` | Builds the decision page from `RUN/proposals/cpN.json` and opens it |
+| `decide RUN cpN --approve --picks C1,C4 --notes "why"` | Records a decision (or `--reject`, or a decision file) |
+| `reopen RUN STAGE` | Sends a stage back |
+| `cost RUN --provider --tool --usd` | Logs a paid data call |
+| `adfit competitor-ads.csv --named competitors.md` | Keeps only competitor ads that fit the ICP and niche |
+| `audit ads-export.csv` | Scores your own ads and finds the best and worst against your baseline |
+| `themes reviews.csv` | Sorts competitors' negative reviews by theme |
+| `themes own-reviews.csv --positive` | Sorts your positive reviews by theme |
+| `listen listening.csv --known ...` | Shows which groups talk about the problem and which are new |
+| `spotcheck video-labels.csv` | A random sample of AI labels for the reviewer. `--score` reports accuracy |
+| `brief RUN brief.json` | Writes the VideoClaw brief |
 | `production [profile.json]` | The production questions, or the limits to give the AI |
-| `feasible concepts.json profile.json` | Flag concepts you can't produce |
-| `diversity concepts.json` | Run the concept diversity test |
-| `lint script.md` | Run the four Vale linters on a script |
-| `edit RUN cutlist.json` | Cut real footage into captioned 9:16 and 4:5 videos |
-| `export RUN` | Build `plan.md` |
+| `feasible concepts.json profile.json` | Flags concepts you can't produce |
+| `diversity concepts.json` | Runs the concept diversity test |
+| `lint script.md` | Runs the Vale writing check on a script |
+| `edit RUN cutlist.json` | Cuts real footage into captioned 9:16 and 4:5 videos |
+| `export RUN` | Builds `plan.md` |
 
 ## Skills
 
 | Skill | Use |
 | --- | --- |
 | `ad-engine` | Guides the whole WMA run, step by step |
-| `social-listening` | Layer one: open listening on Reddit and Google, no ICP filter |
-| `customer-research` | Primary research: customer interviews and sales calls (won, lost, and stalled) |
+| `social-listening` | Layer one, open listening on Reddit and Google with no ICP filter |
+| `customer-research` | Customer interviews and sales calls (won, lost, and stalled) |
 | `own-ads-audit` | Your own campaigns, videos, and performance |
-| `competitor-reviews` | Review audit: where competitors lose, where you win |
-| `opportunity-research` | Layer two, enrich known ICPs: keywords in the ICP's words (DataForSEO), Reddit, broad competitor ads sorted for ICP fit (Meta Ad Library, Atria, Gemini), outlier videos (Sandcastles), video review with spot checks, ranking |
+| `competitor-reviews` | Where competitors lose and where you win |
+| `opportunity-research` | Layer two, which enriches known ICPs with keywords in the ICP's words (DataForSEO), Reddit, competitor ads sorted for ICP fit (Meta Ad Library, Atria, Gemini), outlier videos (Sandcastles), video review with spot checks, and ranking |
 | `choose-test` | Shortlist, pick one, and write the VideoClaw brief |
-| `watch-video` | Gets the actual video (connector, Claude in Chrome, or your upload) and watches it frame by frame. Never asks you to describe one |
-| `reference-board` | Eight to 12 styles to copy, plus videos strong on one element; pick one style at checkpoint 3b |
+| `watch-video` | Gets the actual video (connector, Claude in Chrome, or your upload) and goes through it frame by frame. Never asks you to describe one |
+| `reference-board` | Eight to 12 styles to copy, plus videos strong on one element, for the pick at checkpoint 3b |
 | `meta-ad-concepts` | Building blocks and the concept matrix |
 | `meta-ad-copy` | Hooks, scripts, and ad copy |
-| `script-lint` | The four Vale linters |
+| `script-lint` | The Vale writing check, layer by layer |
 | `video-edit` | First cuts from real footage |
 | `organic-content` | Organic content from the same research |
 
 ## Writing check (Vale)
 
-Four [Vale](https://vale.sh) linters check every line people hear or read:
+[Vale](https://vale.sh) checks each line people hear or read with four linters, in this order.
 
-1. **ai-tells**, the base layer: fingerprints of AI writing
-2. **Fiction**, the storytelling layer: show it, don't tell it
-3. **Voices** with the **Human** voice, the spoken-feel layer: no hedging, puffery, or stock tics
-4. **AvoidAIWriting**, the safety net: common AI patterns, low false positives
+1. **ai-tells** is the base layer. It catches fingerprints of AI writing.
+2. **Fiction** is the storytelling layer. It asks you to show a thing instead of naming it.
+3. **Voices**, with the **Human** voice, is the spoken-feel layer. It cuts hedging, puffery, and stock tics.
+4. **AvoidAIWriting** is the safety net for common AI patterns, with few false positives.
 
 ## Sources for the Meta skills
 
-meta-ad-concepts and meta-ad-copy are built from six videos:
+meta-ad-concepts and meta-ad-copy are built from six videos.
 
 1. Sam Piliero, Alex Hormozi's Facebook Ads Strategy for 2026
 2. Mark Builds Brands, The entire Meta ads algorithm explained in 21 mins
@@ -231,7 +237,7 @@ Runs hold customer interviews and call recordings. Keep them in `runs/`, which g
 
 ## A finished example
 
-`./examples/demo.sh && python -m engine serve runs/demo` walks a made-up coffee brand through all 28 stages with every answer pre-filled, so you can see what a finished run looks like. It's a tour, not a run: it asks nothing. To do it for real, open the folder in Claude Code and say "run this".
+Run `./examples/demo.sh && python -m engine open runs/demo` to see a made-up coffee brand go through all 28 stages with each answer pre-filled. It asks you nothing. To do it for real, open the folder in Claude Code and say **run this**.
 
 ## Tests
 

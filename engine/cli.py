@@ -197,6 +197,8 @@ def main(argv=None) -> int:
             if a.stage in ("listening", "primary-research", "ads-audit", "competitors", "reviews", "own-reviews", "plan", "evidence", "rank"):
                 print(f"Research activity: {activity.page(a.folder)}")
             _show_visual(a.folder, a.stage)
+            if a.stage == "shortlist" and (Path(a.folder) / "concepts.json").exists():
+                scorecard.build(a.folder)  # links the shortlist page from the scorecard
             page = f"visuals/{a.stage}.html" if (Path(a.folder) / "visuals" / f"{a.stage}.html").exists() else "journey.html"
             _after_change(a.folder, page)
         elif a.cmd == "review":

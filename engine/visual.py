@@ -127,8 +127,10 @@ def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None, d
     if data.get("media"):
         secs.append("<section><div class='section-head'><h2>Videos</h2></div>" + _media(data["media"], folder) + "</section>")
     nxt = data.get("next")
+    dec = (f"<a class='btn' href='../reviews/{stage_id}.html'>The decision page</a>"
+           if stage.kind == "checkpoint" and folder and (Path(folder) / "reviews" / f"{stage_id}.html").exists() else "")
     secs.append(f"<section><div class='card tint next-up'><div><span class='label'>Feeds into</span><p class='lead' style='margin:4px 0 0'>{_e(nxt or 'The next stage. The journey map shows it.')}</p></div>"
-                f"<div><a class='btn' href='../journey.html'>Back to the journey</a></div></div></section>")
+                f"<div class='btn-row'>{dec}<a class='btn' href='../journey.html'>Back to the journey</a></div></div></section>")
     body = f"""
 <section class="hero"><div class="wrap">
   <div data-enter="1">{_phase_strip(stage)}</div>

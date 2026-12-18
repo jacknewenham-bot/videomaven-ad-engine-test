@@ -125,7 +125,7 @@ Everything you write in the chat, in the visuals, in proposals, and in scripts:
 
 ### Phase 2. Research
 
-- **`listening`** (layer one, fuzzy): follow `skills/social-listening`. Search Reddit and Google around the problem with no ICP filter, then show which groups of people show up, and flag the new ones.
+- **`listening`** (layer one): follow `skills/social-listening`. Search Reddit and Google around the problem with no ICP filter, then show which groups of people show up, and flag the new ones.
 
 - **`primary-research`**: follow `skills/customer-research`. If they have no interviews yet, give them `templates/interview-guide.md` and pause until they do. Ask for six sales calls: two won, two lost, and two that moved forward but didn't close.
 - **`ads-audit`**: follow `skills/own-ads-audit`. Ask how they'll share ad data, best option first. Run `python -m engine audit ...`, then show winners and losers in a small table. Skip with a note if they've never run ads.

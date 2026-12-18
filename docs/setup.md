@@ -8,7 +8,7 @@ cd videomaven-ad-engine-test
 ./setup.sh
 ```
 
-`setup.sh` checks Python 3.10+, installs Vale and ffmpeg with Homebrew if it can, syncs the four Vale linter styles, installs pytest, and runs `python -m engine doctor` (add `--fix` to repair the skill links if Claude Code can't see the skills).
+`setup.sh` checks for Python 3.10+ and installs Vale and ffmpeg with Homebrew if it can. It then syncs the Vale styles and installs pytest. Last, it runs `python -m engine doctor` (add `--fix` to repair the skill links if Claude Code can't see the skills).
 
 On Windows, use WSL, or install Python and Vale by hand and run `vale sync` and `python -m engine doctor`.
 
@@ -18,7 +18,7 @@ On Windows, use WSL, or install Python and Vale by hand and run `vale sync` and 
 python -m engine doctor
 ```
 
-It reports OK, WARN, or FAIL for each item, with what to do. WARN items have fallbacks; only FAIL items stop a run.
+It reports OK, WARN, or FAIL for each item, with what to do. WARN items have fallbacks. Only FAIL items stop a run.
 
 ## 3. Tools for the research steps
 
@@ -39,7 +39,7 @@ Connect what you have. Each skill says what to do when a tool is missing.
 ./examples/demo.sh
 ```
 
-It walks every stage with a fictional coffee brand and writes `runs/demo/plan.md` and a checkpoint page at `runs/demo/reviews/cp3.html`.
+It runs a fictional coffee brand through all 28 stages and writes `runs/demo/plan.md` and a checkpoint page at `runs/demo/reviews/cp3.html`.
 
 ## 5. Start a real brand
 
@@ -52,9 +52,9 @@ This creates `runs/my-brand/` with starter files, folders, and `journey.html`, t
 ## What you'll need from the brand
 
 - Five to eight customer interviews, or time to run them
-- Sales call recordings: two won, two lost, and two that progressed but didn't close
-- Ad data: connected account, or an Ads Manager export plus video files
+- Sales call recordings, ideally two won, two lost, and two that progressed but didn't close
+- Ad data from a connected account, or an Ads Manager export plus video files
 - Three to five direct competitors
-- Production answers, asked at kickoff: who makes the video (VideoClaw or you), then brand assets, or who's on camera and who records voice if you film
+- Production answers, asked at kickoff. First, who makes the video (VideoClaw or you). If VideoClaw, which brand assets you can share. If you film, who's on camera and who records the voice
 - Someone to make each checkpoint decision (founder and a reviewer)
 - People to film the approved scripts, only if you film your own video

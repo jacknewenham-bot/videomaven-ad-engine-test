@@ -182,6 +182,9 @@ def page(run_folder, cards: list) -> Path:
         html.append(f"<div class='card sc-card' data-comment='concept:{_e(c['id'])}' data-comment-label='Concept {_e(c['id'])}'><div class='sc-top'><div><span class='label'>{_e(c['id'])}</span>"
                     f"<h3 style='margin:4px 0 0'>{_e(c['angle'])}</h3></div><div><b>{c['total']}</b><span class='verdict {cls}'>{_e(c['verdict'])}</span></div></div>{''.join(crit)}</div>")
     legend = "".join(f"<li><b>{_e(l)}</b> ({k}): {_e(d)}</li>" for _, l, k, d in CRITERIA)
+    links = [(h, t) for h, t in (("../reviews/cp3.html", "Pick one concept (checkpoint 3)"), ("shortlist.html", "The shortlist stage"), ("matrix.html", "Opportunity matrix"))
+             if (folder / "visuals" / h).resolve().exists()]
+    more = ("<section><p class='btn-row'>" + "".join(f"<a class='btn' href='{h}'>{t}</a>" for h, t in links) + "</p></section>") if links else ""
     body = f"""
 <section class="hero"><div class="wrap">
   <div class="kicker" data-enter="1"><span class="pill teal">Concept scorecard</span><span class="pill">{len(cards)} concepts</span></div>
@@ -191,6 +194,7 @@ def page(run_folder, cards: list) -> Path:
 <div class="wrap">
 <section><div class="sc-grid">{''.join(html) or "<p class='muted'>No concepts yet.</p>"}</div></section>
 <section><div class="section-head"><h2>What each row means</h2><p class="muted">Measured rows come from the run's files. Judged rows are Claude's call, with its reason. Each is 0 to 4.</p></div><ul>{legend}</ul></section>
+{more}
 </div>"""
     out = folder / "visuals" / "scorecard.html"
     out.parent.mkdir(exist_ok=True)

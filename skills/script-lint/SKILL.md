@@ -5,7 +5,7 @@ description: Use after meta-ad-copy writes a script, and on organic captions, to
 
 # Script lint
 
-Four Vale packages, run together from `.vale.ini`:
+`.vale.ini` runs these Vale packages together, in this order.
 
 1. **ai-tells, the base layer.** Fingerprints of AI-written prose: dash habits, epigrams, abstract triads, clichés.
 2. **Fiction, the storytelling layer.** Filter words and told emotions. Show the change instead of naming it.
@@ -28,4 +28,4 @@ Install Vale 3.24.0 or later from vale.sh, then run `vale sync` in the repo root
 
 - Vale checks words, not delivery. A clean script read by an AI voice still sounds AI.
 - Story structure comes from meta-ad-copy's order of persuasion, not from the linter.
-- If a Fiction rule doesn't fit ad scripts (dialogue punctuation, for example), switch it off by name in `.vale.ini` rather than fighting it.
+- If a Fiction rule doesn't fit ad scripts, such as dialogue punctuation, switch it off by name in `.vale.ini` instead of fighting it.

@@ -393,6 +393,7 @@ def page(run_folder) -> Path:
           f"Mint: a screened video proves it. Concept IDs show where each one sits.</p><div class='fhsel'>{''.join(sel)}</div>{''.join(panes)}"
           if panes else "<p class='note'>This fills in once angles are ranked and labels.json lists formats and hooks.</p>")
     steps = "".join(f"<li><b>{i}. {_e(t)}</b><span>{_e(x)}</span></li>" for i, (t, x) in enumerate(STEPS_PLAIN, 1))
+    rank_link = "<a href='rank.html'>The rank angles stage</a>" if (folder / "visuals" / "rank.html").exists() else ""
     data_links = ("<p class='note'>The full grid, every angle crossed with every format and hook, is in cells.csv.</p><a href='../research/cells.csv' download>Download cells.csv</a>"
                   if (folder / "research" / "cells.csv").exists() else "<p class='note'>The full grid arrives with the research report.</p>")
     grid = f"""<div class="split">
@@ -406,7 +407,7 @@ def page(run_folder) -> Path:
 <div class="more">
 <details><summary>How every score is worked out{PLUS}</summary><div class="in"><ol class="steps">{steps}</ol><a href="scoring.html">How each score is built, factor by factor</a></div></details>
 <details><summary>Format x hook, for the top angles{PLUS}</summary><div class="in">{fh}</div></details>
-<details><summary>The data behind it{PLUS}</summary><div class="in">{data_links}<a href="report.html">Research report</a></div></details>
+<details><summary>The data behind it{PLUS}</summary><div class="in">{data_links}<a href="report.html">Research report</a>{rank_link}</div></details>
 </div>"""
     out = folder / "visuals" / "matrix.html"
     out.parent.mkdir(exist_ok=True)
