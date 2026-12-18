@@ -1,0 +1,32 @@
+{
+  "C1": {
+    "proof": 4,
+    "proof_why": "The roast date fills the frame and anyone can check it.",
+    "hook": 3.5,
+    "hook_why": "Date in frame by 0.5s, readable with sound off."
+  },
+  "C2": {
+    "proof": 2.5,
+    "proof_why": "A cost comparison, shown as text, not a real receipt.",
+    "hook": 3,
+    "hook_why": "Names the cafe habit in the first line."
+  },
+  "C3": {
+    "proof": 2,
+    "proof_why": "Gift reactions are staged, hard to show honestly.",
+    "hook": 2,
+    "hook_why": "A question hook on a static carousel is slow."
+  },
+  "C4": {
+    "proof": 3,
+    "proof_why": "Side-by-side bags with dates.",
+    "hook": 2.5,
+    "hook_why": "Needs a real comment to reply to."
+  },
+  "C5": {
+    "proof": 2,
+    "proof_why": "Claims a slump fix we can't show.",
+    "hook": 3,
+    "hook_why": "Callout lands, but the green screen look is overused."
+  }
+}

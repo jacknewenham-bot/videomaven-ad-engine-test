@@ -21,14 +21,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import handoff, journey, review_page, style, visual
+from . import comments, handoff, journey, review_page, style, visual
 from .run import Run
 
 LIVE = """
 <script>
 window.__ENGINE_API=true;
 (function(){let v=null;async function tick(){try{const r=await fetch('/api/version',{cache:'no-store'});const j=await r.json();
-  if(v===null)v=j.version;else if(j.version!==v){location.reload();}}catch(e){}setTimeout(tick,2500);}tick();})();
+  if(v===null)v=j.version;else if(j.version!==v){if(window.__cmBusy&&window.__cmBusy()){}else location.reload();}}catch(e){}setTimeout(tick,2500);}tick();})();
 </script>
 """
 
@@ -107,6 +107,8 @@ def make_handler(folder: Path):
                 data = {"brand": run._load().get("brand"), "next": (run.next_stage().id if run.next_stage() else None),
                         "stages": {s.id: st for s, st in run.status()}}
                 return self._send(200, json.dumps(data).encode(), "application/json")
+            if path == "/api/comments":
+                return self._send(200, json.dumps({"comments": comments.all_comments(folder)}).encode(), "application/json")
             if path in ("/", ""):
                 path = "/journey.html"
             target = (folder / path.lstrip("/")).resolve()
@@ -123,6 +125,11 @@ def make_handler(folder: Path):
             body = target.read_bytes()
             if target.suffix == ".html":
                 body = body.replace(b"</head>", LIVE.encode() + b"</head>", 1)
+                if b"</body>" in body:
+                    i = body.rfind(b"</body>")
+                    body = body[:i] + comments.UI.encode() + body[i:]
+                else:
+                    body += comments.UI.encode()
                 ctype = "text/html; charset=utf-8"
             elif target.suffix == ".md":
                 ctype = "text/plain; charset=utf-8"
@@ -130,12 +137,21 @@ def make_handler(folder: Path):
 
         def do_POST(self):
             path = urlparse(self.path).path
+            origin = self.headers.get("Origin", "")
+            if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
+                return self._send(403, json.dumps({"error": "Only this dashboard can post here."}).encode(), "application/json")
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length) if length else b"{}"
             try:
                 d = json.loads(raw or b"{}")
             except ValueError:
                 return self._send(400, json.dumps({"error": "Bad JSON"}).encode(), "application/json")
+            if path == "/api/comment":
+                try:
+                    c = comments.add(folder, d.get("page", ""), d.get("text", ""), d.get("anchor", ""), d.get("label", ""), d.get("author", ""))
+                    return self._send(200, json.dumps({"ok": True, "comment": c}).encode(), "application/json")
+                except ValueError as ex:
+                    return self._send(400, json.dumps({"error": str(ex)}).encode(), "application/json")
             if path != "/api/decide":
                 return self._send(404, json.dumps({"error": "No such action"}).encode(), "application/json")
             cp, approve = d.get("checkpoint", ""), bool(d.get("approve"))

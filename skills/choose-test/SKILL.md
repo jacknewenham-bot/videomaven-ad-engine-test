@@ -9,7 +9,9 @@ VideoClaw needs a narrow direction, not a pile of enriched data. This stage ends
 
 ## 1. Shortlist (step `shortlist`)
 
-From `RUN/concepts.json`, pick two or three candidates. Favor, in order:
+Score every concept first: `python -m engine scorecard RUN`. Six rows are measured from the run (ranked angle, buyer words, a screened reference video, can be made, distinct, fresh). Claude judges the other two, proof and hook, 0 to 4 with a one-line reason each, in `RUN/scorecard.json`; then run it again. The page (`visuals/scorecard.html`) gives each concept a total out of 100 and a verdict: 70 or more is ready for a video, 55 to 69 fix the weak rows first, below 55 don't make it yet.
+
+From the top of the scorecard, pick two or three candidates. Where totals are close, favor, in order:
 1. Closest to buying (problem or solution aware)
 2. Strongest proof the brand can actually show
 3. Fewest beliefs to shift

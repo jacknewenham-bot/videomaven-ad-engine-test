@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, dashboard, findings, gallery, handoff, pop, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, activity, cache, comments, dashboard, dedupe, findings, gallery, handoff, pop, report, scorecard, videoreview, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -39,6 +39,15 @@ def _after_change(folder) -> None:
     journey.build(folder)
     print("\n")
     print(journey.next_card(Run(folder)))
+    _open_comments(folder)
+
+
+def _open_comments(folder) -> None:
+    """Comments left on the pages come first: Claude acts on them before the next step."""
+    from . import comments as cm
+    n = len(cm.open_comments(folder))
+    if n:
+        print(f"\n{n} open comment{'s' if n != 1 else ''} on the pages. Read and act on them first: python -m engine comments {folder}")
 
 
 def _write_or_print(md: str, out: str) -> None:
@@ -67,7 +76,7 @@ def main(argv=None) -> int:
     s.add_argument("--picks", default="", help="Comma-separated option ids, e.g. C1,C4")
     s.add_argument("--reviewer", default=""); s.add_argument("--notes", default="")
     s = sub.add_parser("rules", help="Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules"); s.add_argument("folder"); s.add_argument("--script", default="")
-    s = sub.add_parser("watch", help="Watch a video file: frames, contact sheet, cuts, and audio for transcription"); s.add_argument("video"); s.add_argument("--out", required=True); s.add_argument("--every", type=float, default=1.0)
+    s = sub.add_parser("watch", help="Watch a video file: frames, contact sheet, cuts, and audio for transcription"); s.add_argument("video"); s.add_argument("--out", required=True); s.add_argument("--every", type=float, default=1.0); s.add_argument("--source", default="", help="The Ad Library link or post link, for dedupe"); s.add_argument("--force", action="store_true")
     s = sub.add_parser("visual", help="Build the visual summary page for a stage from RUN/visuals/<stage>.json"); s.add_argument("folder"); s.add_argument("stage")
     s = sub.add_parser("reopen", help="Send a stage back to pending"); s.add_argument("folder"); s.add_argument("stage")
     s = sub.add_parser("cost", help="Log a paid data call"); s.add_argument("folder")
@@ -82,7 +91,18 @@ def main(argv=None) -> int:
     s = sub.add_parser("brief", help="Build the single VideoClaw brief from brief.json"); s.add_argument("folder"); s.add_argument("json")
     s = sub.add_parser("themes", help="Group reviews into themes"); s.add_argument("csv"); s.add_argument("--out", default="")
     s.add_argument("--themes", default="", help="JSON file of {theme: [keywords]} for this category"); s.add_argument("--positive", action="store_true", help="Own reviews: keep 4 and 5 stars, find where you win")
-    s = sub.add_parser("score", help="Rank angles from a CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20); s.add_argument("--explain", action="store_true", help="Show the points behind each score")
+    s = sub.add_parser("score", help="Rank angles: a run folder (writes ranking.csv and the scoring page) or an angles CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20); s.add_argument("--explain", action="store_true", help="Show the working behind each score")
+    s = sub.add_parser("searched", help="Log a search, scrape, or pull: where, what for, the query, how many results, the link, the cost")
+    s.add_argument("folder"); s.add_argument("--source", required=True); s.add_argument("--what", required=True); s.add_argument("--query", default="")
+    s.add_argument("--found", type=int, default=0); s.add_argument("--url", default=""); s.add_argument("--usd", type=float, default=0.0)
+    s.add_argument("--provider", default=""); s.add_argument("--tool", default=""); s.add_argument("--note", default="")
+    s = sub.add_parser("research", help="Build the research activity page: every source, what it turned up, and every search"); s.add_argument("folder")
+    s = sub.add_parser("report", help="The research report: ranking, reviews, cells, picks, sources CSVs, and the report and scoring pages"); s.add_argument("folder")
+    s = sub.add_parser("scorecard", help="Score each concept on eight criteria before any video is made"); s.add_argument("folder")
+    s = sub.add_parser("videoreview", help="Check every structured video review, or print the request for one video"); s.add_argument("folder"); s.add_argument("--prompt", default="", metavar="WATCH_ID")
+    s = sub.add_parser("seen", help="Has this source (Ad Library link or ID, post link) been watched already?"); s.add_argument("folder"); s.add_argument("source")
+    s = sub.add_parser("cache", help="Look up or save something already paid for, such as an Atria advertiser ID"); s.add_argument("folder"); s.add_argument("kind", nargs="?"); s.add_argument("key", nargs="?"); s.add_argument("value", nargs="?")
+    s = sub.add_parser("comments", help="List the comments left on the dashboard pages, reply, or resolve"); s.add_argument("folder"); s.add_argument("--all", action="store_true"); s.add_argument("--reply", default=None); s.add_argument("--resolve", default=None, metavar="ID"); s.add_argument("--id", default=None)
     s = sub.add_parser("production", help="Show the production questions, or the limits for a profile"); s.add_argument("profile", nargs="?", default="")
     s = sub.add_parser("feasible", help="Check concepts against the production profile"); s.add_argument("concepts"); s.add_argument("profile")
     s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
@@ -120,6 +140,7 @@ def main(argv=None) -> int:
         elif a.cmd == "next":
             journey.build(a.folder)
             print(journey.next_card(Run(a.folder)))
+            _open_comments(a.folder)
             dashboard.ensure(a.folder, "journey.html")
         elif a.cmd == "status":
             run = Run(a.folder)
@@ -147,6 +168,12 @@ def main(argv=None) -> int:
                                      "Fill research/watch/<id>/findings.json: hook type and why, beats with times, strongest beat, what to copy. Then run this again.")
                 if r["videos"]:
                     print(f"Findings: {r['with_findings']} videos, see {r['html']}")
+                    gaps = videoreview.missing(a.folder)
+                    if gaps:
+                        raise ValueError(f"'{a.stage}' can't close: {len(gaps)} video(s) have no complete structured review ({', '.join(gaps[:4])}). "
+                                         "Write research/watch/<id>/review.json: six labels with confidence, four scores (python -m engine videoreview RUN --prompt <id>).")
+                    rr = report.build(a.folder)
+                    print(f"Report: {rr['reviews']} videos reviewed, {rr['screened']} screened, {rr['duplicates']} duplicates. See {rr['page']}")
             if a.stage == "lint":
                 import shutil as _sh
                 scripts = sorted((Path(a.folder) / "scripts").glob("*.md"))
@@ -163,6 +190,8 @@ def main(argv=None) -> int:
                     print("Vale isn't installed, so the writing check didn't run. Closing the stage anyway; install Vale and run 'python -m engine lint' on each script before launch.")
             Run(a.folder).complete(a.stage, a.output)
             print(f"Done: {a.stage}")
+            if a.stage in ("listening", "primary-research", "ads-audit", "competitors", "reviews", "own-reviews", "plan", "evidence", "rank"):
+                print(f"Research activity: {activity.page(a.folder)}")
             _show_visual(a.folder, a.stage)
             _after_change(a.folder)
             page = f"visuals/{a.stage}.html" if (Path(a.folder) / "visuals" / f"{a.stage}.html").exists() else "journey.html"
@@ -207,7 +236,7 @@ def main(argv=None) -> int:
             print("All skill rules pass." if not blocking else f"{blocking} rule(s) failing. Fix them, then run this again.")
             return 1 if blocking else 0
         elif a.cmd == "watch":
-            info = watch.watch(a.video, a.out, a.every)
+            info = watch.watch(a.video, a.out, a.every, a.source, a.force)
             print(f"Watched {a.video}: {info['seconds']}s, {info['frames']} frames, {len(info['cuts_at_s'])} cuts")
             print(f"  Contact sheet: {info['sheet']}  ({info['sheet_layout']})")
             print(f"  Audio for transcript: {info['audio'] or 'none'}")
@@ -265,12 +294,78 @@ def main(argv=None) -> int:
             tm = json.loads(Path(a.themes).read_text(encoding="utf-8")) if a.themes else (reviews.WIN_THEMES if a.positive else None)
             _write_or_print(reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive), a.out)
         elif a.cmd == "score":
-            print(f"Scoring weights: {scoring.STATUS}. Buyer evidence up to 50, complaint match 25, demand up to 25 (only with 2+ buyer mentions).")
-            for r in scoring.rank_file(a.csv)[: a.top]:
-                print(f"{r['score']:6}  {r.get('id', '')}  {r.get('avatar', '')} / {r.get('awareness', '')}  {r.get('angle', '')}")
+            src = Path(a.csv)
+            run_folder = src if src.is_dir() else None
+            if run_folder:
+                src = run_folder / "research" / "angles.csv"
+                if not src.exists():
+                    raise FileNotFoundError(f"No {src}. Build it at the rank stage (columns in skills/opportunity-research).")
+            ranked = scoring.rank_file(src)
+            print("Score = demand-weighted opportunity x awareness x desire fit x evidence boost / repeats. Untapped angles rank on demand, value, and fit.")
+            for i, r in enumerate(ranked[: a.top], 1):
+                tags = " ".join(t for t, on in (("[untapped]", r["untapped"]), ("[best for audience]", r["first_for_audience"])) if on)
+                print(f"{i:2}. {r['score']:6g}  {r['id']}  {r['audience']} / {r['awareness']} / {r.get('desire', '')}  {r.get('angle', '')} {tags}")
                 if a.explain:
-                    x = scoring.explain(r)
-                    print(f"        buyer {x['buyer']} + complaint {x['complaint']} + demand {x['demand']}{'' if x['demand_counted'] else ' (not counted: below buyer bar)'} = {x['points']} x {x['multiplier']}")
+                    print(f"      {scoring.line(r)}")
+            if run_folder:
+                scoring.write_csv(ranked, run_folder / "research" / "ranking.csv")
+                out = report.scoring_page(run_folder, ranked)
+                print(f"Wrote {run_folder / 'research' / 'ranking.csv'} and {out}")
+                dashboard.ensure(run_folder, "visuals/scoring.html", open_page=True)
+        elif a.cmd == "searched":
+            r = activity.log(a.folder, a.source, a.what, a.query, a.found, a.url, a.usd, a.note, a.provider, a.tool)
+            activity.page(a.folder)
+            journey.build(a.folder)
+            print(f"Logged: {r['source']}, {r['what']}, \"{r['query']}\", {r['found']} found" + (f", ${float(r['usd']):.2f}" if float(r['usd']) else ""))
+        elif a.cmd == "research":
+            out = activity.page(a.folder)
+            print(f"Research activity: {out}")
+            dashboard.ensure(a.folder, "visuals/research.html", open_page=True)
+        elif a.cmd == "report":
+            r = report.build(a.folder)
+            print(f"Report: {r['angles']} angles ranked, {r['reviews']} videos reviewed ({r['screened']} screened), {r['cells']} cells, {r['picks']} concepts, {r['duplicates']} duplicates caught.")
+            print(f"  {Path(a.folder) / 'research'}: ranking.csv video-reviews.csv cells.csv picks.csv sources.csv")
+            print(f"  Page: {r['page']}")
+            dashboard.ensure(a.folder, "visuals/report.html")
+        elif a.cmd == "scorecard":
+            r = scorecard.build(a.folder)
+            for c in r["cards"]:
+                weak = [k for k, (v, _) in c["rows"].items() if v < 2]
+                print(f"{c['total']:4}  {c['id']}  {c['verdict']}" + (f"  (weak: {', '.join(weak)})" if weak else "") + (f"  [judge: {', '.join(c['missing'])}]" if c["missing"] else ""))
+            print(f"Page: {r['page']}")
+            dashboard.ensure(a.folder, "visuals/scorecard.html")
+        elif a.cmd == "videoreview":
+            if a.prompt:
+                print(json.dumps(videoreview.request(a.folder, a.prompt), indent=2, ensure_ascii=False))
+            else:
+                rows = videoreview.load(a.folder)
+                out = videoreview.write_csv(a.folder)
+                bad = [r for r in rows if r["problems"]]
+                print(f"{len(rows)} videos: {sum(1 for r in rows if r['screened'])} screened, {len(rows) - len(bad)} reviewed, {len(bad)} not reviewed or incomplete.")
+                for r in bad:
+                    print(f"  {r['id']}: {'; '.join(r['problems'])}")
+                print(f"Wrote {out}")
+        elif a.cmd == "seen":
+            w = dedupe.seen(a.folder, a.source)
+            print(f"Already watched as {w}. Don't pull or review it again." if w else f"New: {dedupe.canonical(a.source)}")
+        elif a.cmd == "cache":
+            if a.kind and a.key and a.value is not None:
+                cache.put(a.folder, a.kind, a.key, a.value)
+                print(f"Saved {a.kind} {a.key} = {a.value}")
+            elif a.kind and a.key:
+                v = cache.get(a.folder, a.kind, a.key)
+                print(v if v is not None else f"Not cached. Look it up once, then: python -m engine cache {a.folder} {a.kind} \"{a.key}\" VALUE")
+            else:
+                print(json.dumps(cache.load(a.folder), indent=2, ensure_ascii=False) or "{}")
+        elif a.cmd == "comments":
+            cid = a.resolve or a.id
+            if cid:
+                comments.reply(a.folder, cid, a.reply or "", resolve=bool(a.resolve))
+                print(f"{'Resolved' if a.resolve else 'Replied to'} {cid}.")
+            elif a.reply is not None:
+                raise ValueError("Say which comment: --id ID --reply \"text\", or --resolve ID --reply \"text\".")
+            else:
+                print(comments.text_list(a.folder, a.all))
         elif a.cmd == "production":
             if a.profile:
                 print(production.limits_text(production.load(a.profile)))

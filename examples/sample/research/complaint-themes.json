@@ -1,0 +1,7 @@
+{
+  "stale beans": ["stale", "roast date", "weeks old", "flat", "old"],
+  "slow shipping": ["slow", "late", "weeks to arrive", "took three weeks", "delay"],
+  "billing problems": ["charged twice", "charged", "billing", "cancel", "refund"],
+  "support ignored": ["support", "ignored", "no reply", "emails"],
+  "price": ["expensive", "price", "overpriced", "cost"]
+}

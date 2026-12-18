@@ -118,6 +118,11 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 - `style.json`: the one video to copy, its measured shots, and any borrowed elements, from checkpoint 3b
 - `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, the transcript, and `findings.json` (hook, beats, what worked)
 - `visuals/videos.html`: every video the run found and watched, playable in the browser, plus the cuts that came back
+- `visuals/research.html` and `research/activity.csv`: what Claude searched and scraped, source by source, with links
+- `visuals/scoring.html`: how the angles were ranked, every factor for every angle
+- `visuals/scorecard.html`: each concept scored on eight criteria, with a verdict, before any video
+- `visuals/report.html` and `research/{ranking,video-reviews,cells,picks,sources}.csv`: every video's labels and why it did or didn't count, each concept's gaps, duplicates caught
+- `comments.jsonl`: every comment left on the pages, with Claude's replies
 - `research/findings.md` and `visuals/findings.html`: what the videos taught us, one video at a time and the patterns across them
 - `research/skill-rules.md`: the pass/fail table for the meta-ad-concepts and meta-ad-copy rules
 - `reviews/<checkpoint>.html`: a decision page per checkpoint
@@ -144,6 +149,16 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 | `journey RUN` | Rebuild the visual map |
 | `rules RUN` | Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules. `done` won't close those stages until they pass |
 | `videos RUN` | The video gallery: every video found and watched, playable, grouped by where it came from, plus our cuts |
+| `searched RUN --source S --what W --query Q --found N` | Log a search or scrape so it shows on the research page (`--usd` logs the cost too) |
+| `research RUN` | The research activity page: every source, what it turned up, every search |
+| `score RUN` | Rank angles, every factor shown: writes `ranking.csv` and the scoring page |
+| `report RUN` | The research report: ranking, reviews, cells, picks, and sources CSVs, plus the report page |
+| `scorecard RUN` | Score each concept on eight criteria before any video is made |
+| `videoreview RUN [--prompt ID]` | The ten-question structured video review: print the request, or check every review |
+| `seen RUN LINK` | Has this ad or post been watched already? Check before paying |
+| `cache RUN KIND KEY [VALUE]` | Look up or save something already paid for, such as an Atria advertiser ID |
+| `comments RUN` | Read the comments left on the pages; `--resolve ID --reply "..."` to answer |
+| `open RUN [PAGE]` | Open the dashboard in the browser (starts it if needed) |
 | `findings RUN` | What every watched video taught us: hook, beats, strongest beat, what to copy, and the patterns across them |
 | `watch VIDEO --out DIR` | Frames, a contact sheet, cut timings, and audio, so Claude watches the video itself |
 | `visual RUN STAGE` | Build a stage's visual summary from `visuals/STAGE.json` |
@@ -159,7 +174,6 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 | `themes own-reviews.csv --positive` | Your positive reviews: where you win |
 | `listen listening.csv --known ...` | Open social listening: which groups show up, which are new |
 | `spotcheck video-labels.csv` | Random sample of AI labels for the reviewer; `--score` reports accuracy |
-| `score angles.csv --explain` | Rank angles, showing the points (weights in progress) |
 | `brief RUN brief.json` | Write the single VideoClaw brief |
 | `production [profile.json]` | The production questions, or the limits to give the AI |
 | `feasible concepts.json profile.json` | Flag concepts you can't produce |

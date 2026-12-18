@@ -1,0 +1,45 @@
+{
+  "labels": {
+    "niche": {
+      "value": "Fresh coffee subscription",
+      "confidence": 0.8
+    },
+    "audience": {
+      "value": "Remote worker",
+      "confidence": 0.8
+    },
+    "awareness": {
+      "value": "Solution",
+      "confidence": 0.8
+    },
+    "desire": {
+      "value": "Comfortable living",
+      "confidence": 0.8
+    },
+    "format": {
+      "value": "UGC talking head",
+      "confidence": 0.8
+    },
+    "hook": {
+      "value": "Callout",
+      "confidence": 0.75
+    }
+  },
+  "scores": {
+    "opening": 3,
+    "clarity": 3,
+    "payoff": 2.5,
+    "craft": 3
+  },
+  "probes": {
+    "roast_date": 0.2,
+    "real_product": 0.8,
+    "price": 0.7,
+    "delivery": 0.3,
+    "taste_reaction": 0.6,
+    "subscription": 0.5
+  },
+  "reviewed_by": "gemini",
+  "model": "example (made up)",
+  "cost_usd": 0
+}

@@ -200,7 +200,9 @@ refresh();
 """ % json.dumps(rules)
     from . import media
     return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script, home="../journey.html", demo=demo,
-                      extra_css=media.CSS + ".opt .player{margin:10px 0}.opt .player video{max-height:300px}")
+                      extra_css=media.CSS + ".opt .player{margin:10px 0}.opt .player video{max-height:300px}"
+                      ".scorechip{margin:8px 0;display:flex;flex-direction:column;gap:2px;font-size:13px}.scorechip a{font-weight:600;color:var(--ink);text-decoration:none}"
+                      ".scorechip b{font-size:20px}.scorechip span{color:var(--muted)}")
 
 
 def build(run_folder, checkpoint_id: str) -> Path:
@@ -214,7 +216,19 @@ def build(run_folder, checkpoint_id: str) -> Path:
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{checkpoint_id}.html"
     from . import media
+    cards = {}
+    if checkpoint_id == "cp3" and (folder / "concepts.json").exists():
+        from . import scorecard
+        try:
+            cards = {c["id"]: c for c in scorecard.evaluate(folder)}
+        except Exception:
+            cards = {}
     for o in proposal.get("options", []):
         o["_player"] = media.players_for_sources(folder, o.get("sources"), "reviews", str(o.get("watch", "")))
+        c = cards.get(o.get("id"))
+        if c:
+            weak = min(c["rows"].items(), key=lambda kv: kv[1][0])
+            o["_player"] = (f"<p class='scorechip'><a href='../visuals/scorecard.html'><b>{c['total']}</b>/100 · {theme.e(c['verdict'])}</a>"
+                            f"<span>Weakest: {theme.e(weak[0])} ({theme.e(weak[1][1])})</span></p>") + o["_player"]
     out.write_text(render(proposal, run._load().get("brand", ""), progress, run.is_demo()), encoding="utf-8")
     return out

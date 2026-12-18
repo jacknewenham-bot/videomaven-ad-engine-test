@@ -18,7 +18,10 @@
       "Hook: 'Check the date on your coffee bag'",
       "Messenger: a female roaster",
       "Visual: grocery bag next to ours"
-    ]
+    ],
+    "niche": "Fresh coffee subscription",
+    "hook": "Object to lens",
+    "hook_line": "Stale before you finish the bag? Check the date."
   },
   {
     "id": "C2",
@@ -38,7 +41,10 @@
     "variations": [
       "Hook: the $6 latte math",
       "Setting: home office desk"
-    ]
+    ],
+    "niche": "Fresh coffee subscription",
+    "hook": "Callout",
+    "hook_line": "Spending a fortune at the cafe every week?"
   },
   {
     "id": "C3",
@@ -58,7 +64,9 @@
     "variations": [
       "Card order: gift box first",
       "Messenger: the gift receiver unboxing"
-    ]
+    ],
+    "niche": "Fresh coffee subscription",
+    "hook": "Question"
   },
   {
     "id": "C4",
@@ -78,7 +86,9 @@
     "variations": [
       "Reply to 'all subscriptions are the same'",
       "Static: side-by-side dates"
-    ]
+    ],
+    "niche": "Fresh coffee subscription",
+    "hook": "Mistake"
   },
   {
     "id": "C5",
@@ -98,6 +108,8 @@
     "variations": [
       "Green screen over a cafe receipt",
       "Messenger: a parent at the kitchen table"
-    ]
+    ],
+    "niche": "Fresh coffee subscription",
+    "hook": "Callout"
   }
 ]

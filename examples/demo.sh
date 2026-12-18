@@ -22,6 +22,8 @@ python3 -c "import json; p='$RUN/state.json'; d=json.load(open(p)); d['demo']=Tr
 echo "Who makes the video: $MAKER"
 cp "$S"/research/*.csv "$RUN/research/"
 cp "$S/concepts.json" "$RUN/concepts.json"
+cp "$S/research/labels.json" "$S/research/complaint-themes.json" "$RUN/research/"
+cp "$S/scorecard.json" "$RUN/scorecard.json"
 cp "$S/scripts/C1.md" "$RUN/scripts/C1.md"
 cp "$S/brief.json" "$RUN/brief.json"
 cp "$S/research/competitors.md" "$RUN/research/competitors.md"
@@ -46,13 +48,17 @@ $E production "$RUN/production.json" | head -3
 step production
 
 echo "== 2. Research"
+$E searched "$RUN" --source Reddit --what "open listening" --query "espresso tastes flat" --found 4 --url "https://www.reddit.com/search/?q=espresso+tastes+flat" >/dev/null
+$E searched "$RUN" --source Google --what "open listening" --query "coffee for the whole office" --found 2 >/dev/null
 $E listen "$RUN/research/listening.csv" --known "home espresso owner,remote worker" --out "$RUN/research/listening.md"
 step listening
 step primary-research
 $E audit "$RUN/research/ads-export.csv" --out "$RUN/research/ads-audit.md"
 step ads-audit
 step competitors
-$E themes "$RUN/research/reviews.csv" --out "$RUN/research/complaints.md"
+$E searched "$RUN" --source Trustpilot --what "competitor reviews" --query "Brand A, Brand B" --found 6 --usd 0.04 --provider treg --tool review-scraper >/dev/null
+$E searched "$RUN" --source "Trustpilot and Google" --what "your reviews" --query "Harbor Roast" --found 4 >/dev/null
+$E themes "$RUN/research/reviews.csv" --themes "$RUN/research/complaint-themes.json" --out "$RUN/research/complaints.md"
 step reviews
 $E themes "$RUN/research/own-reviews.csv" --positive --out "$RUN/research/wins.md"
 step own-reviews
@@ -63,12 +69,15 @@ cp "$S/proposals/cp1.json" "$RUN/proposals/cp1.json"; $E review "$RUN" cp1 >/dev
 decide cp1 "A1,A2" "Espresso owners and remote workers match the calls"
 step plan
 $E cost "$RUN" --provider treg --tool keyword-volume --usd 0.02 --note "demo"
+$E searched "$RUN" --source "Meta Ad Library" --what "competitor ads, by keyword" --query "fresh coffee beans subscription" --found 3 --url "https://www.facebook.com/ads/library/" >/dev/null
+$E searched "$RUN" --source DataForSEO --what "search volume" --query "4 buyer groups, 12 terms" --found 12 --usd 0.02 --provider treg --tool keyword-volume >/dev/null
+$E searched "$RUN" --source Sandcastles --what "organic outliers, 5x or more" --query "home espresso, coffee subscription" --found 6 >/dev/null
 $E adfit "$RUN/research/competitor-ads.csv" --named "$RUN/research/competitors.md" --out "$RUN/research/competitor-ads.md"
 $E spotcheck "$RUN/research/video-labels.csv" --out "$RUN/research/spotcheck.csv" --seed 1 | head -1
 step evidence
 cp "$S/proposals/cp2.json" "$RUN/proposals/cp2.json"; $E review "$RUN" cp2 >/dev/null
 decide cp2 "R1,R2,R3,R4,K1,K2" "Nine of ten labels held; stale beans first"
-$E score "$RUN/research/angles.csv" --top 2 --explain
+$E score "$RUN" --top 3 --explain
 step rank
 
 echo "== 4. Concepts"
@@ -76,6 +85,7 @@ $E feasible "$RUN/concepts.json" "$RUN/production.json" | head -3
 step concepts
 
 echo "== 5. Choose what to test"
+$E scorecard "$RUN"
 step shortlist
 cp "$S/proposals/cp3.json" "$RUN/proposals/cp3.json"
 $E review "$RUN" cp3
@@ -86,6 +96,7 @@ step references
 $E review "$RUN" cp3b
 decide cp3b "S1,CA1" "Closest to our best ad, and the captions read with sound off"
 $E brief "$RUN" "$RUN/brief.json"
+$E report "$RUN" | head -2
 step brief
 
 echo "== 6. Scripts"

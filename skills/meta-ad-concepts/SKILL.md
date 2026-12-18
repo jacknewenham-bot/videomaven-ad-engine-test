@@ -95,6 +95,8 @@ Deliver a table with one row per concept:
 
 Then for each concept, list two or three planned variations (different hooks, messengers, or visual treatments of the same idea).
 
+In the WMA repo, each concept in `RUN/concepts.json` also carries its six labels from `RUN/research/labels.json`: `niche`, `avatar` (the audience), `awareness`, `desire`, `format`, and `hook` (the hook type, one of the labels), plus `hook_line`, the first words said or shown, in buyer words. Those labels are how the report finds the videos that already match a concept and how the scorecard judges it.
+
 Targets per batch:
 - Five to 10 genuinely distinct concepts
 - At least three desires, two awareness levels, two personas, and three formats represented

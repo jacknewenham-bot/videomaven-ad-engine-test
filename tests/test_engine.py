@@ -1,6 +1,8 @@
 import html
+import csv
 import json
 import re
+import math
 import os
 import subprocess
 import sys
@@ -72,6 +74,7 @@ def test_full_run_completes_and_exports(tmp_path):
 
 def test_scoring_favors_buyer_evidence():
     base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 4, "confidence": 0.7, "demand": 50, "buyer_mentions": 0, "complaint_match": 0}
+    assert scoring.score_angle(base) > 0  # no buyers still scores
     with_buyers = dict(base, id="b", buyer_mentions=5, complaint_match=1)
     ranked = scoring.rank([base, with_buyers])
     assert ranked[0]["id"] == "b"
@@ -82,6 +85,28 @@ def test_scoring_favors_buyer_evidence():
 def test_sample_angles_rank():
     ranked = scoring.rank_file(SAMPLE / "research" / "angles.csv")
     assert ranked[0]["id"] == "A1"
+    # the untapped angle from social listening ranks in the top three with zero buyer mentions
+    a7 = next(r for r in ranked if r["id"] == "A7")
+    assert a7["untapped"] and a7["buyer_mentions"] == 0 and ranked.index(a7) < 3
+
+
+def test_scoring_formula_steps():
+    rows = [
+        {"id": "a", "audience": "big", "awareness": "problem", "desire": "d", "value": 5, "confidence": 1, "google_volume": 10000, "reddit_score": 100},
+        {"id": "b", "audience": "small", "awareness": "problem", "desire": "d", "value": 5, "confidence": 1, "google_volume": 100, "reddit_score": 0},
+    ]
+    r = {x["id"]: x for x in scoring.rank(rows)}
+    assert r["a"]["demand"] == 100 and r["a"]["opportunity"] == 100.0 and r["a"]["score"] == 100.0
+    assert r["b"]["demand"] == round(70 * math.log1p(100) / math.log1p(10000))
+    # competition: three or more advertisers takes 6% off
+    assert scoring.explain(dict(rows[0], advertisers=3), scoring.demand_by_audience(rows))["competition"] == 0.94
+    # awareness and desire fit multiply; boost tops out at 1.5; repeats divide
+    x = scoring.explain(dict(rows[0], awareness="most", desire_fit=0.5, buyer_mentions=9, complaint_match=1, prior=1), scoring.demand_by_audience(rows))
+    assert x["awareness_w"] == 0.36 and x["boost"] == 1.5 and x["score"] == round(100 * 0.36 * 0.5 * 1.5 / 2, 1)
+    # no buyer mentions is never a penalty
+    assert scoring.explain(rows[0], scoring.demand_by_audience(rows))["boost"] == 1.0
+    with pytest.raises(ValueError):
+        scoring.explain(dict(rows[0], desire_fit=2))
 
 
 def test_diversity_flags_variation_and_gaps():
@@ -332,13 +357,12 @@ def test_spotcheck_samples_and_scores(tmp_path):
     assert "needs work before you scale" in spotcheck.verdict(result)
 
 
-def test_scoring_weights_are_visible_and_demand_needs_buyer_evidence():
-    base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 5, "confidence": 1, "demand": 100, "buyer_mentions": 1, "complaint_match": 0}
-    x = scoring.explain(base)
-    assert x["demand"] == 0 and not x["demand_counted"]
-    y = scoring.explain(dict(base, buyer_mentions=2))
-    assert y["demand"] == 25 and y["buyer"] == 20
-    assert scoring.STATUS == "in progress"
+def test_demand_counts_without_buyer_evidence():
+    """Untapped angles: search and Reddit demand count even with no buyer mentions, capped at a 30% lift."""
+    base = {"id": "a", "avatar": "x", "awareness": "problem", "value": 5, "confidence": 1, "demand": 100, "buyer_mentions": 0}
+    none = dict(base, demand=0)
+    assert scoring.score_angle(base) == 100.0 and scoring.score_angle(none) == 70.0
+    assert scoring.explain(base)["untapped"]
 
 
 def test_reference_board_gives_a_real_choice_and_one_primary():
@@ -642,6 +666,8 @@ def test_findings_gathers_watched_videos_and_gates_the_stage(tmp_path):
     assert main(["done", str(folder), "evidence"]) != 0
     (w / "v99" / "findings.json").write_text(json.dumps({"hook_type": "question", "hook_why": "asks", "beats": [{"beat": "hook", "at": 0, "len": 2}],
                                                           "strongest_beat": "hook", "copy": ["the question"]}), encoding="utf-8")
+    assert main(["done", str(folder), "evidence"]) != 0  # findings alone aren't enough: the structured review is required too
+    (w / "v99" / "review.json").write_text((SAMPLE / "watch" / "v1-roaster-bench" / "review.json").read_text(encoding="utf-8"), encoding="utf-8")
     assert main(["done", str(folder), "evidence"]) == 0
     # our own cut is never a reference
     (w / "mine").mkdir()
@@ -743,3 +769,117 @@ def test_dashboard_starts_itself_and_survives(tmp_path, monkeypatch):
                 os.kill(pid, signal.SIGTERM)
             except OSError:
                 pass
+
+
+def _sample_run(tmp_path):
+    """A run with the sample research, labels, reviews, concepts, and production profile."""
+    import shutil
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    shutil.copytree(SAMPLE / "research", folder / "research", dirs_exist_ok=True)
+    shutil.copytree(SAMPLE / "watch", folder / "research" / "watch", dirs_exist_ok=True)
+    for name in ("concepts.json", "production.json", "scorecard.json"):
+        shutil.copy(SAMPLE / name, folder / name)
+    return folder
+
+
+def test_video_review_screens_by_the_rules(tmp_path):
+    from engine import videoreview
+    folder = _sample_run(tmp_path)
+    rows = {r["id"]: r for r in videoreview.load(folder)}
+    assert rows["v1-roaster-bench"]["screened"] and rows["v1-roaster-bench"]["quality"] == 7.81
+    assert any("General" in x for x in rows["v17-myth-fact"]["reasons"])            # General audience never screens
+    assert any("below 5x" in x for x in rows["v19-day-in-life"]["reasons"])         # organic outlier under 5x
+    assert any("awareness confidence" in x for x in rows["v21-price-shock"]["reasons"])
+    assert any("payoff" in x for x in rows["v8-slow-pour"]["reasons"])
+    req = videoreview.request(folder, "v1-roaster-bench")
+    assert req["count"] == "6 labels, 4 scores, 6 probes" and any(c["name"] == "Unknown" for c in req["questions"]["hook"]["choices"])
+    bad = dict(json.loads((folder / "research/watch/v1-roaster-bench/review.json").read_text(encoding="utf-8")))
+    bad["labels"]["hook"] = {"value": "Made up", "confidence": 0.9}
+    assert any("isn't in labels.json" in p for p in videoreview.problems(bad, videoreview.taxonomy(folder)))
+
+
+def test_dedupe_by_source_and_file(tmp_path):
+    import shutil
+    from engine import dedupe, watch
+    assert dedupe.canonical("https://www.facebook.com/ads/library/?id=123456789012&ref=x") == "meta:123456789012"
+    assert dedupe.canonical("123456789012") == "meta:123456789012"
+    assert dedupe.canonical("https://www.tiktok.com/@a/video/99?is_from_webapp=1") == "tiktok.com/@a/video/99"
+    folder = _sample_run(tmp_path)
+    assert dedupe.seen(folder, "https://example.com/v1/") == "v1-roaster-bench"
+    assert dedupe.seen(folder, "https://example.com/nope") is None
+    if shutil.which("ffmpeg"):
+        clip = tmp_path / "c.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=180x320:rate=12", "-t", "2", "-pix_fmt", "yuv420p", str(clip)], check=True)
+        watch.watch(clip, folder / "research" / "watch" / "x1")
+        with pytest.raises(ValueError, match="Already watched as x1"):
+            watch.watch(clip, folder / "research" / "watch" / "x2")
+
+
+def test_report_writes_every_table_and_page(tmp_path):
+    from engine import report
+    folder = _sample_run(tmp_path)
+    r = report.build(folder)
+    assert r["angles"] == 7 and r["reviews"] == 12 and r["screened"] >= 4 and r["cells"] == 7 * 10 * 6
+    for name in ("ranking", "video-reviews", "cells", "picks", "sources"):
+        assert (folder / "research" / f"{name}.csv").exists()
+    with (folder / "research" / "picks.csv").open(encoding="utf-8") as f:
+        picks = {p["id"]: p for p in csv.DictReader(f)}
+    assert "v1-roaster-bench" in picks["C1"]["screened"] and "no screened match" in picks["C3"]["gaps"]
+    scoring_html = (folder / "visuals" / "scoring.html").read_text(encoding="utf-8")
+    assert "The five steps" in scoring_html and "Untapped" in scoring_html and 'data-comment="angle:A1"' in scoring_html.replace("'", '"')
+    assert "Every video, reviewed" in (folder / "visuals" / "report.html").read_text(encoding="utf-8")
+
+
+def test_scorecard_judges_concepts_before_video(tmp_path):
+    from engine import scorecard
+    folder = _sample_run(tmp_path)
+    cards = {c["id"]: c for c in scorecard.build(folder)["cards"]}
+    assert cards["C1"]["total"] >= 70 and cards["C1"]["verdict"] == "Ready for a video"
+    assert cards["C1"]["rows"]["words"][0] == 4 and cards["C1"]["rows"]["reference"][0] == 4
+    assert cards["C3"]["total"] < cards["C1"]["total"]
+    (folder / "scorecard.json").unlink()
+    again = {c["id"]: c for c in scorecard.build(folder)["cards"]}
+    assert again["C1"]["missing"] == ["proof", "hook"]
+
+
+def test_comments_round_trip(tmp_path):
+    import threading, urllib.request
+    from engine import comments, serve
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    httpd = serve.make_server(folder, 0)
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        body = json.dumps({"page": "visuals/scoring.html", "anchor": "angle:A1", "label": "A1", "text": "Demand looks too high", "author": "Jo"}).encode()
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/comment", data=body, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req) as r:
+            cid = json.loads(r.read())["comment"]["id"]
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/journey.html") as r:
+            assert b"cm-fab" in r.read()  # the comment layer is on every served page
+        bad = urllib.request.Request(f"http://127.0.0.1:{port}/api/comment", data=body, headers={"Content-Type": "application/json", "Origin": "https://evil.test"})
+        with pytest.raises(urllib.error.HTTPError):
+            urllib.request.urlopen(bad)
+    finally:
+        httpd.shutdown()
+    assert [c["text"] for c in comments.open_comments(folder)] == ["Demand looks too high"]
+    assert main(["comments", str(folder), "--resolve", cid, "--reply", "Lowered it"]) == 0
+    c = comments.all_comments(folder)[0]
+    assert c["status"] == "resolved" and c["replies"][0]["text"] == "Lowered it"
+    assert comments.open_comments(folder) == []
+
+
+def test_research_activity_shows_every_source_and_search(tmp_path):
+    from engine import activity
+    folder = _sample_run(tmp_path)
+    assert main(["searched", str(folder), "--source", "Trustpilot", "--what", "competitor reviews", "--query", "Brand A", "--found", "6",
+                 "--usd", "0.04", "--provider", "treg", "--tool", "reviews"]) == 0
+    rows = activity.entries(folder)
+    assert rows[0]["source"] == "Trustpilot" and rows[0]["found"] == "6"
+    assert "review" in (folder / "costs.csv").read_text(encoding="utf-8")  # paid searches land in costs too
+    titles = [t for t, _, _, _ in activity.summary(folder)]
+    assert {"Competitor reviews", "Your reviews", "Reddit and Google", "Meta Ad Library", "Google search volume", "Videos watched"} <= set(titles)
+    page = (folder / "visuals" / "research.html").read_text(encoding="utf-8")
+    assert "What Claude searched and scraped" in page and "Brand A" in page and "https://example.com/r1" in page
+    assert "What Claude searched and scraped" in (folder / "journey.html").read_text(encoding="utf-8")

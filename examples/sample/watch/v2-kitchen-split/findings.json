@@ -47,5 +47,6 @@
     "hold_3s": 0.38,
     "outlier_x": null,
     "spend_days": 94
-  }
+  },
+  "aliases": []
 }

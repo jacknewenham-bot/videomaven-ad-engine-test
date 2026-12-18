@@ -1,0 +1,45 @@
+{
+  "labels": {
+    "niche": {
+      "value": "Fresh coffee subscription",
+      "confidence": 0.8
+    },
+    "audience": {
+      "value": "Remote worker",
+      "confidence": 0.8
+    },
+    "awareness": {
+      "value": "Solution",
+      "confidence": 0.8
+    },
+    "desire": {
+      "value": "Comfortable living",
+      "confidence": 0.8
+    },
+    "format": {
+      "value": "Screen recording",
+      "confidence": 0.8
+    },
+    "hook": {
+      "value": "Demo",
+      "confidence": 0.75
+    }
+  },
+  "scores": {
+    "opening": 3,
+    "clarity": 3,
+    "payoff": 2.5,
+    "craft": 2.5
+  },
+  "probes": {
+    "roast_date": 0.1,
+    "real_product": 0.3,
+    "price": 0.6,
+    "delivery": 0.8,
+    "taste_reaction": 0.0,
+    "subscription": 0.9
+  },
+  "reviewed_by": "gemini",
+  "model": "example (made up)",
+  "cost_usd": 0
+}

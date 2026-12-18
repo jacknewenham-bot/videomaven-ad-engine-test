@@ -1,0 +1,146 @@
+{
+  "niche": [
+    {
+      "name": "Fresh coffee subscription",
+      "definition": "Coffee bought on a repeat schedule, sold on freshness."
+    }
+  ],
+  "audience": [
+    {
+      "name": "Home espresso owner",
+      "definition": "Owns a home espresso machine; talks about grinders, shots, beans."
+    },
+    {
+      "name": "Remote worker",
+      "definition": "Works from home; replaces cafe runs or office coffee."
+    },
+    {
+      "name": "Gift buyer",
+      "definition": "Buying coffee for someone else."
+    },
+    {
+      "name": "Office manager",
+      "definition": "Buys coffee for a team or office."
+    },
+    {
+      "name": "New parent",
+      "definition": "Short on time and sleep; wants coffee fast."
+    }
+  ],
+  "awareness": [
+    {
+      "name": "Unaware",
+      "definition": "The first three seconds assume no known problem."
+    },
+    {
+      "name": "Problem",
+      "definition": "The first three seconds assume a familiar frustration, like flat or stale coffee."
+    },
+    {
+      "name": "Solution",
+      "definition": "Assumes they know fresh beans or a subscription could fix it."
+    },
+    {
+      "name": "Product",
+      "definition": "Assumes they know this brand or product."
+    },
+    {
+      "name": "Most",
+      "definition": "Assumes they're ready to buy; leads with the offer."
+    }
+  ],
+  "desire": [
+    {
+      "name": "Enjoying life",
+      "definition": "Better taste, a better morning."
+    },
+    {
+      "name": "Comfortable living",
+      "definition": "Saves money or effort."
+    },
+    {
+      "name": "Social approval",
+      "definition": "Impress others, give a good gift."
+    },
+    {
+      "name": "Being superior",
+      "definition": "Knows better than people buying grocery beans."
+    }
+  ],
+  "format": [
+    {
+      "name": "Founder-led demo",
+      "definition": "The roaster or founder shows the product working."
+    },
+    {
+      "name": "UGC talking head",
+      "definition": "A customer talks to camera."
+    },
+    {
+      "name": "Carousel static",
+      "definition": "Still images, swiped."
+    },
+    {
+      "name": "Reply-to-comment bubble",
+      "definition": "Answers a real comment on screen."
+    },
+    {
+      "name": "Green screen",
+      "definition": "Person in front of a screenshot or review."
+    },
+    {
+      "name": "Street interview",
+      "definition": "Questions to strangers."
+    },
+    {
+      "name": "Screen recording",
+      "definition": "A phone or computer screen, step by step."
+    },
+    {
+      "name": "Unboxing",
+      "definition": "Hands open the delivery."
+    },
+    {
+      "name": "Day in the life",
+      "definition": "Time-stamped story from roast to door."
+    },
+    {
+      "name": "Text on screen",
+      "definition": "Text cards carry the message."
+    }
+  ],
+  "hook": [
+    {
+      "name": "Object to lens",
+      "definition": "A product or object fills the frame in the first second."
+    },
+    {
+      "name": "Callout",
+      "definition": "Names the viewer or their problem in the first words."
+    },
+    {
+      "name": "Question",
+      "definition": "Asks something the viewer tries to answer."
+    },
+    {
+      "name": "Demo",
+      "definition": "Starts mid-action, showing it work."
+    },
+    {
+      "name": "Mistake",
+      "definition": "Tells the viewer they might be doing it wrong."
+    },
+    {
+      "name": "Price shock",
+      "definition": "Opens on a surprising cost."
+    }
+  ],
+  "probes": {
+    "roast_date": "Is a real roast date shown on a bag?",
+    "real_product": "Is our kind of product (fresh beans) shown, not just talked about?",
+    "price": "Is a price or cost shown on screen?",
+    "delivery": "Is a delivery or doorstep shown?",
+    "taste_reaction": "Do we see someone taste it and react?",
+    "subscription": "Is the subscription or reorder step shown?"
+  }
+}

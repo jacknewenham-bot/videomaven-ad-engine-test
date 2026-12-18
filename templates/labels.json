@@ -1,0 +1,29 @@
+{
+  "_how": "The six labels every video review and every concept uses. One definition per choice, with the judging rule inside it. Awareness is always these five stages. General and Unknown are added automatically. Probes: up to six product facts a video can visibly show; proof notes, never points.",
+  "niche": [
+    {"name": "<what the brand sells, in a few words>", "definition": "<what a clip must be about to count>"}
+  ],
+  "audience": [
+    {"name": "<group 1, in the buyer's words>", "definition": "<who is addressed or shown doing the job>"},
+    {"name": "<group 2>", "definition": ""}
+  ],
+  "awareness": [
+    {"name": "Unaware", "definition": "The first three seconds assume no known problem."},
+    {"name": "Problem", "definition": "The first three seconds assume a familiar frustration, without needing to know a solution."},
+    {"name": "Solution", "definition": "Assumes they know a kind of fix exists."},
+    {"name": "Product", "definition": "Assumes they know this brand or product."},
+    {"name": "Most", "definition": "Assumes they're ready to buy; leads with the offer."}
+  ],
+  "desire": [
+    {"name": "<desire 1>", "definition": "<what's promised>"}
+  ],
+  "format": [
+    {"name": "<format 1, e.g. UGC talking head>", "definition": "<what runs the whole clip>"}
+  ],
+  "hook": [
+    {"name": "<hook 1, e.g. Callout>", "definition": "<what earns attention in the first three seconds>"}
+  ],
+  "probes": {
+    "<short_key>": "<Is a specific product fact shown, not just claimed?>"
+  }
+}

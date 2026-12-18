@@ -13,7 +13,8 @@ The user enters the three to five direct competitors that prospects actually com
 
 - Scrape one- to three-star reviews for each competitor from Trustpilot, G2, Capterra, Google reviews, app stores, and Reddit, whichever fit the category. Use any scraper or data connector you're authorized to use (for example Treg), and tell the user the cost before paid calls.
 - Save `RUN/research/reviews.csv` with columns `competitor, source, rating, date, url, text`.
-- `python -m engine themes RUN/research/reviews.csv --out RUN/research/complaints.md`
+- Write `RUN/research/complaint-themes.json` first: this category's complaint themes, each with its keywords (`{"stale beans": ["stale", "roast date"], ...}`). The built-in themes are for video services and mislead in any other category.
+- `python -m engine themes RUN/research/reviews.csv --themes RUN/research/complaint-themes.json --out RUN/research/complaints.md`
 - Result: where competitors lose. Each complaint theme is a hook candidate, in their unhappy customers' words.
 
 ## 3. Scrape your own reviews (automatic)

@@ -1,0 +1,45 @@
+{
+  "labels": {
+    "niche": {
+      "value": "Fresh coffee subscription",
+      "confidence": 0.8
+    },
+    "audience": {
+      "value": "Home espresso owner",
+      "confidence": 0.8
+    },
+    "awareness": {
+      "value": "Problem",
+      "confidence": 0.8
+    },
+    "desire": {
+      "value": "Enjoying life",
+      "confidence": 0.8
+    },
+    "format": {
+      "value": "Street interview",
+      "confidence": 0.8
+    },
+    "hook": {
+      "value": "Question",
+      "confidence": 0.75
+    }
+  },
+  "scores": {
+    "opening": 4,
+    "clarity": 3,
+    "payoff": 2.5,
+    "craft": 2.5
+  },
+  "probes": {
+    "roast_date": 0.9,
+    "real_product": 0.8,
+    "price": 0.0,
+    "delivery": 0.0,
+    "taste_reaction": 0.3,
+    "subscription": 0.0
+  },
+  "reviewed_by": "gemini",
+  "model": "example (made up)",
+  "cost_usd": 0
+}

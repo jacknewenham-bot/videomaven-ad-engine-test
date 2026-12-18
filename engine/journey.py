@@ -87,8 +87,14 @@ def _who(stage) -> str:
     return "Claude"
 
 
+SPECIAL_PAGES = {"rank": "visuals/scoring.html", "shortlist": "visuals/scorecard.html"}
+
+
 def _href(folder: Path, stage, status: str):
     """The page for a stage, or None until it exists."""
+    special = SPECIAL_PAGES.get(stage.id)
+    if special and (folder / special).exists():
+        return special
     if stage.kind == "checkpoint":
         review = folder / "reviews" / f"{stage.id}.html"
         visual = folder / "visuals" / f"{stage.id}.html"
@@ -173,11 +179,26 @@ def run_data(run: Run) -> dict:
         action = {"label": "What to do next", "href": "handoff.html"} if handoff else {"label": "", "href": None}
 
     _attach_videos(folder, phases, statuses)
+    try:
+        from . import activity
+        found = activity.summary(folder)
+        n_search = len(activity.entries(folder))
+    except Exception:
+        found, n_search = [], 0
+    if found:
+        for p in phases:
+            if p["id"] == "research":
+                p["searched"] = {"items": found, "searches": n_search}
     data = {"name": state.get("brand", ""), "status": status, "action": action, "phases": phases}
     if (folder / "visuals" / "findings.html").exists():
         data["findings_href"] = "visuals/findings.html"
     if (folder / "visuals" / "videos.html").exists():
         data["videos_href"] = "visuals/videos.html"
+    for key, page in (("research_href", "visuals/research.html"), ("report_href", "visuals/report.html"), ("scoring_href", "visuals/scoring.html"), ("scorecard_href", "visuals/scorecard.html")):
+        if (folder / page).exists():
+            data[key] = page
+    from . import comments as cm
+    data["open_comments"] = len(cm.open_comments(folder))
     if run.is_demo():
         data["note"] = "A made-up coffee brand, every answer filled in."
         data["run_hint"] = "To do yours, open the folder in Claude Code and say"
@@ -247,6 +268,15 @@ def _attach_videos(folder: Path, phases: list, statuses: dict) -> None:
         p["videos_total"] = total
 
 
+def searched_html(p) -> str:
+    s = p.get("searched")
+    if not s:
+        return ""
+    tiles = "".join(f'<li data-comment="source:{_e(k)}" data-comment-label="{_e(t)}"><a href="visuals/research.html#{_e(k)}"><b>{c:,}</b><span>{_e(u)}</span><em>{_e(t)}</em></a></li>' for t, c, u, k in s["items"])
+    return (f'<div class="searched"><h2>What Claude searched and scraped <span>{s["searches"]} search{"es" if s["searches"] != 1 else ""} logged</span></h2>'
+            f'<ul>{tiles}</ul><p class="vall"><a href="visuals/research.html">Every source, query, and result, with links</a></p></div>')
+
+
 def videos_html(p) -> str:
     vids = p.get("videos") or []
     if not vids:
@@ -280,6 +310,17 @@ VIDEO_CSS = """
 .vcard figcaption a { color: inherit; }
 .vmeta { margin: 6px 2px 0; font-size: 12px; color: var(--muted); }
 .vall { margin: 0; font-size: 14px; }
+.searched { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+.searched h2 { font-family: var(--body); font-size: 15px; font-weight: 600; margin: 0 0 12px; letter-spacing: 0; text-transform: none; }
+.searched h2 span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.searched ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.searched li { position: relative; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; }
+.searched li b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.searched li span { font-size: 12px; color: var(--muted); }
+.searched li a { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.searched li:hover { border-color: var(--ink); }
+.searched li em { font-style: normal; font-size: 14px; font-weight: 600; margin-top: 6px; }
+.cm-open { display: inline-block; margin-left: 6px; background: #fdf0c9; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
 .vall a { color: var(--ink, #14151a); }
 @media (max-width: 720px) { .vcard { flex-basis: 150px; } }
 """
@@ -346,7 +387,7 @@ def phase_html(p):
     gates = f'<div class="gates">{"".join(map(gate_html, p["checkpoints"]))}</div>' if p["checkpoints"] else ""
     return (f'<section class="phase" id="{_e(p["id"])}" aria-labelledby="{_e(p["id"])}-h">'
             f'<h1 id="{_e(p["id"])}-h" tabindex="-1">{_e(p["name"])}</h1>'
-            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div>{videos_html(p)}</section>')
+            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div>{searched_html(p)}{videos_html(p)}</section>')
 
 
 def nav_html(p):
@@ -365,12 +406,23 @@ def render(run_data_: dict) -> str:
     js = (ASSETS / "journey.js").read_text(encoding="utf-8")
     figtree = '@font-face{font-family:"Figtree";src:url(data:font/woff2;base64,' + theme.FIGTREE_B64 + ') format("woff2");font-weight:300 900;font-display:swap}'
     links = []
+    if run.get("research_href"):
+        links.append(f'<a href="{_e(run["research_href"])}">What Claude searched</a>')
+    if run.get("scoring_href"):
+        links.append(f'<a href="{_e(run["scoring_href"])}">How angles were ranked</a>')
+    if run.get("scorecard_href"):
+        links.append(f'<a href="{_e(run["scorecard_href"])}">Concept scorecard</a>')
+    if run.get("report_href"):
+        links.append(f'<a href="{_e(run["report_href"])}">Research report</a>')
     if run.get("findings_href"):
         links.append(f'<a href="{_e(run["findings_href"])}">What the videos taught us</a>')
     if run.get("videos_href"):
         n = phases[0].get("videos_total", 0) if phases else 0
         links.append(f'<a href="{_e(run["videos_href"])}">Every video{f" ({n})" if n else ""}</a>')
     extra = (" " + " · ".join(links)) if links else ""
+    if run.get("open_comments"):
+        n = run["open_comments"]
+        extra += f' <span class="cm-open">{n} open comment{"s" if n != 1 else ""}: Claude reads them before the next step</span>'
     note = f'<span>{_e(run["note"])} </span>' if run.get("note") else ""
     cta = f'<span>{_e(run["run_hint"])} <strong>run this</strong></span>' if run.get("run_hint") else ""
     act = run.get("action") or {}

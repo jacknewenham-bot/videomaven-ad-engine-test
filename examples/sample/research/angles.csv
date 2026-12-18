@@ -1,7 +1,8 @@
-id,avatar,awareness,angle,value,confidence,demand,buyer_mentions,complaint_match
-A1,Home espresso owner,problem,Stale beans ruin a good machine,5,0.8,62,5,1
-A2,Remote worker,solution,Cafe coffee at home costs less,4,0.7,48,3,0
-A3,Gift buyer,product,A gift that keeps arriving,3,0.6,35,2,0
-A4,Home espresso owner,solution,Roasted yesterday beats grocery beans,5,0.7,55,4,1
-A5,Remote worker,unaware,Your afternoon slump is your coffee,3,0.4,70,1,0
-A6,Gift buyer,most,First bag free for the holidays,3,0.6,30,2,0
+id,niche,audience,awareness,desire,angle,value,confidence,desire_fit,google_volume,reddit_score,advertisers,buyer_mentions,complaint_match,prior
+A1,Fresh coffee subscription,Home espresso owner,problem,Enjoying life,Stale beans ruin a good machine,5,0.8,1,8100,420,4,5,1,0
+A2,Fresh coffee subscription,Remote worker,solution,Comfortable living,Cafe coffee at home costs less,4,0.7,0.9,12100,260,2,3,0,0
+A3,Fresh coffee subscription,Gift buyer,product,Social approval,A gift that keeps arriving,3,0.6,0.8,22200,40,5,2,0,0
+A4,Fresh coffee subscription,Home espresso owner,solution,Being superior,Roasted yesterday beats grocery beans,5,0.7,0.9,8100,420,4,4,1,1
+A5,Fresh coffee subscription,Remote worker,unaware,Comfortable living,Your afternoon slump is your coffee,3,0.4,0.6,12100,260,2,1,0,0
+A6,Fresh coffee subscription,Gift buyer,most,Social approval,First bag free for the holidays,3,0.6,0.7,22200,40,5,2,0,0
+A7,Fresh coffee subscription,Office manager,problem,Comfortable living,The team goes through a bag a day,4,0.6,0.9,6600,310,0,0,0,0

@@ -39,6 +39,23 @@ Number the kickoff questions ("Question 3 of about 12") so they can see the end.
 
 **Returning.** Run `python -m engine next RUN`, start the dashboard if it isn't running, then: "Picking up your WMA run at <stage>. Here's where we are:" and the next-step block. No orientation, no demo offer.
 
+## Feedback: comments on the pages come first
+
+Every card, step, checkpoint, video, and table row on the dashboard has a **Comment** button, and every page has a Comments panel. The person can leave feedback anywhere, any time. Comments are saved in the run.
+
+- `next` and `done` print "N open comments" when there are any. Before starting any stage and before every checkpoint, run `python -m engine comments RUN` and deal with each one: change the work, or explain why not.
+- Answer each on the page: `python -m engine comments RUN --resolve ID --reply "what you changed"` (or `--id ID --reply "..."` to answer and keep it open). The reply shows under their comment.
+- In the chat, one line per comment you acted on: what they said, what changed.
+- In the orientation and at the first checkpoint, tell them once: "Hover anything on the page and press Comment. I read every comment before the next step."
+
+## Show the research, not just the result
+
+Log every search, scrape, and pull the moment it runs: `python -m engine searched RUN --source "<where>" --what "<what for>" --query "<exact query>" --found N [--url LINK] [--usd COST --provider P --tool T]`. A paid line also goes into the costs. The research page (`visuals/research.html`) and the Research phase on the journey show every source, what it turned up with linked examples, and every search. When a research stage closes, link the page and say in one line per source what came back: "Trustpilot: 42 reviews of 3 competitors, 31 negative. Top complaint: stale beans (12)."
+
+## Show the decision, not just the answer
+
+Whenever something was ranked, scored, or picked, show how: the factors, the numbers, and the reason, in plain words. Link the page that shows it (`visuals/scoring.html`, `visuals/scorecard.html`, `visuals/report.html`, `visuals/findings.html`), and in the chat give the top three with one line of working each. A recommendation without its reason is not done.
+
 ## How to guide (apply at every stage)
 
 1. **Say where we are.** One line: the stage name and what it's for. Then run.
@@ -110,14 +127,14 @@ Everything you write in the chat, in the visuals, in proposals, and in scripts:
 - **`ads-audit`**: follow `skills/own-ads-audit`. Ask how they'll share ad data, best option first. Run `python -m engine audit ...`, then show winners and losers in a small table. Skip with a note if they've never run ads.
 - **`competitors`**: ask for three to five direct competitors with websites. Never guess.
 - **`reviews`** and **`own-reviews`**: follow `skills/competitor-reviews`. Both run automatically. Show the top three themes from each: where they lose and where you win.
-- **`building-blocks`**: run `skills/meta-ad-concepts` steps 1 and 2 on everything above, within the production limits. Include any new groups from listening as candidate avatars.
+- **`building-blocks`**: run `skills/meta-ad-concepts` steps 1 and 2 on everything above, within the production limits. Include any new groups from listening as candidate avatars. Write `RUN/research/labels.json` from `templates/labels.json`: the six label sets (niche, audience, awareness, desire, format, hook) with a definition for each choice, plus up to six product probes. Every video review and every concept uses these labels.
 
 ### Phase 3. Strategy
 
 - **`cp1`**: founder approves avatars (known and any new ones from listening), value scores, and the offer.
-- **`plan`** and **`evidence`** (layer two: enrich known ICPs): follow `skills/opportunity-research`. Get budget approval first. Search volume through the ICP's own words; a broad competitor ad search sorted by Gemini for ICP fit (`python -m engine adfit`); video labels with a spot-check sample. Show what you found per source. Every video watched here gets a findings.json (watch-video skill). Close `evidence` with `python -m engine findings RUN` and show `visuals/findings.html`: what worked in each video and the patterns across them. Say the top two or three patterns in the chat.
+- **`plan`** and **`evidence`** (layer two: enrich known ICPs): follow `skills/opportunity-research`. Get budget approval first. Search volume through the ICP's own words; a broad competitor ad search sorted by Gemini for ICP fit (`python -m engine adfit`); video labels with a spot-check sample. Show what you found per source. Check `python -m engine seen RUN <link>` before any paid pull or review. Every video watched here gets a findings.json and the structured ten-question review in review.json (watch-video skill, `python -m engine videoreview RUN --prompt <id>`). Close `evidence` with `python -m engine findings RUN` and show `visuals/findings.html`: what worked in each video and the patterns across them. Say the top two or three patterns in the chat. `done evidence` also builds the research report (`visuals/report.html`): how many videos were reviewed, which are screened matches and why the rest aren't, and any duplicates caught. Link it.
 - **`cp2`**: reviewer keeps references, spot-checks a random sample of labels (`python -m engine spotcheck`), and ranks complaints and wins.
-- **`rank`**: `python -m engine score RUN/research/angles.csv --explain`. Show the top five with their points, and say the weights are still in progress.
+- **`rank`**: build `RUN/research/angles.csv` (columns in `skills/opportunity-research`), including every new group from listening with zero buyer mentions. `python -m engine score RUN --explain` opens `visuals/scoring.html`. In the chat: link it, then the top three with one working line each (demand, opportunity, awareness, desire fit, boost, repeat), and name any untapped angles and why they ranked where they did. Say the weights are editorial and relative. Ask if any number looks wrong; comments on a row count.
 
 ### Phase 4. Concepts
 
@@ -126,8 +143,8 @@ Everything you write in the chat, in the visuals, in proposals, and in scripts:
 ### Phase 5. Choose what to test
 
 Follow `skills/choose-test`. This phase narrows everything to one brief VideoClaw can act on.
-- **`shortlist`**: two or three candidates, with the references that fit and a draft hook.
-- **`cp3`** (must have): reviewer and founder pick one concept.
+- **`shortlist`**: first `python -m engine scorecard RUN`. Write Claude's two judged rows (proof, hook) to `RUN/scorecard.json` with a one-line reason each, then run it again. It opens `visuals/scorecard.html`: every concept scored on eight criteria, with a verdict (70 or more ready, 55 to 69 fix first, below 55 don't make it yet). Shortlist two or three from the top, with the references that fit and a draft hook. In the chat, a table: concept, total, verdict, weakest row. A rough first video can hide a good concept; the scorecard is how you tell.
+- **`cp3`** (must have): reviewer and founder pick one concept. Each option on the decision page shows its scorecard total; put the total and weakest row in each option's `why`.
 - **`references`**: the `reference-board` skill builds eight to 12 primary styles, **each one real video Claude has watched**, with its shots measured, plus videos strong on one element (hook, script, pacing, captions, messenger, proof, call to action, sound). Every candidate on the board has its findings, and the board's `why` for each video comes from them.
 - **`cp3b`** (must have): pick the one video VideoClaw remakes shot for shot, then at most two element borrows. Writes `RUN/style.json`.
 - **`brief`**: one concept, the primary style and element picks, the script wording, and which skill to apply. `python -m engine brief RUN RUN/brief.json` writes `RUN/videoclaw-brief.md`.

@@ -48,7 +48,8 @@
   ],
   "scores": {
     "hold_3s": 0.41,
-    "outlier_x": 6,
+    "outlier_x": 9,
     "spend_days": null
-  }
+  },
+  "aliases": []
 }
