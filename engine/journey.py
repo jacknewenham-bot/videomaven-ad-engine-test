@@ -57,6 +57,73 @@ def next_card(run: Run) -> str:
 
 
 
+PHASE_SHORT = {"1. Kickoff": "Kickoff", "2. Research": "Research", "3. Strategy": "Strategy", "4. Concepts": "Concepts",
+               "5. Choose what to test": "Choose", "6. Scripts": "Scripts", "7. Video": "Video", "8. Launch": "Launch"}
+
+
+def diagram(statuses: dict, nxt, folder: Path) -> str:
+    """The process as one picture: eight phases on a track, each stage a dot beneath, checkpoints as diamonds.
+    Done is filled, the current step pulses, not-needed is hollow and dashed. Every mark is a link."""
+    W, H = 1200, 200
+    n = len(PHASES)
+    gap = W / n
+    track_y = 70
+    parts = [f"<svg class='map' viewBox='0 0 {W} {H}' role='img' aria-label='Where this run is, phase by phase'>"
+             ]
+    now_phase = nxt.phase if nxt else None
+    # track segments
+    last_done_x = None
+    centers = [gap * i + gap / 2 for i in range(n)]
+    parts.append(f"<path class='track' d='M{centers[0]:.0f} {track_y} H{centers[-1]:.0f}'/>")
+    for i, ph in enumerate(PHASES):
+        ids = [s.id for s in STAGES if s.phase == ph and statuses[s.id] != SKIPPED]
+        done_all = bool(ids) and all(statuses[x] in (DONE, APPROVED) for x in ids)
+        if done_all:
+            last_done_x = centers[i]
+    if last_done_x is not None:
+        parts.append(f"<path class='track-done' d='M{centers[0]:.0f} {track_y} H{last_done_x:.0f}'/>")
+    for i, ph in enumerate(PHASES):
+        cx = centers[i]
+        stages = [s for s in STAGES if s.phase == ph]
+        ids = [s.id for s in stages if statuses[s.id] != SKIPPED]
+        done_all = bool(ids) and all(statuses[x] in (DONE, APPROVED) for x in ids)
+        any_done = any(statuses[x] in (DONE, APPROVED) for x in ids)
+        cls = "done" if done_all else ("now" if ph == now_phase else ("part" if any_done else ""))
+        anchor = ph.split(". ")[0]
+        parts.append(f"<a href='#{anchor}'><circle class='n {cls}' cx='{cx:.0f}' cy='{track_y}' r='18'/>"
+                     f"<text class='num' x='{cx:.0f}' y='{track_y}'>{i + 1}</text>"
+                     f"<text class='ph{'' if cls else ' todo'}' x='{cx:.0f}' y='{track_y - 32}'>{_e(PHASE_SHORT.get(ph, ph))}</text></a>")
+        # stage dots beneath, in a row (wrap to two rows if many)
+        per_row = 4
+        for j, st in enumerate(stages):
+            row, col = divmod(j, per_row)
+            k = min(len(stages), per_row)
+            x = cx + (col - (k - 1) / 2) * 22
+            y = track_y + 44 + row * 26
+            stt = statuses[st.id]
+            c = "done" if stt in (DONE, APPROVED) else ("now" if nxt and st.id == nxt.id else ("rej" if stt == REJECTED else ("skip" if stt == SKIPPED else "")))
+            you = " you" if st.you_do and stt != SKIPPED else ""
+            href = ""
+            if (folder / "visuals" / f"{st.id}.html").exists():
+                href = f"visuals/{st.id}.html"
+            elif st.kind == "checkpoint" and (folder / "reviews" / f"{st.id}.html").exists():
+                href = f"reviews/{st.id}.html"
+            title = f"<title>{_e(st.name)}: {_e('not needed' if stt == SKIPPED else stt)}{' (you)' if you else ''}</title>"
+            if st.kind == "checkpoint":
+                shape = f"<rect class='st {c}{you}' x='{x - 7:.1f}' y='{y - 7:.1f}' width='14' height='14' transform='rotate(45 {x:.1f} {y:.1f})'>{title}</rect>"
+            else:
+                shape = f"<circle class='st {c}{you}' cx='{x:.1f}' cy='{y:.1f}' r='6.5'>{title}</circle>"
+            if c == "now":
+                shape += f"<circle class='pulse' cx='{x:.1f}' cy='{y:.1f}' r='9'/>"
+            parts.append(f"<a href='{_e(href)}'>{shape}</a>" if href else shape)
+        parts.append(f"<text class='lbl' x='{cx:.0f}' y='{H - 10}'>{sum(1 for x in ids if statuses[x] in (DONE, APPROVED))} of {len(ids)} done</text>")
+    parts.append("</svg>")
+    legend = ("<div class='legend'><span><i class='dot done'></i>done</span><span><i class='dot now'></i>now</span>"
+              "<span><i class='dot'></i>to do</span><span><i class='dia'></i>checkpoint (you decide)</span>"
+              "<span><i class='dot you'></i>thick ring: you come in</span><span><i class='dot skip'></i>not needed</span></div>")
+    return "<div class='map-scroll'>" + "".join(parts) + "</div>" + legend
+
+
 def build(run_folder) -> Path:
     run = Run(run_folder)
     folder = Path(run_folder)
@@ -93,66 +160,59 @@ def build(run_folder) -> Path:
         last_html = (f"<p class='muted' data-enter='4' style='margin-top:12px'>Just finished: <b>{_e(last.name)}</b>. "
                      f"<a href='visuals/{_e(last.id)}.html'>See what happened</a></p>")
 
-    # Phase strip
     now_phase = nxt.phase if nxt else PHASES[-1]
-    strip = []
-    for ph in PHASES:
-        ids = [s.id for s in STAGES if s.phase == ph and statuses[s.id] != SKIPPED]
-        cls = "done" if ids and all(statuses[i] in (DONE, APPROVED) for i in ids) else ("now" if ph == now_phase else "")
-        strip.append(f"<a class='{cls}' href='#{_e(ph.split('. ')[0])}'>{_e(ph)}</a>")
 
-    # Columns
-    cols = []
+    # Phase rows: closed by default, the current phase open
+    rows = []
     for phase in PHASES:
+        stages = [x for x in STAGES if x.phase == phase]
+        ids = [x.id for x in stages if statuses[x.id] != SKIPPED]
+        n_done = sum(1 for x in ids if statuses[x] in (DONE, APPROVED))
+        is_now = phase == now_phase
         items = []
-        for s in [x for x in STAGES if x.phase == phase]:
+        for s in stages:
             st = statuses[s.id]
             if st == SKIPPED:
-                items.append(f"<div class='st skip'><b>{_e(s.name)}</b><small>Not needed: {_e(maker)}</small></div>")
+                items.append(f"<li class='skip'><span class='nm'>{_e(s.name)}</span><span class='who'>Not needed: {_e(maker)}</span></li>")
                 continue
-            cls = ["st"]
-            if st in (DONE, APPROVED):
-                cls.append("done")
-            if nxt and s.id == nxt.id:
-                cls.append("now")
-            if s.kind == "checkpoint":
-                cls.append("chk")
-            if st == REJECTED:
-                cls.append("rej")
             href = ""
-            vis = folder / "visuals" / f"{s.id}.html"
-            if vis.exists():
+            if (folder / "visuals" / f"{s.id}.html").exists():
                 href = f"visuals/{s.id}.html"
             elif s.kind == "checkpoint" and (folder / "reviews" / f"{s.id}.html").exists():
                 href = f"reviews/{s.id}.html"
-            elif s.output and st in (DONE, APPROVED) and (folder / s.output.split(" ")[0]).exists():
-                href = s.output.split(" ")[0]
-            tag = "<span class='pill you' style='float:right;margin-left:8px'>You</span>" if s.you_do else ""
+            mark = "done" if st in (DONE, APPROVED) else ("now" if nxt and s.id == nxt.id else ("rej" if st == REJECTED else ""))
             note = state["stages"].get(s.id, {}).get("notes", "")
-            meta = _e(s.owner) + (f" · {_e(note)}" if note else "")
-            inner = f"{tag}<b>{_e(s.name)}</b><small>{meta}</small>"
-            items.append(f"<a class='{' '.join(cls)}' href='{_e(href)}'>{inner}</a>" if href else f"<div class='{' '.join(cls)}'>{inner}</div>")
-        cols.append(f"<div class='ph' id='{_e(phase.split('. ')[0])}'><h3>{_e(phase)}</h3>{''.join(items)}</div>")
+            who = f"<span class='pill you'>You</span>" if s.you_do else f"<span class='who'>{_e(s.owner)}</span>"
+            kind = "<span class='who'>checkpoint</span>" if s.kind == "checkpoint" else ""
+            name = f"<a href='{_e(href)}'>{_e(s.name)}</a>" if href else _e(s.name)
+            items.append(f"<li class='{mark}'><i></i><span class='nm'>{name}{(' <span class=who>· ' + _e(note) + '</span>') if note else ''}</span>{kind}{who}</li>")
+        summary = ("Done" if n_done == len(ids) and ids else ("Now" if is_now else f"{n_done} of {len(ids)}"))
+        rows.append(f"<details class='phase{' now' if is_now else ''}' id='{_e(phase.split('. ')[0])}'{' open' if is_now else ''}>"
+                    f"<summary><span class='num'>{_e(phase.split('. ')[0])}</span><span class='ttl'>{_e(phase.split('. ', 1)[1])}</span>"
+                    f"<span class='sum'>{_e(summary)}</span></summary><ul>{''.join(items)}</ul></details>")
 
     cost = spend(folder)
     decisions = [(s, state["stages"][s.id]) for s in STAGES if s.kind == "checkpoint" and state["stages"].get(s.id, {}).get("status") in (APPROVED, REJECTED)]
     dec_html = ""
     if decisions:
-        rows = "".join(f"<tr><td>{_e(s.name)}</td><td>{'Approved' if d['status'] == APPROVED else 'Sent back'}</td><td class='mono'>{_e(', '.join(d.get('picks', [])))}</td><td>{_e(d.get('reviewer', ''))}</td><td>{_e(d.get('notes', ''))}</td></tr>"
+        drows = "".join(f"<tr><td>{_e(s.name)}</td><td>{'Approved' if d['status'] == APPROVED else 'Sent back'}</td><td class='mono'>{_e(', '.join(d.get('picks', [])))}</td><td>{_e(d.get('reviewer', ''))}</td><td>{_e(d.get('notes', ''))}</td></tr>"
                        for s, d in decisions)
         dec_html = (f"<section><div class='wrap'><div class='section-head'><h2>Decisions so far</h2><span class='muted'>{len(decisions)} recorded</span></div>"
-                    f"<div class='scroll'><table><thead><tr><th>Checkpoint</th><th>Decision</th><th>Picks</th><th>Who</th><th>Why</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>")
+                    f"<div class='scroll'><table><thead><tr><th>Checkpoint</th><th>Decision</th><th>Picks</th><th>Who</th><th>Why</th></tr></thead><tbody>{drows}</tbody></table></div></div></section>")
 
     body = f"""
 <section class="hero"><div class="wrap">
   <div class="kicker" data-enter="1"><span class="pill teal">Ad engine run</span><span class="pill">{_e(maker)}</span><span class="pill mono">${cost:.2f} data spend</span></div>
   <h1 data-enter="2">{_e(brand)}</h1>
-  <div class="phases" data-enter="2">{''.join(strip)}</div>
   {next_html}{last_html}
 </div></section>
 <section><div class="wrap">
-  <div class="section-head"><h2>The whole journey</h2><span class="muted"><span class="pill you">You</span> marks where you come in. Dashed cards are checkpoints. Click any card to see what happened.</span></div>
-  <div class="cols">{''.join(cols)}</div>
+  <div class="section-head"><h2>The process</h2><span class="muted">Eight phases, 28 steps, six places you decide. Click any mark to see what happened.</span></div>
+  {diagram(statuses, nxt, folder)}
+</div></section>
+<section><div class="wrap">
+  <div class="section-head"><h2>Step by step</h2><span class="muted">The current phase is open. Open any other to see its steps.</span></div>
+  <div class="phases-list">{''.join(rows)}</div>
 </div></section>
 {dec_html}"""
     out = folder / "journey.html"
