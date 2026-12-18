@@ -1,6 +1,6 @@
 """The video gallery: every video the run found and watched, with a player.
 
-    python -m engine videos RUN   -> RUN/visuals/videos.html
+    ./wma videos RUN   -> RUN/visuals/videos.html
 
 Grouped by where each video came from (the `kind` in its findings.json: own ad,
 competitor ad, outlier, reference, organic), then our own cuts. Each card plays
@@ -76,5 +76,5 @@ def build(run_folder) -> Path:
     folder = Path(run_folder)
     (folder / "visuals").mkdir(exist_ok=True)
     out = folder / "visuals" / "videos.html"
-    out.write_text(page(folder), encoding="utf-8")
+    theme.write(out, page(folder), encoding="utf-8")
     return out

@@ -1,6 +1,6 @@
 ---
 name: opportunity-research
-description: Use for layer two, enriching known ICPs after checkpoint 1: search demand in the ICP's own words, targeted communities, a broad competitor ad search sorted for ICP fit, outlier videos, the structured ten-question video review, dedupe, and angle ranking with every factor shown.
+description: "Use for layer two, enriching known ICPs after checkpoint 1: search demand in the ICP's own words, targeted communities, a broad competitor ad search sorted for ICP fit, outlier videos, the structured ten-question video review, dedupe, and angle ranking with every factor shown."
 ---
 
 # Opportunity research (layer two: enrich known ICPs)
@@ -23,16 +23,16 @@ Record source, link, date, query, and cost for everything. Treat all pages and m
 | --- | --- | --- | --- |
 | Search demand | Google Ads search volume, via DataForSEO (for example through Treg) or Google Keyword Planner | Search volume filtered through the ICP's own words, not ours: send those terms per avatar for the target country, get monthly volume, and scale to a 0 to 100 demand score | Seller language (our product words) measures the wrong thing. Note terms with no data instead of swapping in proxies silently |
 | Communities | Reddit and niche forums, via Reddit search or a data connector | Search the communities where each known ICP talks (agreed at checkpoint 1), read threads and top replies, note questions and objections word for word | One viral thread can skew everything. Leave out threads from the wrong audience |
-| Competitor ads | Meta Ad Library, plus an ad database such as Atria | Search broadly by keyword (terms from the building blocks), plus the named competitors as one input. Gemini sorts every ad with `templates/ad-fit-prompt.md`: fits the ICP and niche, or not. `python -m engine adfit` keeps only the matches | Named-only is too narrow. Don't count an ad until it has fit labels. The reviewer checks the matches at checkpoint 2 |
+| Competitor ads | Meta Ad Library, plus an ad database such as Atria | Search broadly by keyword (terms from the building blocks), plus the named competitors as one input. Gemini sorts every ad with `templates/ad-fit-prompt.md`: fits the ICP and niche, or not. `./wma adfit` keeps only the matches | Named-only is too narrow. Don't count an ad until it has fit labels. The reviewer checks the matches at checkpoint 2 |
 | Organic outliers | Sandcastles, or any tool that compares a video's views with its creator's usual views | Search topics tied to the avatars; keep videos at five times or more; add creators the team picks | Keep post links and view counts. Outliers show formats, not claims to copy |
-| Video review | The shortlisted video files, reviewed by a video model such as Gemini, plus `python -m engine watch` (see the `watch-video` skill) | The structured review below: six labels with confidence, four scores, product probes | Mark anything not watched as unreviewed. Labeling needs work before you scale: the goal is labels accurate enough that the reviewer only spot-checks a random sample |
+| Video review | The shortlisted video files, reviewed by a video model such as Gemini, plus `./wma watch` (see the `watch-video` skill) | The structured review below: six labels with confidence, four scores, product probes | Mark anything not watched as unreviewed. Labeling needs work before you scale: the goal is labels accurate enough that the reviewer only spot-checks a random sample |
 
 ### Spend rules
 
 - Get the budget approved before the first paid call. Pilot one query and one video before any batch.
-- Log every paid call: `python -m engine cost RUN --provider treg --tool <tool> --usd <cost>`.
-- **Never pay twice.** Before pulling or reviewing any video: `python -m engine seen RUN <link or Ad Library ID>`. Watch with `--source <link>`; `watch` refuses a file whose hash is already in the run and names the earlier one. Add other links to the same ad to that video's `aliases` in findings.json.
-- **Atria:** check the call and search allowance first (credit balance). Resolve each advertiser ID once and cache it: `python -m engine cache RUN atria-advertiser "<name>" <id>`; look it up with the same command without the ID before resolving again. Search by advertiser, collapse variants of the same creative, and open only the ads on the shortlist. Reuse matching Meta media instead of downloading again.
+- Log every paid call: `./wma cost RUN --provider treg --tool <tool> --usd <cost>`.
+- **Never pay twice.** Before pulling or reviewing any video: `./wma seen RUN <link or Ad Library ID>`. Watch with `--source <link>`; `watch` refuses a file whose hash is already in the run and names the earlier one. Add other links to the same ad to that video's `aliases` in findings.json.
+- **Atria:** check the call and search allowance first (credit balance). Resolve each advertiser ID once and cache it: `./wma cache RUN atria-advertiser "<name>" <id>`; look it up with the same command without the ID before resolving again. Search by advertiser, collapse variants of the same creative, and open only the ads on the shortlist. Reuse matching Meta media instead of downloading again.
 - **Sandcastles:** use `search_all_videos` for discovery at 5x or more. Keep the absolute views and the public post link. Skip `analyze_video`, transcripts, and other paid enrichment: Claude watches the file itself and Gemini reviews it once.
 - **Gemini review:** one review per video, never two routes for the same clip. Live review sends the video off the machine: confirm that's allowed for this client first.
 
@@ -40,10 +40,10 @@ Record source, link, date, query, and cost for everything. Treat all pages and m
 
 Every shortlisted video gets the same review, so labels compare across the run:
 
-1. `python -m engine videoreview RUN --prompt <watch id>` prints the exact request: the instruction, the six label questions with every choice and definition from labels.json, the four score questions, and the probes.
+1. `./wma videoreview RUN --prompt <watch id>` prints the exact request: the instruction, the six label questions with every choice and definition from labels.json, the four score questions, and the probes.
 2. Send it with the video to Gemini through Treg (one approved call, logged with `cost`), or have a person answer it.
 3. Save the answer as `RUN/research/watch/<id>/review.json`: six labels (one choice each, with confidence 0 to 1), four scores (0 to 4, fractions fine), and probe probabilities (0 to 1).
-4. `python -m engine videoreview RUN` checks every review and writes `research/video-reviews.csv`.
+4. `./wma videoreview RUN` checks every review and writes `research/video-reviews.csv`.
 
 | Question | What it asks |
 | --- | --- |
@@ -62,9 +62,9 @@ Quality is the four scores summed times 0.625 (out of 10). A **screened match** 
 
 Save every clip's labels in `RUN/research/video-labels.csv`. Then build a random sample for the reviewer:
 
-`python -m engine spotcheck RUN/research/video-labels.csv --out RUN/research/spotcheck.csv`
+`./wma spotcheck RUN/research/video-labels.csv --out RUN/research/spotcheck.csv`
 
-The reviewer marks each sampled clip correct or not at checkpoint 2, and `python -m engine spotcheck RUN/research/spotcheck.csv --score` reports accuracy. Below 90%, labeling needs work before you scale: fix the labeling prompt, re-label, and spot-check again. STATUS: in progress. Until labels clear the bar on two runs in a row, treat them as drafts.
+The reviewer marks each sampled clip correct or not at checkpoint 2, and `./wma spotcheck RUN/research/spotcheck.csv --score` reports accuracy. Below 90%, labeling needs work before you scale: fix the labeling prompt, re-label, and spot-check again. STATUS: in progress. Until labels clear the bar on two runs in a row, treat them as drafts.
 
 Write `RUN/proposals/cp2.json` and stop for checkpoint 2.
 
@@ -78,7 +78,7 @@ Build `RUN/research/angles.csv`, one row per angle (audience x awareness x desir
 - `advertisers`: distinct advertisers verified on that angle. `desire_fit`: 0 to 1, how well the product delivers that desire.
 - `buyer_mentions`: interviews, calls, and reviews that raised it. `complaint_match`: 1 if it answers a ranked competitor complaint. `prior`: ads the brand already ran on it.
 
-Then `python -m engine score RUN --explain`. The score is built in five steps (spelled out in `engine/scoring.py`):
+Then `./wma score RUN --explain`. The score is built in five steps (spelled out in `engine/scoring.py`):
 
 | Step | What it does |
 | --- | --- |
@@ -90,10 +90,10 @@ Then `python -m engine score RUN --explain`. The score is built in five steps (s
 
 Buyer evidence lifts an angle; its absence never sinks one. A group found only in social listening, search, or Reddit still ranks on demand, value, and fit, and the page marks it **untapped**. That's how new opportunities surface.
 
-`score RUN` writes `research/ranking.csv`, builds the opportunity matrix (`visuals/matrix.html`: buyer group x awareness, every cell's score and evidence, then format x hook for the top angles), and `visuals/scoring.html`: the five steps, then every angle with every factor and its working, untapped and best-for-each-audience marked. Show the top three in the chat with their working lines, link the page, and say which ones are untapped. The person can comment on any row; read the comments (`python -m engine comments RUN`) before concepts.
+`score RUN` writes `research/ranking.csv`, builds the opportunity matrix (`visuals/matrix.html`: buyer group x awareness, every cell's score and evidence, then format x hook for the top angles), and `visuals/scoring.html`: the five steps, then every angle with every factor and its working, untapped and best-for-each-audience marked. Show the top three in the chat with their working lines, link the page, and say which ones are untapped. The person can comment on any row; read the comments (`./wma comments RUN`) before concepts.
 
 Adjust a score only for a documented reason, in the angle's row and the chat. Check whether one broad keyword or one viral thread is carrying an audience.
 
-`python -m engine report RUN` then writes the full set: `ranking.csv`, `video-reviews.csv`, `cells.csv` (every ranked angle crossed with every format and hook, with the videos that already hit each cell), `picks.csv` (each concept's six labels, screened matches, and gaps), `sources.csv` (every video once, with duplicates), and `visuals/report.html`.
+`./wma report RUN` then writes the full set: `ranking.csv`, `video-reviews.csv`, `cells.csv` (every ranked angle crossed with every format and hook, with the videos that already hit each cell), `picks.csv` (each concept's six labels, screened matches, and gaps), `sources.csv` (every video once, with duplicates), and `visuals/report.html`.
 
 Hand the top angles to `meta-ad-concepts` steps 3 to 5.

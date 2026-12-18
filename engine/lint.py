@@ -6,6 +6,7 @@ the Primary text, Headline, and Description headings. Shot directions are skippe
 """
 
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -48,7 +49,7 @@ def extract(markdown: str) -> list:
             continue
         columns = None
         if in_copy and stripped:
-            text = stripped.lstrip("-*0123456789. ").strip()
+            text = re.sub(r"^\s*(?:[-*]|\d+[.)])\s+", "", stripped).strip()  # drop the list marker, keep numbers in the line
             if text:
                 out.append((n, text))
     return out
@@ -72,7 +73,11 @@ def parse_vale_json(raw: str, mapping: list) -> list:
     return alerts
 
 
-def run_vale(brief_path, config=".vale.ini") -> list:
+CONFIG = Path(__file__).resolve().parent.parent / ".vale.ini"
+
+
+def run_vale(brief_path, config=None) -> list:
+    config = str(config or CONFIG)  # the repo's config, whatever folder this runs from
     vale = shutil.which("vale")
     if not vale:
         raise RuntimeError("Vale is not installed. See README: Install Vale, then run 'vale sync'.")

@@ -8,14 +8,18 @@ cd videomaven-ad-engine-test
 ./setup.sh
 ```
 
-`setup.sh` checks for Python 3.10+ and installs Vale and ffmpeg with Homebrew if it can. It then syncs the Vale styles and installs pytest. Last, it runs `python -m engine doctor` (add `--fix` to repair the skill links if Claude Code can't see the skills).
+`setup.sh` checks for Python 3.10+ and installs Vale and ffmpeg with Homebrew if it can. It then syncs the Vale styles and installs pytest. Last, it runs `./wma doctor` (add `--fix` to repair the skill links if Claude Code can't see the skills).
 
-On Windows, use WSL, or install Python and Vale by hand and run `vale sync` and `python -m engine doctor`.
+On Windows, use WSL, or install Python and Vale by hand and run `vale sync` and `./wma doctor`.
+
+Keep the folder's path free of square brackets (a folder like `[Final] Projects`). The test runner, pytest, refuses to run inside one, so `python3 -m pytest` fails there. WMA itself still works.
+
+Run every command as `./wma ...` from the `videomaven-ad-engine-test` folder. It finds a Python that works on your machine, so it works on a Mac that has only `python3`.
 
 ## 2. Check everything
 
 ```bash
-python -m engine doctor
+./wma doctor
 ```
 
 It reports OK, WARN, or FAIL for each item, with what to do. WARN items have fallbacks. Only FAIL items stop a run.
@@ -44,7 +48,7 @@ It runs a fictional coffee brand through all 28 stages and writes `runs/demo/pla
 ## 5. Start a real brand
 
 ```bash
-python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
+./wma init runs/my-brand --brand "My Brand" --offer "What we sell"
 ```
 
 This creates `runs/my-brand/` with starter files, folders, and `journey.html`, the visual map. Then, in Claude Code: "Run the ad-engine skill for runs/my-brand." Claude asks the kickoff questions, then guides you through every stage.

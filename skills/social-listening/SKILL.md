@@ -10,7 +10,7 @@ Look outward before taking a view, with no ICP filter. Find who talks about this
 ## 1. Search around the problem
 
 - From kickoff, write five to 10 problem phrases in plain words, not product words. Example: "my ads look fake," not "UGC video agency."
-- Search Reddit (all communities, not just the obvious ones) and Google (forums, Q&A sites, review threads) for each phrase. Use a data connector such as Treg, and log any paid call with `python -m engine cost`.
+- Search Reddit (all communities, not just the obvious ones) and Google (forums, Q&A sites, review threads) for each phrase. Use a data connector such as Treg, and log any paid call with `./wma cost`.
 - Keep posts and pages where a person describes the problem in their own words.
 
 ## 2. Label each person's group
@@ -19,7 +19,7 @@ For each kept post, add a `group` in the person's own terms ("solo skincare foun
 
 ## 3. Report the groups
 
-`python -m engine listen RUN/research/listening.csv --known "groups from kickoff, comma separated" --out RUN/research/listening.md`
+`./wma listen RUN/research/listening.csv --known "groups from kickoff, comma separated" --out RUN/research/listening.md`
 
 Show the user the table. It lists each group with how often it shows up, whether it's already a known ICP, and their words. Point out the NEW groups. They feed the building blocks, so the founder can approve a new ICP at checkpoint 1 or set it aside.
 

@@ -1,6 +1,6 @@
 """Make it pop: optional recommendations once the plan is done.
 
-    python -m engine pop RUN
+    ./wma pop RUN
 
 Reads what the run already knows (the findings from every watched video, the
 source video's findings, the brief, the script, the style picks) and writes
@@ -127,9 +127,8 @@ def measured(folder: Path) -> list:
                          "do": f"Make the {beat} beat the longest and the most checkable: shown, not said."})
 
     # 3. The weak beat to fix
-    weak = Counter(str(i["findings"].get("weakest_beat", "")).split(":")[0].strip().lower() for i in done if i["findings"].get("weakest_beat"))
-    if weak:
-        beat, n = weak.most_common(1)[0]
+    if pats.get("weakest_beats"):
+        beat, n = pats["weakest_beats"][0]
         cta = script.get("cta", "")
         if beat == "offer" and cta and not any(w in cta.lower() for w in URGENCY):
             recs.append({"area": "Offer", "title": "Add a reason to act now",
@@ -260,5 +259,5 @@ def build(run_folder) -> dict:
     md = folder / "research" / "pop.md"
     html = folder / "visuals" / "pop.html"
     md.write_text(markdown(folder, m, o, brand), encoding="utf-8")
-    html.write_text(page(folder, run, m, o), encoding="utf-8")
+    theme.write(html, page(folder, run, m, o), encoding="utf-8")
     return {"md": md, "html": html, "measured": len([r for r in m if not r.get("ok")]), "own": len(o), "ok": len([r for r in m if r.get("ok")])}

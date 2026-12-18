@@ -148,7 +148,7 @@
           "framing": "Extreme close-up, handheld",
           "screen": "Bag date stamp in thumb and finger",
           "text": "ROASTED YESTERDAY?",
-          "said": ""
+          "said": "When was this roasted?"
         },
         {
           "shot": 2,
@@ -157,7 +157,7 @@
           "framing": "Medium, chest height",
           "screen": "Roaster at the bench, talking to camera",
           "text": "Most bags are months old",
-          "said": ""
+          "said": "Most bags on the shelf were roasted months before you buy them."
         },
         {
           "shot": 3,
@@ -166,7 +166,7 @@
           "framing": "Close-up",
           "screen": "Beans pouring from the roaster drum",
           "text": "The proof: date on every bag",
-          "said": ""
+          "said": "We roast on Monday and the bag ships on Tuesday with the date."
         },
         {
           "shot": 4,
@@ -175,7 +175,7 @@
           "framing": "Medium",
           "screen": "Roaster back at the bench, holds bag up",
           "text": "First bag free",
-          "said": ""
+          "said": "Your first bag is on us, so check the date yourself."
         }
       ],
       "watch": "v1-roaster-bench"

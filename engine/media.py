@@ -89,9 +89,10 @@ def find(run_folder, source: str):
                     j = json.loads(f.read_text(encoding="utf-8"))
                 except ValueError:
                     continue
-                for key in ("source", "video", "file"):
-                    v = str(j.get(key, "")).strip().lower()
-                    if v and (v == s or s.endswith(v) or v.endswith(s)):
+                names = [str(j.get("source", "")), str(j.get("video", ""))] + [str(x) for x in (j.get("aliases") or [])]
+                for v in (x.strip().lower() for x in names):
+                    # the whole link, or the same file path; never just a shared file name like video.mp4
+                    if v and (v == s or v.endswith("/" + s) or s.endswith("/" + v)) and "/" in (v + s):
                         return d.name
     return None
 

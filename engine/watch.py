@@ -1,16 +1,17 @@
 """Watch a video properly: frames, cuts, and audio, so Claude reviews the video itself.
 
-    python -m engine watch VIDEO --out RUN/research/watch/<name> [--every 1]
+    ./wma watch VIDEO --out RUN/research/watch/<name> [--every 1]
 
 Writes:
-- frames/f_001.jpg ...    one frame every N seconds (default 1)
-- sheet.jpg               a contact sheet of those frames, in order, left to right
+- frames/f_001.jpg ...    one frame every N seconds (default 1); frame k is at N*(k-1) seconds exactly
+- sheet.jpg, sheet_2.jpg  contact sheets of those frames, 60 to a sheet, left to right
+- shots/s_001.jpg ...     one frame from the middle of every detected shot, however short
 - cuts.json               the timestamps where the shot changes, and cuts per 10 seconds
 - audio.wav               the soundtrack, ready for transcription
 - shots.json              one row per shot, with start and length measured from the cuts,
                           to fill in (framing, what's on screen, on-screen text, what's said).
                           This is what VideoClaw copies, shot by shot.
-- watch.md                a shot log to fill in from the frames and transcript
+- watch.md                what was measured, and where the record lives (shots.json, findings.json)
 
 Claude then reads sheet.jpg (and single frames where it needs detail), transcribes
 audio.wav, and fills the shot log. Never ask the user to describe a video.
@@ -51,6 +52,15 @@ def cuts(video, threshold: float = 0.3) -> list:
     return [round(float(t), 2) for t in re.findall(r"pts_time:([\d.]+)", p.stderr)]
 
 
+def _ours(video: Path, out: Path) -> bool:
+    """True for the run's own cuts or footage: the video sits in RUN/cuts or RUN/footage of the run it's watched into."""
+    run = next((p for p in [out, *out.parents] if (p / "state.json").exists()), None)
+    if run is None:
+        return False
+    v = video.resolve()
+    return any(str(v).startswith(str((run / d).resolve()) + "/") or v.parent == (run / d).resolve() for d in ("cuts", "footage"))
+
+
 def watch(video, out_dir, every: float = 1.0, source: str = "", force: bool = False) -> dict:
     from . import dedupe
     video, out = Path(video), Path(out_dir)
@@ -67,26 +77,34 @@ def watch(video, out_dir, every: float = 1.0, source: str = "", force: bool = Fa
     for old in frames.glob("f_*.jpg"):
         old.unlink()
     length = duration(video)
-    subprocess.run([ff, "-v", "error", "-y", "-i", str(video), "-vf", f"fps=1/{every},scale=360:-2", "-q:v", "4",
+    # round=up puts frame k at exactly every*(k-1) seconds (the default rounding lands about half a second late)
+    subprocess.run([ff, "-v", "error", "-y", "-i", str(video), "-vf", f"fps=1/{every}:round=up,scale=360:-2", "-q:v", "4",
                     str(frames / "f_%03d.jpg")], check=True)
     shots = sorted(frames.glob("f_*.jpg"))
-    cols = 6
-    rows = max(1, -(-len(shots) // cols))
-    subprocess.run([ff, "-v", "error", "-y", "-start_number", "1", "-i", str(frames / "f_%03d.jpg"),
-                    "-vf", f"tile={cols}x{rows}:padding=6:margin=6:color=white", "-frames:v", "1", "-q:v", "4",
-                    str(out / "sheet.jpg")], check=True)
+    cols, per_sheet = 6, 60  # 10 rows a sheet keeps each image well under JPEG's 65,535-pixel height limit
+    for old in out.glob("sheet*.jpg"):
+        old.unlink()
+    sheets = []
+    for page, first in enumerate(range(0, max(1, len(shots)), per_sheet)):
+        n = min(per_sheet, len(shots) - first) or 1
+        name = "sheet.jpg" if page == 0 else f"sheet_{page + 1}.jpg"
+        subprocess.run([ff, "-v", "error", "-y", "-start_number", str(first + 1), "-i", str(frames / "f_%03d.jpg"),
+                        "-vf", f"tile={cols}x{max(1, -(-n // cols))}:padding=6:margin=6:color=white", "-frames:v", "1", "-q:v", "4",
+                        str(out / name)], check=True)
+        sheets.append(name)
     cut_times = cuts(video)
     audio = None
     if has_audio(video):
         audio = out / "audio.wav"
         subprocess.run([ff, "-v", "error", "-y", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(audio)], check=True)
-    ours = any(part in ("cuts", "footage") for part in video.resolve().parts)  # our own video, not a reference
+    ours = _ours(video, out)  # our own cut or footage, not a reference
     kept = out / ("video" + (video.suffix.lower() or ".mp4"))
     if video.resolve() != kept.resolve():
         shutil.copyfile(video, kept)  # keep the file with its findings, so the dashboard can play it
     info = {
         "video": str(video), "file": kept.name, "ours": ours, "sha256": digest, "source": source, "seconds": round(length, 2), "frame_every_s": every, "frames": len(shots),
-        "sheet": str(out / "sheet.jpg"), "sheet_layout": f"{cols} across, read left to right, top to bottom; frame k is at {every}*(k-1) seconds",
+        "sheet": str(out / "sheet.jpg"), "sheets": sheets,
+        "sheet_layout": f"{cols} across, read left to right, top to bottom; frame k is at {every}*(k-1) seconds" + (f"; {per_sheet} frames a sheet" if len(sheets) > 1 else ""),
         "cuts_at_s": cut_times, "cuts_per_10s": round(10 * len(cut_times) / length, 1) if length else 0,
         "audio": str(audio) if audio else None,
     }
@@ -94,58 +112,30 @@ def watch(video, out_dir, every: float = 1.0, source: str = "", force: bool = Fa
     bounds = [0.0] + [t for t in cut_times if 0 < t < length] + [round(length, 2)]
     shots = [{"shot": i + 1, "at": round(a, 2), "len": round(b - a, 2), "framing": "", "screen": "", "text": "", "said": ""}
              for i, (a, b) in enumerate(zip(bounds, bounds[1:])) if b - a > 0.05]
+    # One frame from the middle of every shot, so even a 0.3-second shot is seen
+    sdir = out / "shots"
+    sdir.mkdir(exist_ok=True)
+    for old in sdir.glob("s_*.jpg"):
+        old.unlink()
+    for i, sh in enumerate(shots, 1):
+        img = sdir / f"s_{i:03d}.jpg"
+        subprocess.run([ff, "-v", "error", "-y", "-ss", f"{sh['at'] + sh['len'] / 2:.3f}", "-i", str(video), "-frames:v", "1",
+                        "-vf", "scale=360:-2", "-q:v", "4", str(img)], check=False)
+        if img.exists():
+            sh["frame"] = f"shots/{img.name}"
     (out / "shots.json").write_text(json.dumps(shots, indent=2) + "\n", encoding="utf-8")
     info["shots"] = len(shots)
-    rows_md = "\n".join(f"| {round(every * i, 1)}s | | | |" for i in range(len(shots)))
+    sheet_list = ", ".join(f"`{x}`" for x in sheets)
     (out / "watch.md").write_text(f"""# Watched: {video.name}
 
-{round(length, 1)} seconds · {len(cut_times)} cuts ({info['cuts_per_10s']} per 10 seconds) · {'has audio' if audio else 'no audio'}
+{round(length, 1)} seconds, {len(cut_times)} cuts ({info['cuts_per_10s']} per 10 seconds), {len(shots)} shots, {'has audio' if audio else 'no audio'}.
 
-Filled from the frames in `sheet.jpg` and the transcript of `audio.wav`, not from anyone's description.
+This file is written by `./wma watch` and only lists what was measured. The record of the video is in two files next to it:
 
-## Transcript
+- `shots.json`: one row per shot with its start, length, and a middle frame (`shots/`). Fill framing, what's on screen, on-screen text, and what's said. If this video becomes the one to copy, VideoClaw follows these rows.
+- `findings.json`: hook type, why it works, beats with times, strongest and weakest beat, what to copy, and buyer words heard. `./wma findings RUN` gathers them.
 
-(paste the transcript of audio.wav here, with timestamps)
-
-## Shots
-
-Fill `shots.json` (one row per shot, start and length already measured): framing, what's on screen, on-screen text, and what's said. If this video becomes the primary style, VideoClaw copies these shots one for one.
-
-## Second by second
-
-| Time | What's on screen | On-screen text | What's said |
-| --- | --- | --- | --- |
-{rows_md}
-
-## Labels
-
-- Hook (first 3 seconds):
-- Format:
-- Messenger:
-- Awareness:
-- Desire:
-- Pacing: {info['cuts_per_10s']} cuts per 10 seconds
-- Captions:
-- Proof shown:
-- Call to action:
-- Sound:
-
-## Findings
-
-Fill every line. This is what the run learns from this video. `python -m engine findings RUN` gathers these across all watched videos.
-
-- Where it came from (kind): own ad, competitor ad, outlier, reference, organic
-- Why it was picked: (the evidence: outlier multiple, hold rate, spend, purchases, comments)
-- Hook type: (question, callout, number, mistake, object to lens, price shock, demo, before-after)
-- Why the hook works: (one line, mechanism not adjectives)
-- Beats, in order with times: (hook 0-2s, problem 2-6s, proof 6-10s, offer 10-15s)
-- Strongest beat and why:
-- Weakest beat and why:
-- What to copy: (the structure, the shot, the device; never the words)
-- What not to copy:
-- Buyer words heard: ("..." with the time)
-
-### Also fill `findings.json` next to this file. Same content, as data.
+Frames: {sheet_list}, one frame every {every:g} seconds; frame k is at {every:g} x (k - 1) seconds.{' Audio: `audio.wav`, for the transcript.' if audio else ''}
 """, encoding="utf-8")
     fj = out / "findings.json"
     if not fj.exists() and not ours:

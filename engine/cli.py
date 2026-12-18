@@ -1,12 +1,14 @@
-"""Command line for a WMA run. Use: python -m engine <command> ..."""
+"""Command line for a WMA run. Use: ./wma <command> ..."""
 
 import argparse
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
 from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, activity, cache, comments, dashboard, matrix, dedupe, findings, gallery, handoff, pop, report, scorecard, videoreview, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from .stages import BY_ID
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -39,7 +41,7 @@ def _show_visual(folder, stage_id) -> None:
     if out:
         print(f"Visual: {out}")
     else:
-        print(f"No visual yet. Write {Path(folder) / 'visuals' / (stage_id + '.json')}, then: python -m engine visual {folder} {stage_id}")
+        print(f"No visual yet. Write {Path(folder) / 'visuals' / (stage_id + '.json')}, then: ./wma visual {folder} {stage_id}")
 
 
 def _after_change(folder, page: str = "journey.html", open_page: bool = False) -> None:
@@ -61,7 +63,7 @@ def _open_comments(folder) -> None:
     from . import comments as cm
     n = len(cm.open_comments(folder))
     if n:
-        print(f"\n{n} open comment{'s' if n != 1 else ''} on the pages. Read and act on them first: python -m engine comments {folder}")
+        print(f"\n{n} open comment{'s' if n != 1 else ''} on the pages. Read and act on them first: ./wma comments {folder}")
 
 
 def _write_or_print(md: str, out: str) -> None:
@@ -78,13 +80,15 @@ def main(argv=None) -> int:
 
     s = sub.add_parser("doctor", help="Check your setup and say what's missing"); s.add_argument("--fix", action="store_true", help="Repair the skill links under .claude/skills")
     s = sub.add_parser("init", help="Start a run for a brand")
-    s.add_argument("folder"); s.add_argument("--brand", required=True); s.add_argument("--offer", default=""); s.add_argument("--market", default="US")
+    s.add_argument("folder"); s.add_argument("--brand", required=True); s.add_argument("--offer", default=""); s.add_argument("--market", default="", help="Country the ads run in, e.g. MY or US")
     s.add_argument("--test", action="store_true", help="Test mode: dummy data, Claude fills in every answer, nothing is paid for")
-    s.add_argument("--decide", choices=("me", "claude"), default="me", help="Test mode only: who makes the checkpoint decisions")
+    s.add_argument("--decide", choices=("me", "claude"), default="me", help="Who makes the checkpoint decisions. claude: Claude takes its recommendation, labeled as Claude's")
+    s.add_argument("--budget", type=float, default=None, help="Approved spend on paid data, in USD. Paid calls past it are refused")
     s = sub.add_parser("next", help="What's next, what happens, and what you need to do"); s.add_argument("folder")
     s = sub.add_parser("status", help="Every stage and its status"); s.add_argument("folder")
     s = sub.add_parser("journey", help="Rebuild the visual journey map"); s.add_argument("folder")
-    s = sub.add_parser("done", help="Mark a step done"); s.add_argument("folder"); s.add_argument("stage"); s.add_argument("--output", default="")
+    s = sub.add_parser("done", help="Mark a step done (its output has to exist)"); s.add_argument("folder"); s.add_argument("stage"); s.add_argument("--output", default="")
+    s.add_argument("--skip", default="", help="Close it without its output, with the reason it isn't needed this time")
     s = sub.add_parser("review", help="Build the visual decision page for a checkpoint"); s.add_argument("folder"); s.add_argument("checkpoint")
     s = sub.add_parser("decide", help="Record a checkpoint decision, from flags or a decision file")
     s.add_argument("folder"); s.add_argument("checkpoint"); s.add_argument("decision", nargs="?", default="")
@@ -94,10 +98,11 @@ def main(argv=None) -> int:
     s = sub.add_parser("rules", help="Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules"); s.add_argument("folder"); s.add_argument("--script", default="")
     s = sub.add_parser("watch", help="Watch a video file: frames, contact sheet, cuts, and audio for transcription"); s.add_argument("video"); s.add_argument("--out", required=True); s.add_argument("--every", type=float, default=1.0); s.add_argument("--source", default="", help="The Ad Library link or post link, for dedupe"); s.add_argument("--force", action="store_true")
     s = sub.add_parser("visual", help="Build the visual summary page for a stage from RUN/visuals/<stage>.json"); s.add_argument("folder"); s.add_argument("stage")
-    s = sub.add_parser("reopen", help="Send a stage back to pending"); s.add_argument("folder"); s.add_argument("stage")
+    s = sub.add_parser("budget", help="Set the approved spend on paid data, in USD"); s.add_argument("folder"); s.add_argument("--usd", type=float, required=True)
+    s = sub.add_parser("reopen", help="Send a stage back, and every later stage built on it"); s.add_argument("folder"); s.add_argument("stage"); s.add_argument("--dry-run", action="store_true", help="List what would be sent back, change nothing")
     s = sub.add_parser("cost", help="Log a paid data call"); s.add_argument("folder")
     s.add_argument("--provider", required=True); s.add_argument("--tool", required=True); s.add_argument("--usd", type=float, required=True); s.add_argument("--note", default="")
-    s = sub.add_parser("audit", help="Audit your own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0); s.add_argument("--out", default="")
+    s = sub.add_parser("audit", help="Audit your own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0, help="Smallest spend to judge an ad, in the export's own currency"); s.add_argument("--out", default="")
     s = sub.add_parser("adfit", help="Keep only competitor ads that fit the ICP and niche"); s.add_argument("csv"); s.add_argument("--named", default="", help="File listing the named competitors, one per line"); s.add_argument("--out", default="")
     s = sub.add_parser("spotcheck", help="Sample AI video labels for the reviewer, or score a filled sample")
     s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--n", type=int, default=0); s.add_argument("--seed", type=int, default=0)
@@ -145,7 +150,7 @@ def main(argv=None) -> int:
                     print(msg)
             return doctor.report()
         if a.cmd == "init":
-            Run.init(a.folder, a.brand, a.offer, a.market, test=a.test, decide=a.decide)
+            Run.init(a.folder, a.brand, a.offer, a.market, test=a.test, decide=a.decide, budget=a.budget)
             copied = starter_files(Path(a.folder), a.brand)
             print(f"Run started in {a.folder}. Starter files: {', '.join(copied) or 'none'}")
             print()
@@ -175,6 +180,9 @@ def main(argv=None) -> int:
         elif a.cmd == "journey":
             print(f"Open: {journey.build(a.folder)}")
         elif a.cmd == "done":
+            _r = Run(a.folder)
+            if a.stage in BY_ID and BY_ID[a.stage].kind != "checkpoint" and _r.applies(BY_ID[a.stage]):
+                _r._check_gates(a.stage, _r._load())
             if a.stage in ("concepts", "copy"):
                 text, blocking = rules.check_run(a.folder, a.stage)
                 if blocking:
@@ -185,12 +193,15 @@ def main(argv=None) -> int:
                 if r["videos"] and r["incomplete"]:
                     raise ValueError(f"'{a.stage}' can't close: {len(r['incomplete'])} watched video(s) have no findings ({', '.join(r['incomplete'][:4])}). "
                                      "Fill research/watch/<id>/findings.json: hook type and why, beats with times, strongest beat, what to copy. Then run this again.")
+                if not r["videos"] and not a.skip.strip():
+                    raise ValueError(f"'{a.stage}' can't close: no videos have been watched. Watch them with ./wma watch, "
+                                     "or close it with --skip \"reason\" if this run really has none.")
                 if r["videos"]:
                     print(f"Findings: {r['with_findings']} videos, see {r['html']}")
                     gaps = videoreview.missing(a.folder)
                     if gaps:
                         raise ValueError(f"'{a.stage}' can't close: {len(gaps)} video(s) have no complete structured review ({', '.join(gaps[:4])}). "
-                                         "Write research/watch/<id>/review.json: six labels with confidence, four scores (python -m engine videoreview RUN --prompt <id>).")
+                                         "Write research/watch/<id>/review.json: six labels with confidence, four scores (./wma videoreview RUN --prompt <id>).")
                     rr = report.build(a.folder)
                     print(f"Report: {rr['reviews']} videos reviewed, {rr['screened']} screened, {rr['duplicates']} duplicates. See {rr['page']}")
             if a.stage == "lint":
@@ -205,9 +216,10 @@ def main(argv=None) -> int:
                             for x in alerts[:8]:
                                 print(f"  line {x['line']}: [{x['severity']}] {x['rule']}: {x['message']}")
                         raise ValueError("'lint' can't close while a script has Vale alerts. Rewrite the flagged lines and run it again.")
-                elif not _sh.which("vale"):
-                    print("Vale isn't installed, so the writing check didn't run. Closing the stage anyway; install Vale and run 'python -m engine lint' on each script before launch.")
-            Run(a.folder).complete(a.stage, a.output)
+                elif not _sh.which("vale") and not a.skip.strip():
+                    raise ValueError("'lint' can't close: Vale isn't installed, so the writing check can't run. Install it (./setup.sh), "
+                                     "or close it with --skip \"reason\" and have the reviewer read every line aloud at checkpoint 4.")
+            Run(a.folder).complete(a.stage, a.output, a.skip)
             print(f"Done: {a.stage}")
             if a.stage in ("listening", "primary-research", "ads-audit", "competitors", "reviews", "own-reviews", "plan", "evidence", "rank"):
                 print(f"Research activity: {activity.page(a.folder)}")
@@ -235,13 +247,15 @@ def main(argv=None) -> int:
             board = Path(a.folder) / "proposals" / "cp3b.json"
             if a.checkpoint == "cp3b" and approve and board.exists():
                 style.resolve(json.loads(board.read_text(encoding="utf-8")), picks)  # one primary, at most one per element
-            Run(a.folder).review(a.checkpoint, reviewer or "unnamed", approve, notes, picks)
+            reset = Run(a.folder).review(a.checkpoint, reviewer, approve, notes, picks)
             if a.checkpoint == "cp3b" and approve and board.exists():
                 print(f"Wrote {style.build(a.folder)}")
             (Path(a.folder) / "decisions").mkdir(exist_ok=True)
             (Path(a.folder) / "decisions" / f"{a.checkpoint}.json").write_text(json.dumps(
                 {"checkpoint": a.checkpoint, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n", encoding="utf-8")
             print(f"{a.checkpoint}: {'approved' if approve else 'sent back'}" + (f" · picks: {', '.join(picks)}" if picks else ""))
+            if reset:
+                print(f"Sent back {len(reset)} stage(s) that depended on it: " + ", ".join(BY_ID[x].name for x in reset))
             _show_visual(a.folder, a.checkpoint)
             if (Path(a.folder) / "proposals" / f"{a.checkpoint}.json").exists():
                 review_page.build(a.folder, a.checkpoint)  # the open decision page shows the decision
@@ -260,10 +274,10 @@ def main(argv=None) -> int:
         elif a.cmd == "watch":
             info = watch.watch(a.video, a.out, a.every, a.source, a.force)
             print(f"Watched {a.video}: {info['seconds']}s, {info['frames']} frames, {len(info['cuts_at_s'])} cuts")
-            print(f"  Contact sheet: {info['sheet']}  ({info['sheet_layout']})")
+            print(f"  Contact sheet{'s' if len(info['sheets']) > 1 else ''}: {', '.join(str(Path(a.out) / x) for x in info['sheets'])}  ({info['sheet_layout']})")
             print(f"  Audio for transcript: {info['audio'] or 'none'}")
-            print(f"  Shots measured: {info['shots']} in {Path(a.out) / 'shots.json'} (fill framing, screen, text, said)")
-            print(f"  Shot log to fill: {Path(a.out) / 'watch.md'}")
+            print(f"  Shots measured: {info['shots']}, one frame each in {Path(a.out) / 'shots'}; fill {Path(a.out) / 'shots.json'} (framing, screen, text, said)")
+            print(f"  Findings to fill: {Path(a.out) / 'findings.json'}" if not info["ours"] else "  This is the run's own video: it's compared with the source at checkpoint 5.")
         elif a.cmd == "visual":
             out = visual.build(a.folder, a.stage)
             if not out:
@@ -288,9 +302,22 @@ def main(argv=None) -> int:
             for e in st["elements"]:
                 print(f"  + {e['label']}: {e['title']}")
         elif a.cmd == "reopen":
-            Run(a.folder).reopen(a.stage)
-            print(f"Reopened: {a.stage}")
+            r = Run(a.folder)
+            if a.dry_run:
+                names = [BY_ID[x].name for x in r.would_reset(a.stage)]
+                print(f"Reopening {a.stage} would send back {len(names)} stage(s), because later work was built on it:")
+                for n in names:
+                    print(f"  - {n}")
+                return 0
+            reset = r.reopen(a.stage)
+            print(f"Reopened {a.stage}. Sent back {len(reset)} stage(s) that were built on it: " + ", ".join(BY_ID[x].name for x in reset))
             _after_change(a.folder)
+        elif a.cmd == "budget":
+            r = Run(a.folder)
+            st = r._load()
+            st["budget"] = float(a.usd)
+            r._save(st)
+            print(f"Approved data budget: ${a.usd:.2f}. Spent so far: ${costs.total(a.folder):.2f}.")
         elif a.cmd == "cost":
             total = costs.log(a.folder, a.provider, a.tool, a.usd, a.note)
             journey.build(a.folder)
@@ -307,14 +334,20 @@ def main(argv=None) -> int:
                 return 0 if r["passes"] else 1
             out = a.out or str(Path(a.csv).with_name("spotcheck.csv"))
             picked = spotcheck.sample(a.csv, out, a.n, a.seed)
-            print(f"Spot-check sheet with {len(picked)} random clips: {out}\nThe reviewer marks each 'correct' yes or no, then: python -m engine spotcheck {out} --score")
+            print(f"Spot-check sheet with {len(picked)} random clips: {out}\nThe reviewer marks each 'correct' yes or no, then: ./wma spotcheck {out} --score")
         elif a.cmd == "listen":
             _write_or_print(listening.to_markdown(listening.groups(listening.load(a.csv), [k for k in a.known.split(",") if k.strip()])), a.out)
         elif a.cmd == "brief":
             print(f"VideoClaw brief: {brief.build(a.folder, a.json)}")
         elif a.cmd == "themes":
             tm = json.loads(Path(a.themes).read_text(encoding="utf-8")) if a.themes else (reviews.WIN_THEMES if a.positive else None)
-            _write_or_print(reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive), a.out)
+            md = reviews.to_markdown(reviews.themes(reviews.load(a.csv, positive=a.positive), theme_map=tm), positive=a.positive)
+            if not a.themes and not a.positive:
+                note = ("Note: these use the example themes for video-ad agencies. Write research/complaint-themes.json with this category's own "
+                        "themes and keywords, then run this again with --themes research/complaint-themes.json.")
+                print(note, file=sys.stderr)
+                md = md.replace("\n", f"\n\n> {note}\n", 1)
+            _write_or_print(md, a.out)
         elif a.cmd == "score":
             src = Path(a.csv)
             run_folder = src if src.is_dir() else None
@@ -386,7 +419,7 @@ def main(argv=None) -> int:
                 print(f"Saved {a.kind} {a.key} = {a.value}")
             elif a.kind and a.key:
                 v = cache.get(a.folder, a.kind, a.key)
-                print(v if v is not None else f"Not cached. Look it up once, then: python -m engine cache {a.folder} {a.kind} \"{a.key}\" VALUE")
+                print(v if v is not None else f"Not cached. Look it up once, then: ./wma cache {a.folder} {a.kind} \"{a.key}\" VALUE")
             else:
                 print(json.dumps(cache.load(a.folder), indent=2, ensure_ascii=False) or "{}")
         elif a.cmd == "comments":
@@ -429,7 +462,7 @@ def main(argv=None) -> int:
             if os.environ.get("ENGINE_NO_DASHBOARD"):
                 print("Dashboard is turned off (ENGINE_NO_DASHBOARD).")
             elif not dashboard.ensure(a.folder, a.page, open_page=True):
-                raise FileNotFoundError(f"{a.folder} isn't a run, or the dashboard couldn't start. Try: python -m engine serve {a.folder}")
+                raise FileNotFoundError(f"{a.folder} isn't a run, or the dashboard couldn't start. Try: ./wma serve {a.folder}")
         elif a.cmd == "serve":
             serve.serve(a.folder, a.port, not a.no_open)
         elif a.cmd == "handoff":
@@ -469,7 +502,7 @@ def main(argv=None) -> int:
             cp = Path(missing).stem
             hint = f" Write it first from templates/proposals/{cp}.json (Claude does this at the checkpoint), then run this again."
         elif missing.endswith("state.json") or "state.json" in missing:
-            hint = " That folder isn't a run. Start one with: python -m engine init RUN --brand \"Name\""
+            hint = " That folder isn't a run. Start one with: ./wma init RUN --brand \"Name\""
         if getattr(e, "filename", None):
             print(f"Error: missing file {missing}.{hint}", file=sys.stderr)
         else:  # our own message already says what's missing and what to do
@@ -480,5 +513,9 @@ def main(argv=None) -> int:
         return 2
     except (GateError, ValueError, FileExistsError, RuntimeError) as e:
         print(f"Error: {e}", file=sys.stderr)
+        return 2
+    except subprocess.CalledProcessError as e:
+        tool = Path(str(e.cmd[0])).name if isinstance(e.cmd, (list, tuple)) and e.cmd else "a tool"
+        print(f"Error: {tool} couldn't process the file (exit {e.returncode}). Check it's a real video that plays, then run this again.", file=sys.stderr)
         return 2
     return 0

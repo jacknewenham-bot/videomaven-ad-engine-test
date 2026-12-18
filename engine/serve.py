@@ -1,6 +1,6 @@
 """A local web app for a run: open it in the browser, click decisions, watch it update.
 
-    python -m engine serve RUN            (opens http://127.0.0.1:8765/)
+    ./wma serve RUN            (opens http://127.0.0.1:8765/)
 
 Serves the run folder on localhost only. The pages the engine already writes become live:
 - every page refreshes itself when the run changes (Claude finishes a stage, you decide)
@@ -26,9 +26,28 @@ from .run import Run
 
 LIVE = """
 <script>
-window.__ENGINE_API=true;
-(function(){let v=null;async function tick(){try{const r=await fetch('/api/version',{cache:'no-store'});const j=await r.json();
-  if(v===null)v=j.version;else if(j.version!==v){if(window.__cmBusy&&window.__cmBusy()){}else location.reload();}}catch(e){}setTimeout(tick,2500);}tick();})();
+window.__ENGINE_API=true;window.__WMA_TOKEN="__TOKEN__";
+(function(){
+  // Every write to this dashboard carries the session token, so another website can't post here.
+  var f=window.fetch.bind(window);
+  window.fetch=function(u,o){o=o||{};if(o.method&&o.method.toUpperCase()==='POST'&&String(u).indexOf('/api/')===0){
+    o.headers=Object.assign({'Content-Type':'application/json','X-WMA-Token':window.__WMA_TOKEN},o.headers||{});}return f(u,o);};
+  // Keep what the reviewer types: drafts survive a reload.
+  var key='wma-draft:'+location.pathname;
+  function fields(){return [].slice.call(document.querySelectorAll('input[type=text],input:not([type]),textarea')).filter(function(e){return e.id||e.name;});}
+  function save(){var d={};fields().forEach(function(e){if(e.value)d[e.id||e.name]=e.value;});try{sessionStorage.setItem(key,JSON.stringify(d));}catch(x){}}
+  function restore(){var d={};try{d=JSON.parse(sessionStorage.getItem(key)||'{}');}catch(x){}fields().forEach(function(e){var k=e.id||e.name;if(d[k]&&!e.value)e.value=d[k];});}
+  document.addEventListener('input',save);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore);else restore();
+  function typing(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+    return fields().some(function(e){return e.value&&e.value.trim();});}
+  var v=null,shown=false;
+  function note(){if(shown)return;shown=true;var b=document.createElement('button');b.type='button';b.textContent='This page has updates. Reload when you are ready';
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:99;font:600 15px/1.2 Figtree,sans-serif;padding:12px 20px;border-radius:999px;border:0;background:#14151a;color:#f1ede1;cursor:pointer';
+    b.onclick=function(){save();location.reload();};document.body.appendChild(b);}
+  async function tick(){try{var r=await fetch('/api/version',{cache:'no-store'});var j=await r.json();
+    if(v===null)v=j.version;else if(j.version!==v){if((window.__cmBusy&&window.__cmBusy())||typing())note();else location.reload();}}catch(e){}setTimeout(tick,2500);}
+  tick();})();
 </script>
 """
 
@@ -42,7 +61,15 @@ def _version(folder: Path) -> str:
 
 
 def make_handler(folder: Path):
+    import secrets
+    token = secrets.token_urlsafe(24)
+
     class Handler(BaseHTTPRequestHandler):
+        def _local_host(self) -> bool:
+            """Only answer to this machine's own names, so a website can't reach the run through a lookalike host name."""
+            host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+            return host in ("127.0.0.1", "localhost", "::1")
+
         def log_message(self, *a):
             pass
 
@@ -99,6 +126,8 @@ def make_handler(folder: Path):
                     left -= len(chunk)
 
         def do_GET(self):
+            if not self._local_host():
+                return self._send(403, b"This page only opens on this computer.", "text/plain")
             path = unquote(urlparse(self.path).path)
             if path == "/api/version":
                 return self._send(200, json.dumps({"version": _version(folder), "run": str(folder.resolve())}).encode(), "application/json")
@@ -124,7 +153,7 @@ def make_handler(folder: Path):
                 return self._send_file(target, ctype)
             body = target.read_bytes()
             if target.suffix == ".html":
-                body = body.replace(b"</head>", LIVE.encode() + b"</head>", 1)
+                body = body.replace(b"</head>", LIVE.replace("__TOKEN__", token).encode() + b"</head>", 1)
                 if b"</body>" in body:
                     i = body.rfind(b"</body>")
                     body = body[:i] + comments.UI.encode() + body[i:]
@@ -138,8 +167,15 @@ def make_handler(folder: Path):
         def do_POST(self):
             path = urlparse(self.path).path
             origin = self.headers.get("Origin", "")
-            if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
-                return self._send(403, json.dumps({"error": "Only this dashboard can post here."}).encode(), "application/json")
+            deny = json.dumps({"error": "Only this dashboard can post here."}).encode()
+            if not self._local_host():
+                return self._send(403, deny, "application/json")
+            if origin and (urlparse(origin).netloc != self.headers.get("Host", "") or urlparse(origin).scheme != "http"):
+                return self._send(403, deny, "application/json")
+            if not (self.headers.get("Content-Type") or "").lower().startswith("application/json"):
+                return self._send(415, json.dumps({"error": "Send JSON."}).encode(), "application/json")
+            if self.headers.get("X-WMA-Token") != token:
+                return self._send(403, json.dumps({"error": "This page is out of date. Reload it and try again."}).encode(), "application/json")
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length) if length else b"{}"
             try:
@@ -155,7 +191,10 @@ def make_handler(folder: Path):
             if path != "/api/decide":
                 return self._send(404, json.dumps({"error": "No such action"}).encode(), "application/json")
             cp, approve = d.get("checkpoint", ""), bool(d.get("approve"))
-            picks, reviewer, notes = list(d.get("picks") or []), d.get("reviewer") or "unnamed", d.get("notes") or ""
+            picks, notes = list(d.get("picks") or []), d.get("notes") or ""
+            reviewer = str(d.get("reviewer") or "").strip()
+            if not reviewer or reviewer.lower() in ("unnamed", "reviewer"):
+                reviewer = "You, on the page"
             try:
                 board = folder / "proposals" / "cp3b.json"
                 if cp == "cp3b" and approve and board.exists():
@@ -179,6 +218,7 @@ def make_handler(folder: Path):
             except Exception as ex:  # the page shows the reason
                 return self._send(400, json.dumps({"error": str(ex)}).encode(), "application/json")
 
+    Handler.token = token
     return Handler
 
 
@@ -190,7 +230,7 @@ def make_server(run_folder, port: int = 0):
 def serve(run_folder, port: int = 8765, open_browser: bool = True):
     folder = Path(run_folder).resolve()
     if not (folder / "state.json").exists():
-        raise FileNotFoundError(f"{folder} isn't a run. Start one: python -m engine init {folder} --brand ...")
+        raise FileNotFoundError(f"{folder} isn't a run. Start one: ./wma init {folder} --brand ...")
     if not (folder / "journey.html").exists():
         journey.build(folder)
     server = None
@@ -203,13 +243,13 @@ def serve(run_folder, port: int = 8765, open_browser: bool = True):
     if server is None:
         raise OSError(f"Ports {port} to {port + 19} are all busy. Try --port 9000.")
     if candidate != port:
-        print(f"Port {port} was busy, using {candidate}.")
+        print(f"Port {port} was busy, using {candidate}.", flush=True)
     port = candidate
     url = f"http://127.0.0.1:{port}/"
     from . import dashboard
     dashboard.record(folder, port)
-    print(f"Run dashboard: {url}  (Ctrl+C to stop)")
-    print("Keep Claude Code open in the same folder. This page updates as it works; your clicks are recorded into the run.")
+    print(f"Run dashboard: {url}  (Ctrl+C to stop)", flush=True)
+    print("Keep Claude Code open in the same folder. This page updates as it works; your clicks are recorded into the run.", flush=True)
     if open_browser and not os.environ.get("ENGINE_NO_BROWSER"):
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

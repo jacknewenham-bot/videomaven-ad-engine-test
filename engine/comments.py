@@ -3,10 +3,10 @@
 In the dashboard, every card, step, checkpoint, video, and table row has a Comment button,
 and each page has a Comments panel. Comments are saved in RUN/comments.jsonl.
 
-    python -m engine comments RUN                     open comments, grouped by page
-    python -m engine comments RUN --all               every comment, with replies
-    python -m engine comments RUN --reply ID "text"   answer it (it stays open)
-    python -m engine comments RUN --resolve ID [--reply "text"]   answer and close it
+    ./wma comments RUN                     open comments, grouped by page
+    ./wma comments RUN --all               every comment, with replies
+    ./wma comments RUN --reply ID "text"   answer it (it stays open)
+    ./wma comments RUN --resolve ID [--reply "text"]   answer and close it
 
 Claude checks open comments before every stage and at every checkpoint, acts on them,
 replies, and resolves them. Replies show on the page under the comment.
@@ -59,7 +59,7 @@ def add(folder, page: str, text: str, anchor: str = "", label: str = "", author:
 def reply(folder, cid: str, text: str, resolve: bool = False, author: str = "Claude") -> dict:
     ids = {c["id"] for c in all_comments(folder)}
     if cid not in ids:
-        raise ValueError(f"No comment {cid}. List them: python -m engine comments {folder}")
+        raise ValueError(f"No comment {cid}. List them: ./wma comments {folder}")
     e = {"type": "resolve" if resolve else "reply", "id": cid, "text": str(text or "").strip(), "author": author, "at": time.strftime("%Y-%m-%d %H:%M")}
     _append(folder, e)
     return e
@@ -99,7 +99,7 @@ def text_list(folder, show_all: bool = False) -> str:
         lines.append(f"      {c['text']}")
         for r in c["replies"]:
             lines.append(f"      > {r['author']}: {r['text']}")
-    lines.append(f"\nReply: python -m engine comments {folder} --resolve ID --reply \"what you changed\"")
+    lines.append(f"\nReply: ./wma comments {folder} --resolve ID --reply \"what you changed\"")
     return "\n".join(lines).lstrip("\n")
 
 

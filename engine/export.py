@@ -34,7 +34,7 @@ def build(run_folder) -> Path:
     if state.get("test"):
         parts += ["**Test run with dummy data.** Every interview, review, search, and video here was made up to test the WMA process. Don't use it for a real brand.", ""]
     if state.get("offer"):
-        parts += [f"Offer: {state['offer']}. Market: {state.get('market', '')}.", ""]
+        parts += [f"Offer: {state['offer']}." + (f" Market: {state['market']}." if state.get("market") else ""), ""]
 
     prod = folder / "production.json"
     if prod.exists():

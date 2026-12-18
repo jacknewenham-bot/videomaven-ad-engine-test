@@ -16,8 +16,10 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+# Example themes for a video-ad agency. Every run writes its own research/complaint-themes.json for its category;
+# these only apply when there isn't one, and the output says so.
 THEMES = {
-    "looks or sounds AI": ["ai", "robotic", "fake", "generic", "avatar", "voiceover", "voice over"],
+    "looks or sounds AI": ["ai-generated", "ai generated", "robotic", "fake", "generic", "avatar", "voiceover", "voice over"],
     "slow turnaround": ["slow", "late", "delay", "waited", "deadline", "took forever"],
     "poor quality": ["quality", "blurry", "low quality", "amateur", "bad edit", "sloppy"],
     "creators unreliable": ["creator", "ghosted", "no-show", "didn't deliver", "never delivered", "flaky"],

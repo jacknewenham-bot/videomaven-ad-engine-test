@@ -1,6 +1,6 @@
 """Never count, watch, or pay for the same video twice.
 
-    python -m engine seen RUN <url or id>   -> "new" or the watch id that already has it
+    ./wma seen RUN <url or id>   -> "new" or the watch id that already has it
 
 Two keys per video:
 - source: the Ad Library ID for Meta ads ("meta:123..."), else the post link without

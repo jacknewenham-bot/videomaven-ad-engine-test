@@ -1,6 +1,6 @@
 ---
 name: meta-ad-copy
-description: Use when writing Meta ad scripts, hooks, primary text, headlines, or static ad copy: hook built to stop the scroll fast, body that answers objections as they appear, proof, and a reason to act now.
+description: "Use when writing Meta ad scripts, hooks, primary text, headlines, or static ad copy: hook built to stop the scroll fast, body that answers objections as they appear, proof, and a reason to act now."
 ---
 
 # Meta Ad Copy and Scripts
@@ -47,7 +47,7 @@ They care about the problem before the outcome matters. They want the outcome be
   - A direct callout of the avatar. ("Plumbers, read this.")
   - For buyers ready now: the plain offer.
 
-Write at least five hooks per concept, then pick three to film.
+Write at least five hooks per concept, then pick the three to test.
 
 ## Proof is not optional
 
@@ -95,7 +95,7 @@ If the answer comes three sentences later, you have already lost them.
 For each video ad deliver:
 
 - Concept ID, avatar, angle, awareness level, offer
-- Three hook options
+- At least five hooks, with the three to test marked
 - A table: | Time | Voiceover | On-screen text | Visual or B-roll |
 - Proof used and where it appears
 - Objections answered (copyboarding table)
@@ -119,4 +119,4 @@ For each static deliver: headline on image, sub-copy, visual direction, proof el
 
 ## Hard check
 
-In the WMA repo, `python -m engine rules RUN` checks this skill's rules on every script and names the section each rule comes from. `done copy` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.
+In the WMA repo, `./wma rules RUN` checks this skill's rules on every script and names the section each rule comes from. `done copy` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.

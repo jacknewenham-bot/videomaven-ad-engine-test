@@ -1,6 +1,6 @@
 {
   "checkpoint": "cp4",
-  "question": "Which scripts are ready to film?",
+  "question": "Which scripts are approved for the video?",
   "path": [
     {
       "step": "Concepts picked",

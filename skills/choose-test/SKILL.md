@@ -1,6 +1,6 @@
 ---
 name: choose-test
-description: Use after the concept matrix to narrow everything down to one test: shortlist two or three concepts, have the reviewer and founder pick one at checkpoint 3, then, after the style pick at checkpoint 3b, write a single brief VideoClaw can act on.
+description: "Use after the concept matrix to narrow everything down to one test: shortlist two or three concepts, have the reviewer and founder pick one at checkpoint 3, then, after the style pick at checkpoint 3b, write a single brief VideoClaw can act on."
 ---
 
 # Choose what to test
@@ -9,7 +9,7 @@ VideoClaw needs a narrow direction, not a pile of enriched data. This stage ends
 
 ## 1. Shortlist (step `shortlist`)
 
-Score every concept first: `python -m engine scorecard RUN`. Six rows are measured from the run (ranked angle, buyer words, a screened reference video, can be made, distinct, fresh). Claude judges the other two, proof and hook, 0 to 4 with a one-line reason each, in `RUN/scorecard.json`; then run it again. The page (`visuals/scorecard.html`) gives each concept a total out of 100 and a verdict: 70 or more is ready for a video, 55 to 69 fix the weak rows first, below 55 don't make it yet.
+Score every concept first: `./wma scorecard RUN`. Six rows are measured from the run (ranked angle, buyer words, a screened reference video, can be made, distinct, fresh). Claude judges the other two, proof and hook, 0 to 4 with a one-line reason each, in `RUN/scorecard.json`; then run it again. The page (`visuals/scorecard.html`) gives each concept a total out of 100 and a verdict: 70 or more is ready for a video, 55 to 69 fix the weak rows first, below 55 don't make it yet.
 
 From the top of the scorecard, pick two or three candidates. Where totals are close, favor, in order:
 1. Closest to buying (problem or solution aware)
@@ -24,7 +24,7 @@ Save `RUN/research/shortlist.md` as a table: concept, why it's a candidate, the 
 
 ## 2. Checkpoint 3: pick one
 
-Write `RUN/proposals/cp3.json` from `templates/proposals/cp3.json`, with each candidate as an option, and recommend one. In the chat, show the shortlist and ask the reviewer and founder to pick **one** concept. Record it with `python -m engine decide RUN cp3 --approve --picks C1 --notes "why"`.
+Write `RUN/proposals/cp3.json` from `templates/proposals/cp3.json`, with each candidate as an option, and recommend one. In the chat, show the shortlist and ask the reviewer and founder to pick **one** concept. Record it with `./wma decide RUN cp3 --approve --picks C1 --notes "why"`.
 
 ## 3. Pick the style (steps `references` and `cp3b`)
 
@@ -41,6 +41,6 @@ Fill `RUN/brief.json` from `templates/brief.json`:
 - **Skill to apply:** `meta-ad-concepts` if the concept still needs shaping, or `meta-ad-copy` if it's set and needs the script and copy written
 - Proof to show, production notes, and target length
 
-Then `python -m engine brief RUN RUN/brief.json`. It refuses a brief with more than one concept or primary style, two picks for one element, a missing hook, or a remake map that doesn't have one row per source shot. When VideoClaw makes the video, the brief says nothing is filmed. Give the user `RUN/videoclaw-brief.md`: that's the hand-off.
+Then `./wma brief RUN RUN/brief.json`. It refuses a brief with more than one concept or primary style, two picks for one element, a missing hook, or a remake map that doesn't have one row per source shot. When VideoClaw makes the video, the brief says nothing is filmed. Give the user `RUN/videoclaw-brief.md`: that's the hand-off.
 
 More concepts can be tested later by running this stage again.

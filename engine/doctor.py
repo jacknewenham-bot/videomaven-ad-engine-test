@@ -84,17 +84,19 @@ def checks() -> list:
         rows.append(("warn", "Vale (writing check)", f"found {'.'.join(map(str, v))}, need 3.24.0 or later. Update it."))
     else:
         missing = styles_missing()
-        rows.append(("ok" if not missing else "warn", "Vale (writing check)", "styles synced" if not missing else f"run 'python -m engine doctor --fix' (missing: {', '.join(missing)})"))
+        rows.append(("ok" if not missing else "warn", "Vale (writing check)", "styles synced" if not missing else f"run './wma doctor --fix' (missing: {', '.join(missing)})"))
 
     rows.append(("ok" if shutil.which("treg") else "warn", "Treg CLI (keywords, Reddit, reviews, video review)",
                  "found" if shutil.which("treg") else "not found. Optional: install from treg.to, or connect the Treg connector in Claude. Without it, research steps use manual exports."))
+    rows.append(("ok" if shutil.which("whisper") else "info", "Transcriber (whisper)",
+                 "found" if shutil.which("whisper") else "optional. For transcripts on this machine: pip install openai-whisper. Without it, Claude uses Atria's transcript or Gemini through Treg."))
     rows.append(("ok" if shutil.which("ffmpeg") and shutil.which("ffprobe") else "warn", "ffmpeg (first cut)",
                  "found" if shutil.which("ffmpeg") else "not found. Needed for the first cut: brew install ffmpeg. Without it, an editor cuts from the script."))
     rows.append(("ok" if shutil.which("git") else "warn", "git", "found" if shutil.which("git") else "not found. Needed to pull updates."))
     broken = skills_missing()
     rows.append(("ok" if not broken else "fail", "Skills linked for Claude Code",
                  "found" if not broken else f"{len(broken)} not readable ({', '.join(broken[:3])}{'...' if len(broken) > 3 else ''}). "
-                 "Symlinks didn't survive the clone (common on Windows). Run: python -m engine doctor --fix"))
+                 "Symlinks didn't survive the clone (common on Windows). Run: ./wma doctor --fix"))
     rows.append(("info", "Connectors in Claude", "Atria (ad accounts, ad library) and Sandcastles (organic outliers) are checked inside Claude, not here. See docs/setup.md."))
     return rows
 

@@ -1,8 +1,8 @@
 """Reuse what was already paid for. Look up before any paid call; save after it.
 
-    python -m engine cache RUN atria-advertiser "Brand A"            -> the cached ID, or nothing
-    python -m engine cache RUN atria-advertiser "Brand A" 123456     -> save it
-    python -m engine cache RUN                                        -> list everything cached
+    ./wma cache RUN atria-advertiser "Brand A"            -> the cached ID, or nothing
+    ./wma cache RUN atria-advertiser "Brand A" 123456     -> save it
+    ./wma cache RUN                                        -> list everything cached
 
 Kept in RUN/research/cache.json. Use it for Atria advertiser IDs (resolve once per run),
 search results you'd otherwise pull twice, and anything else that costs money to fetch.

@@ -1,9 +1,9 @@
 ---
 name: reference-board
-description: Use after checkpoint 3 picks a concept: build a reference board of eight to 12 real videos to copy (each watched, with its shots measured), plus videos strong on one element, so the human picks the one video VideoClaw remakes shot for shot.
+description: "Use after checkpoint 3 picks a concept: build a reference board of eight to 12 real videos to copy (each watched, with its shots measured), plus videos strong on one element, so the human picks the one video VideoClaw remakes shot for shot."
 ---
 
-**Every option plays on the page.** Each primary style and element pick names a watched video: set `"watch": "<research/watch id>"` on the option (or make sure its first `sources` URL is the `source` in that video's findings.json). The decision page then shows the player in the card, so the person watches before they pick. `python -m engine style RUN --check` fails any primary without one.
+**Every option plays on the page.** Each primary style and element pick names a watched video: set `"watch": "<research/watch id>"` on the option (or make sure its first `sources` URL is the `source` in that video's findings.json). The decision page then shows the player in the card, so the person watches before they pick. `./wma style RUN --check` fails any primary without one.
 
 # Reference board
 
@@ -17,7 +17,7 @@ Pull from: checkpoint 2 references, outlier videos, the broad competitor ad sear
 
 Each primary style is **exactly one source video**, never a blend. For each:
 
-1. Watch it: `python -m engine watch VIDEO --out RUN/research/watch/<id>`.
+1. Watch it: `./wma watch VIDEO --out RUN/research/watch/<id>`.
 2. Fill `shots.json`: the start and length of every shot are already measured from the real cuts. Add the framing, what's on screen, the on-screen text, and what's said.
 3. Put those shots in the option's `shots`, and the one link in `sources`.
 4. Add the fields:
@@ -35,9 +35,9 @@ For each element (hook, script, pacing, captions, messenger, proof, call to acti
 ## 4. Checkpoint 3b
 
 1. Write `RUN/proposals/cp3b.json` from `templates/proposals/cp3b.json`, with `group` set to `primary` or the element.
-2. `python -m engine style RUN --check` makes sure the board offers a real choice, and that every primary style is one watched video with its shots.
-3. `python -m engine review RUN cp3b` builds the decision page: cards for the videos to copy (pick exactly one), then a table per element (optional, at most two borrows in total).
+2. `./wma style RUN --check` makes sure the board offers a real choice, and that every primary style is one watched video with its shots.
+3. `./wma review RUN cp3b` builds the decision page: cards for the videos to copy (pick exactly one), then a table per element (optional, at most two borrows in total).
 4. In the chat, show the primary styles first, then the element picks. Ask for the one video to copy, then any borrows.
-5. `python -m engine decide RUN cp3b --approve --picks S1,H1,CA1 --notes "why"`. It refuses zero or two primary styles, two picks for one element, or more than two borrows, and writes `RUN/style.json`, which the VideoClaw brief uses.
+5. `./wma decide RUN cp3b --approve --picks S1,H1,CA1 --notes "why"`. It refuses zero or two primary styles, two picks for one element, or more than two borrows, and writes `RUN/style.json`, which the VideoClaw brief uses.
 
 Save `RUN/research/reference-board.md` with the same tables in Markdown.

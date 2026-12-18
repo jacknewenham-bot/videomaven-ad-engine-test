@@ -4,7 +4,7 @@ Three paths, each with its exact next step:
 1. Make the video: send the brief to VideoClaw (or another tool that takes a shot list).
 2. Tweak the script: reopen the copy stage, change a line, rerun the checks.
 3. Tweak the plan: reopen a checkpoint and pick differently.
-4. Make it pop (optional): recommendations from the research, `python -m engine pop`.
+4. Make it pop (optional): recommendations from the research, `./wma pop`.
 Built after checkpoint 4 and at export: RUN/handoff.html.
 """
 
@@ -102,7 +102,7 @@ def render(folder: Path, run: Run) -> str:
   <span class="label">Path 4, optional</span><h2 style="margin:0">Make it pop</h2>
   <p class="measure" style="margin:0">Before the video is made, a short list of changes the research argues for: hook length against the references, the beat they won on, buyer words the script skips, a second hook worth a cheap test. Each with its evidence. Nothing is applied until you say so.</p>
   <p style="margin:0"><b>In the chat, say:</b> "Make it pop."</p>
-  <p class="muted" style="margin:0;font-size:14px">What Claude runs for you: reads the findings and the brief, writes its own recommendations to <code>pop.json</code>, then <code>python -m engine pop</code> builds the page.</p>
+  <p class="muted" style="margin:0;font-size:14px">What Claude runs for you: reads the findings and the brief, writes its own recommendations to <code>pop.json</code>, then <code>./wma pop</code> builds the page.</p>
   <div class="btn-row" style="margin-top:auto">{'<a class="btn primary" href="visuals/pop.html">Open the recommendations</a>' if pop_exists else '<span class="muted">Not built yet. Say "Make it pop" in the chat.</span>'}</div>
 </div>"""
     folder_rows = [("videoclaw-brief.md", "The brief: one concept, one video to copy, the remake map, the script"),
@@ -134,5 +134,5 @@ def build(run_folder) -> Path:
     folder = Path(run_folder)
     run = Run(folder)
     out = folder / "handoff.html"
-    out.write_text(render(folder, run), encoding="utf-8")
+    theme.write(out, render(folder, run), encoding="utf-8")
     return out

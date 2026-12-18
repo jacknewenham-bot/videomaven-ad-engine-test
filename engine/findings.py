@@ -1,6 +1,6 @@
 """What the watched videos taught us, gathered in one place.
 
-    python -m engine findings RUN
+    ./wma findings RUN
 
 Reads every RUN/research/watch/*/findings.json (written while watching), and
 writes RUN/research/findings.md plus RUN/visuals/findings.html:
@@ -42,26 +42,48 @@ def load(run_folder) -> list:
     return out
 
 
+HOOK_TYPES = ("question", "callout", "number", "mistake", "object to lens", "price shock", "demo", "before-after", "story", "statement")
+BEATS = ("hook", "problem", "agitate", "proof", "demo", "story", "objection", "offer", "cta")
+
+
+def _term(text, vocab) -> str:
+    """A free-text label mapped to the fixed list ('proof: the date is checkable' -> 'proof'), or '' when it isn't one."""
+    t = str(text or "").strip().lower()
+    head = t.split(":")[0].strip()
+    for v in vocab:
+        if head == v or head.startswith(v + " ") or head.replace("-", " ") == v.replace("-", " "):
+            return v
+    if head in ("call to action", "call-to-action"):
+        return "cta" if "cta" in vocab else ""
+    return ""
+
+
+def _repeated(counter: Counter) -> list:
+    """A pattern is something two or more videos share."""
+    return [(k, n) for k, n in counter.most_common() if k and n >= 2]
+
+
 def patterns(items: list) -> dict:
     done = [i["findings"] for i in items if i["complete"]]
-    hooks = Counter(str(f.get("hook_type", "")).strip().lower() for f in done if f.get("hook_type"))
+    hooks = Counter(_term(f.get("hook_type"), HOOK_TYPES) for f in done if f.get("hook_type"))
     hook_len = [float(b.get("len") or 0) for f in done for b in f.get("beats", []) if str(b.get("beat", "")).lower() == "hook" and b.get("len")]
-    orders = Counter(" > ".join(str(b.get("beat", "")).lower() for b in f.get("beats", [])) for f in done if f.get("beats"))
+    orders = Counter(" > ".join(_term(b.get("beat"), BEATS) or "other" for b in f.get("beats", [])) for f in done if f.get("beats"))
     cuts = [i["info"].get("cuts_per_10s") for i in items if i["complete"] and i["info"].get("cuts_per_10s") is not None]
     lengths = [i["info"].get("seconds") for i in items if i["complete"] and i["info"].get("seconds")]
-    strongest = Counter(str(f.get("strongest_beat", "")).split(":")[0].strip().lower() for f in done if f.get("strongest_beat"))
+    strongest = Counter(_term(f.get("strongest_beat"), BEATS) for f in done if f.get("strongest_beat"))
     copy = Counter(c.strip().lower() for f in done for c in f.get("copy", []) if c.strip())
     words = [(w, f.get("video", "")) for f in done for w in f.get("buyer_words", []) if w]
-    return {"videos": len(items), "with_findings": len(done), "hook_types": hooks.most_common(), "hook_seconds": round(sum(hook_len) / len(hook_len), 1) if hook_len else None,
-            "beat_orders": orders.most_common(3), "cuts_per_10s": round(sum(cuts) / len(cuts), 1) if cuts else None,
-            "seconds": round(sum(lengths) / len(lengths), 1) if lengths else None, "strongest_beats": strongest.most_common(),
-            "copy": copy.most_common(8), "buyer_words": words}
+    weakest = Counter(_term(f.get("weakest_beat"), BEATS) for f in done if f.get("weakest_beat"))
+    return {"videos": len(items), "with_findings": len(done), "hook_types": _repeated(hooks), "hook_seconds": round(sum(hook_len) / len(hook_len), 1) if hook_len else None,
+            "beat_orders": _repeated(orders)[:3], "cuts_per_10s": round(sum(cuts) / len(cuts), 1) if cuts else None,
+            "seconds": round(sum(lengths) / len(lengths), 1) if lengths else None, "strongest_beats": _repeated(strongest),
+            "weakest_beats": _repeated(weakest), "copy": _repeated(copy)[:8], "buyer_words": words}
 
 
 def markdown(items: list, pat: dict) -> str:
     lines = ["# What the videos taught us", ""]
     if not items:
-        return "\n".join(lines + ["No videos watched yet. Watch them with `python -m engine watch`, fill each findings.json, then run this again.", ""])
+        return "\n".join(lines + ["No videos watched yet. Watch them with `./wma watch`, fill each findings.json, then run this again.", ""])
     lines += [f"{pat['with_findings']} of {pat['videos']} watched videos have findings.", "", "## Patterns across them", ""]
     if pat["hook_types"]:
         lines.append("- **Hook types that keep showing up:** " + ", ".join(f"{h} ({n})" for h, n in pat["hook_types"]))
@@ -148,7 +170,7 @@ def build(run_folder) -> dict:
     statuses = [st for _, st in run.status()]
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     (folder / "visuals").mkdir(exist_ok=True)
-    (folder / "visuals" / "findings.html").write_text(page(items, pat, run._load().get("brand", ""), progress, run.is_demo(), folder), encoding="utf-8")
+    theme.write(folder / "visuals" / "findings.html", page(items, pat, run._load().get("brand", ""), progress, run.is_demo(), folder), encoding="utf-8")
     from . import gallery
     gallery.build(folder)
     return {"md": folder / "research" / "findings.md", "html": folder / "visuals" / "findings.html", "videos": pat["videos"], "with_findings": pat["with_findings"],

@@ -1,6 +1,6 @@
 """The final review: every check, run once more over the finished plan before it ships.
 
-    python -m engine final RUN
+    ./wma final RUN
 
 `export` runs this first and refuses to write plan.md while anything blocking fails.
 The stages ran these checks as they went; this catches anything edited since.
@@ -41,12 +41,51 @@ def run_checks(run_folder) -> list:
     out = []
     maker = run.mode()
 
-    # 1. Completeness
+    # 1. Completeness. The plan is done at checkpoint 4; the video and launch come after it.
     statuses = dict((s.id, st) for s, st in run.status())
-    pending = [s.name for s in STAGES if statuses[s.id] not in (DONE, APPROVED, SKIPPED)]
+    order = [s.id for s in STAGES]
+    plan_part = [s for s in STAGES if order.index(s.id) <= order.index("cp4")]
+    after = [s for s in STAGES if order.index(s.id) > order.index("cp4")]
+    pending = [s.name for s in plan_part if statuses[s.id] not in (DONE, APPROVED, SKIPPED)]
     rejected = [s.name for s in STAGES if statuses[s.id] == REJECTED]
-    out.append(_row(not pending and not rejected, "Every stage done and every checkpoint approved",
-                    ("Still open: " + "; ".join(pending)) if pending else ("Sent back: " + "; ".join(rejected)) if rejected else f"All {sum(1 for s in STAGES if s.kind == 'checkpoint' and statuses[s.id] != SKIPPED)} checkpoints approved"))
+    out.append(_row(not pending and not rejected, "Every plan stage done and checkpoints 1 to 4 approved",
+                    ("Still open: " + "; ".join(pending)) if pending else ("Sent back: " + "; ".join(rejected)) if rejected
+                    else f"All {sum(1 for s in plan_part if s.kind == 'checkpoint' and statuses[s.id] != SKIPPED)} plan checkpoints approved"))
+    later = [s.name for s in after if statuses[s.id] not in (DONE, APPROVED, SKIPPED)]
+    out.append(_row(True, "After the plan: video and launch", ("Still to come: " + "; ".join(later)) if later else "Video made, approved, and launched", block=False))
+
+    # 1b. Every decision points at the same ad
+    picks3 = state["stages"].get("cp3", {}).get("picks") or []
+    bj0 = folder / "brief.json"
+    b0 = json.loads(bj0.read_text(encoding="utf-8")) if bj0.exists() else {}
+    bcid = (b0.get("concept") or {}).get("id", "")
+    out.append(_row(bool(picks3) and bcid in picks3, "The brief is for the concept picked at checkpoint 3",
+                    f"Checkpoint 3: {', '.join(picks3) or 'nothing'}. Brief: {bcid or 'none'}." + ("" if bcid in picks3 else " Rebuild the brief for the picked concept.")))
+    sj0 = folder / "style.json"
+    picks3b = state["stages"].get("cp3b", {}).get("picks") or []
+    if sj0.exists() or picks3b:
+        prim = ((json.loads(sj0.read_text(encoding="utf-8")) if sj0.exists() else {}).get("primary") or {}).get("id", "")
+        out.append(_row(bool(prim) and prim in picks3b, "The video to copy is the one picked at checkpoint 3b",
+                        f"Checkpoint 3b: {', '.join(picks3b) or 'nothing'}. style.json: {prim or 'none'}."))
+    cp4 = state["stages"].get("cp4", {})
+    if cp4.get("status") == APPROVED:
+        picks4 = cp4.get("picks") or []
+        out.append(_row(bcid in picks4, "Checkpoint 4 approved the script for the picked concept",
+                        f"Checkpoint 4: {', '.join(picks4) or 'nothing'}. Brief: {bcid or 'none'}."))
+        then = cp4.get("hashes") or {}
+        now = run.fingerprints(picks4)
+        changed = [k for k, v in then.items() if now.get(k) != v]
+        out.append(_row(bool(then) and not changed, "Script and brief unchanged since checkpoint 4",
+                        ("Changed after approval: " + ", ".join(changed) + ". Approve checkpoint 4 again.") if changed
+                        else ("Same as approved" if then else "Checkpoint 4 was approved before fingerprints existed. Approve it again.")))
+
+    # 1c. The video exists once its stage is done
+    vstage = "edit" if maker == "film" else "videoclaw"
+    if statuses.get(vstage) == DONE:
+        skipped = state["stages"].get(vstage, {}).get("skipped")
+        vids = [f for f in (folder / "cuts").glob("*") if f.suffix.lower() in (".mp4", ".mov", ".m4v", ".webm")] if (folder / "cuts").exists() else []
+        out.append(_row(bool(vids) or bool(skipped), "The video is in cuts/",
+                        f"{len(vids)} video file(s)" if vids else (f"Skipped: {skipped}" if skipped else "cuts/ is empty")))
 
     # 2. Concepts
     cf = folder / "concepts.json"
@@ -65,9 +104,10 @@ def run_checks(run_folder) -> list:
     scripts = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
     out.append(_row(bool(scripts), "At least one approved script", f"{len(scripts)} script(s)" if scripts else "scripts/ is empty"))
     vale = shutil.which("vale")
+    corpus = rules.research_text(folder)
     for sf in scripts:
         text = sf.read_text(encoding="utf-8")
-        res = rules.check_script(text, maker)
+        res = rules.check_script(text, maker) + rules.check_sources(text, corpus)
         s = rules.summarize(res)
         out.append(_row(not s["blocking"], f"{sf.stem}: meta-ad-copy rules",
                         f"{s['passed']} of {s['total']} pass" + ("" if not s["blocking"] else ": " + "; ".join(r["rule"] for r in s["blocking"][:3]))))
@@ -88,8 +128,23 @@ def run_checks(run_folder) -> list:
             b["style"] = json.loads(sj.read_text(encoding="utf-8"))
         b.setdefault("maker", maker)
         problems = brief_mod.validate(b)
+        for r in rules.check_pace(b):
+            out.append(_row(r["ok"], r["rule"], r["fix"] if not r["ok"] else "Fits", block=False))
         out.append(_row(not problems and bmd.exists(), "Brief: one concept, one source video, remake row per shot, every line placed",
                         "; ".join(problems[:3]) if problems else ("videoclaw-brief.md written" if bmd.exists() else "videoclaw-brief.md not built yet")))
+        if not problems and bmd.exists():
+            fresh = brief_mod.to_markdown(brief_mod.prepare(folder, json.loads(bj.read_text(encoding="utf-8"))))
+            stale = bmd.read_text(encoding="utf-8") != fresh
+            if stale:
+                bmd.write_text(fresh, encoding="utf-8")  # VideoClaw always gets what brief.json says
+            out.append(_row(True, "videoclaw-brief.md matches brief.json", "Rebuilt from brief.json just now" if stale else "Up to date"))
+        said = [str(r.get("said", "")).strip() for r in b.get("remake", []) if str(r.get("said", "")).strip()]
+        sfile = folder / "scripts" / f"{(b.get('concept') or {}).get('id', '')}.md"
+        if said and sfile.exists():
+            stext = sfile.read_text(encoding="utf-8").lower()
+            off = [x for x in said if x.lower() not in stext]
+            out.append(_row(not off, "Every line said in the remake map is in the approved script",
+                            "All placed" if not off else "Not in the script: " + "; ".join(off[:2])))
         cid = (b.get("concept") or {}).get("id", "")
         sf = folder / "scripts" / f"{cid}.md"
         if sf.exists():
@@ -112,7 +167,7 @@ def run_checks(run_folder) -> list:
                 for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), start=1):
                     if line.lstrip().startswith("#"):
                         continue
-                    if re.search(r"\b(film|shoot|record)\b", line, re.I) and not re.search(r"nothing (is )?filmed|not filmed|never ask|no filming|recordings?\b", line, re.I):
+                    if rules.asks_to_film(line) and not re.search(r"nothing (is )?filmed|not filmed|never ask|no filming|nobody films|recordings?\b", line, re.I):
                         asks.append(f"{f.name}:{n}")
         out.append(_row(not asks, "VideoClaw mode: nothing asks the brand to film or record", "Clean" if not asks else "; ".join(asks[:4])))
 

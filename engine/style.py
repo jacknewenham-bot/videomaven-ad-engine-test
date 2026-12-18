@@ -10,7 +10,7 @@ The board (RUN/proposals/cp3b.json) has two kinds of option:
   one thing, such as the captions. Optional, at most MAX_ELEMENTS in total.
   They change that one element inside the source's shots, never the shots.
 
-After the decision, `python -m engine style RUN` writes RUN/style.json, which
+After the decision, `./wma style RUN` writes RUN/style.json, which
 the VideoClaw brief uses.
 """
 
@@ -36,7 +36,7 @@ SHOT_FIELDS = ("at", "len", "framing", "screen")
 def check_shots(shots) -> list:
     """A primary style's shots must come from watching it: measured times and what's in each shot."""
     if not shots or len(shots) < 2:
-        return ["needs its shot list from `python -m engine watch` (shots.json), filled in. At least two shots."]
+        return ["needs its shot list from `./wma watch` (shots.json), filled in. At least two shots."]
     problems = []
     for i, sh in enumerate(shots, start=1):
         missing = [k for k in SHOT_FIELDS if sh.get(k) in (None, "")]
@@ -53,7 +53,7 @@ def check_board(proposal: dict, run_folder=None) -> list:
         for o in [o for o in proposal.get("options", []) if o.get("group") == "primary"]:
             w = str(o.get("watch", "")) or media.find(run_folder, (o.get("sources") or [""])[0])
             if not w or not (media.file_for(run_folder, w) or media.sheet_for(run_folder, w)):
-                problems.append(f"{o.get('id')}: no watched video to show. Watch it (python -m engine watch) and set \"watch\": \"<id>\" on the option, so the person can play it on the page.")
+                problems.append(f"{o.get('id')}: no watched video to show. Watch it (./wma watch) and set \"watch\": \"<id>\" on the option, so the person can play it on the page.")
     options = proposal.get("options", [])
     primary = [o for o in options if o.get("group") == "primary"]
     if len(primary) < MIN_PRIMARY:

@@ -1,6 +1,6 @@
 """The research report: how angles were ranked, what each video showed, and what's missing.
 
-    python -m engine report RUN
+    ./wma report RUN
 
 Writes, in RUN/research/:
   ranking.csv   every angle with every factor behind its score (engine/scoring.py)
@@ -233,7 +233,7 @@ def scoring_page(folder: Path, ranked: list) -> Path:
 </div>"""
     out = folder / "visuals" / "scoring.html"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(theme.page(f"{brand}: how the angles were ranked", body, brand=brand, crumb="Ranking", progress=_progress(run),
+    theme.write(out, theme.page(f"{brand}: how the angles were ranked", body, brand=brand, crumb="Ranking", progress=_progress(run),
                               extra_css=SCORING_CSS, home="../journey.html", demo=run.is_demo()), encoding="utf-8")
     return out
 
@@ -312,7 +312,7 @@ def report_page(folder: Path, ranked, reviews, cell_rows, pick_rows, src_rows, d
 <a class="btn primary" href="scoring.html">How the angles were ranked</a></div></section>
 </div>"""
     out = folder / "visuals" / "report.html"
-    out.write_text(theme.page(f"{brand}: research report", body, brand=brand, crumb="Research report", progress=_progress(run),
+    theme.write(out, theme.page(f"{brand}: research report", body, brand=brand, crumb="Research report", progress=_progress(run),
                               extra_css=REPORT_CSS, home="../journey.html", demo=run.is_demo()), encoding="utf-8")
     return out
 

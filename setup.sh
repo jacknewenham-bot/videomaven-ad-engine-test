@@ -27,7 +27,7 @@ if ! command -v vale >/dev/null 2>&1; then
 fi
 if command -v vale >/dev/null 2>&1; then
   echo "   Syncing ai-tells, Fiction, Voices, and AvoidAIWriting..."
-  vale sync || vale sync || echo "   vale sync failed (offline?). Run it again later, or: python -m engine doctor --fix"
+  vale sync || vale sync || echo "   vale sync failed (offline?). Run it again later, or: ./wma doctor --fix"
 fi
 
 echo "3. ffmpeg (watching videos, first cuts)"

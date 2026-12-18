@@ -3,7 +3,7 @@
 # Writes to runs/demo (git ignores runs/). Safe to run again.
 # Default: VideoClaw makes the video (nothing to film). MAKER=film ./examples/demo.sh walks the filming path.
 set -e
-export ENGINE_NO_DASHBOARD=1  # the demo builds pages only; 'python -m engine open runs/demo' shows them
+export ENGINE_NO_DASHBOARD=1  # the demo builds pages only; './wma open runs/demo' shows them
 cd "$(dirname "$0")/.."
 RUN=runs/demo
 S=examples/sample
@@ -26,7 +26,8 @@ cp "$S/research/labels.json" "$S/research/complaint-themes.json" "$RUN/research/
 cp "$S/scorecard.json" "$RUN/scorecard.json"
 cp "$S/scripts/C1.md" "$RUN/scripts/C1.md"
 cp "$S/brief.json" "$RUN/brief.json"
-cp "$S/research/competitors.md" "$RUN/research/competitors.md"
+cp "$S"/research/*.md "$RUN/research/"
+cp "$S/assets.md" "$RUN/assets.md"
 mkdir -p "$RUN/visuals" && cp "$S"/visuals/*.json "$RUN/visuals/"
 mkdir -p "$RUN/research/watch" && cp -r "$S"/watch/* "$RUN/research/watch/"
 if command -v ffmpeg >/dev/null 2>&1; then
@@ -39,7 +40,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
     mkdir -p "$d/frames" && ffmpeg -v error -y -i "$d/video.mp4" -vf "fps=1,scale=360:-2" -frames:v 3 -q:v 5 "$d/frames/f_%03d.jpg"
   done
 fi
-step () { $E done "$RUN" "$1" >/dev/null; echo "  done: $1"; }
+step () { if [ -n "$2" ]; then $E done "$RUN" "$1" --skip "$2" >/dev/null; else $E done "$RUN" "$1" >/dev/null; fi; echo "  done: $1"; }
 decide () { out=$($E decide "$RUN" "$1" --approve --picks "$2" --reviewer demo --notes "$3"); echo "  ${out%%$'\n'*}"; }
 
 echo "== 1. Kickoff"
@@ -106,8 +107,8 @@ if command -v vale >/dev/null 2>&1; then
   $E lint "$RUN/scripts/C1.md" || { echo "Lint failed. Fix the script before marking the stage done."; exit 1; }
   step lint
 else
-  echo "  (Vale not installed: the lint stage is left open. Install Vale, run 'vale sync', then: python -m engine lint $RUN/scripts/C1.md && python -m engine done $RUN lint)"
-  step lint
+  echo "  (Vale not installed: the writing check is skipped in the demo. Install it with ./setup.sh.)"
+  step lint "demo: Vale isn't installed on this machine"
 fi
 cp "$S/proposals/cp4.json" "$RUN/proposals/cp4.json"; $E review "$RUN" cp4 >/dev/null
 decide cp4 "C1" "Read aloud, hook lands"
@@ -119,8 +120,10 @@ if [ "$MAKER" = "videoclaw" ]; then
     # Stand-in for the video VideoClaw returns, so cp5 can compare it with the source.
     ffmpeg -v error -y -f lavfi -i testsrc=size=1080x1920:rate=30 -f lavfi -i sine=frequency=330 -t 15 -shortest "$RUN/cuts/C1-videoclaw.mp4"
     $E watch "$RUN/cuts/C1-videoclaw.mp4" --out "$RUN/research/watch/C1-videoclaw" | head -1
+    step videoclaw
+  else
+    step videoclaw "demo: no ffmpeg to make a stand-in video"
   fi
-  step videoclaw
 elif command -v ffmpeg >/dev/null 2>&1; then
   ffmpeg -v error -y -f lavfi -i testsrc=size=1920x1080:rate=30 -f lavfi -i sine=frequency=330:sample_rate=48000 -t 4 -shortest "$RUN/footage/hook.mp4"
   ffmpeg -v error -y -f lavfi -i smptebars=size=1080x1920:rate=30 -t 4 "$RUN/footage/proof.mp4"
@@ -133,9 +136,9 @@ JSON
   [ "$MAKER" = "both" ] && step videoclaw
   step edit
 else
-  step record
+  step record "demo: no ffmpeg to make stand-in footage"
   echo "  (ffmpeg not installed: first cut skipped)"
-  step edit
+  step edit "demo: no ffmpeg to cut a first draft"
 fi
 cp "$S/proposals/cp5.json" "$RUN/proposals/cp5.json"; $E review "$RUN" cp5 >/dev/null
 decide cp5 "C1" "Matches the source shot for shot, hook lands with sound off"
@@ -150,6 +153,6 @@ $E pop "$RUN"
 $E export "$RUN"
 echo
 echo "=================================================================="
-echo "  Demo finished. To look around: python3 -m engine open $RUN"
+echo "  Demo finished. To look around: ./wma open $RUN"
 echo "  To start YOUR brand: open this folder in Claude Code and say: run this"
 echo "=================================================================="

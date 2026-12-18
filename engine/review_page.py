@@ -157,7 +157,7 @@ def render(proposal: dict, brand: str = "", progress: tuple = None, demo: bool =
 <div class="decide" id="decide"><div class="wrap">
   <div class="picked" id="picked" aria-live="polite"></div>
   <div class="btn-row"><button class="btn primary" id="approve">Approve these picks</button><button class="btn" id="reject">Send back</button></div>
-  <div class="fields"><input id="reviewer" placeholder="Your name" aria-label="Your name"><textarea id="notes" placeholder="One line: why this pick (the next run learns from it)" aria-label="Reason"></textarea></div>
+  <div class="fields"><input id="reviewer" placeholder="Your name" aria-label="Your name"><textarea id="notes" placeholder="One line: why this pick (it goes in the decision log, which the next run reads at kickoff)" aria-label="Reason"></textarea></div>
   <div class="err" id="err"></div>
   <div class="result" id="out"><span class="label">Paste this in the chat</span><pre id="chatline"></pre>
     <div class="btn-row"><button class="btn primary" id="copychat">Copy reply</button><button class="btn" id="copycmd">Copy command</button><button class="btn quiet" id="save">Download decision file</button></div></div>
@@ -173,7 +173,7 @@ document.querySelectorAll('input[name=pick]').forEach(i=>i.addEventListener('cha
   refresh();}));
 function decision(approve){const picks=[...document.querySelectorAll('input[name=pick]:checked')].map(i=>i.value);
   const reviewer=document.getElementById('reviewer').value.trim(),notes=document.getElementById('notes').value.trim();
-  if(!notes){err.textContent='Add a one-line reason. The next run learns from it.';document.getElementById('notes').focus();return null;}
+  if(!notes){err.textContent='Add a one-line reason. It goes in the decision log.';document.getElementById('notes').focus();return null;}
   if(approve){for(const g of R.groups){const n=chip(g.id).length,mn=g.min||0,mx=g.max==null?99:g.max;
     if(n<mn||n>mx){err.textContent=g.label+': '+(mn===mx?'pick '+mn:'pick '+mn+' to '+mx)+'.';return null;}}
     if(R.total_max&&picks.length>R.total_max){err.textContent='Pick at most '+R.total_max+' in total, so the video stays close to its source.';return null;}}
@@ -194,7 +194,7 @@ document.getElementById('approve').onclick=()=>{const d=decision(true);if(d)reco
 document.getElementById('reject').onclick=()=>{const d=decision(false);if(d)record(d);};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);err.textContent=msg;}catch(e){err.textContent='Select the text and copy it.';}}
 document.getElementById('copychat').onclick=()=>copy(document.getElementById('chatline').textContent,'Copied. Paste it in the chat with Claude.');
-document.getElementById('copycmd').onclick=()=>{if(!D)return;copy('python -m engine decide RUN '+D.checkpoint+(D.approve?' --approve':' --reject')+(D.picks.length?' --picks '+D.picks.join(','):'')+' --reviewer "'+D.reviewer+'" --notes "'+D.notes.replace(/"/g,"'")+'"','Copied. Replace RUN with the run folder.');};
+document.getElementById('copycmd').onclick=()=>{if(!D)return;copy('./wma decide RUN '+D.checkpoint+(D.approve?' --approve':' --reject')+(D.picks.length?' --picks '+D.picks.join(','):'')+' --reviewer "'+D.reviewer+'" --notes "'+D.notes.replace(/"/g,"'")+'"','Copied. Replace RUN with the run folder.');};
 document.getElementById('save').onclick=()=>{if(!D)return;const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(D,null,2));a.download=D.checkpoint+'-decision.json';a.click();};
 refresh();
 """ % json.dumps(rules)
@@ -226,7 +226,7 @@ def build(run_folder, checkpoint_id: str) -> Path:
     out = out_dir / f"{checkpoint_id}.html"
     from . import media
     if checkpoint_id == "cp3" and proposal.get("options"):
-        out.write_text(build_cp3(folder, proposal, run._load().get("brand", ""), run.is_demo()), encoding="utf-8")
+        theme.write(out, build_cp3(folder, proposal, run._load().get("brand", ""), run.is_demo()), encoding="utf-8")
         return out
     cards = {}
     if checkpoint_id == "cp3" and (folder / "concepts.json").exists():
@@ -247,7 +247,7 @@ def build(run_folder, checkpoint_id: str) -> Path:
             weak = min(c["rows"].items(), key=lambda kv: kv[1][0])
             o["_player"] = (f"<p class='scorechip'><a href='../visuals/scorecard.html'><b>{c['total']}</b>/100 · {theme.e(c['verdict'])}</a>"
                             f"<span>Weakest: {theme.e(weak[0])} ({theme.e(weak[1][1])})</span></p>") + o["_player"]
-    out.write_text(render(proposal, run._load().get("brand", ""), progress, run.is_demo()), encoding="utf-8")
+    theme.write(out, render(proposal, run._load().get("brand", ""), progress, run.is_demo()), encoding="utf-8")
     return out
 
 
@@ -306,8 +306,8 @@ bs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.c);
 var on=bs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0]||bs[0];if(on)show(on.dataset.c);
 function decide(p,approve){var id=p.dataset.c,box=p.querySelector('textarea'),err=p.querySelector('.err');
  var notes=(box&&box.value.trim())||(approve?p.dataset.why:'');
- if(!notes){err.textContent='Add a one-line reason so the next run learns from it.';if(box){box.closest('details').open=true;box.focus();}return;}
- var d={checkpoint:'cp3',approve:approve,picks:approve?[id]:[],reviewer:'reviewer',notes:notes};
+ if(!notes){err.textContent='Add a one-line reason. It goes in the decision log.';if(box){box.closest('details').open=true;box.focus();}return;}
+ var d={checkpoint:'cp3',approve:approve,picks:approve?[id]:[],reviewer:'',notes:notes};
  var line=(approve?'Approve cp3: '+id:'Send back cp3')+'. Reason: '+notes;
  function local(){err.innerHTML='';var pre=document.createElement('pre');pre.textContent=line;
   err.textContent='Paste this line in the chat with Claude:';err.after(pre);}

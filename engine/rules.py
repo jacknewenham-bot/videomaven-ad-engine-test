@@ -1,7 +1,7 @@
 """Hard checks for the two Meta skills, so the output follows them instead of loosely echoing them.
 
-    python -m engine rules RUN            check concepts.json and every script in RUN/scripts/
-    python -m engine rules RUN --script RUN/scripts/C1.md
+    ./wma rules RUN            check concepts.json and every script in RUN/scripts/
+    ./wma rules RUN --script RUN/scripts/C1.md
 
 Each rule names the skill section it comes from. `done concepts` and `done copy`
 refuse to close the stage until every rule passes. Warnings are judgment calls:
@@ -129,6 +129,15 @@ def _field(head_lines, name) -> str:
     return ""
 
 
+# Asking someone to film, shoot, or record. Not "a track record", "recorded sales", or "record-breaking".
+FILM_ASK = re.compile(r"\b(film(ing|ed)?|shoot(ing)?|shot on|record(ing)?)\b(?!\s*(of|-breaking|breaking|high|low|sales|number))", re.I)
+FILM_OK = re.compile(r"\btrack record\b|\brecord (high|low|year|month|sales|number)|\bon record\b|\bfor the record\b|\brecordings? of (sales|customer)", re.I)
+
+
+def asks_to_film(line: str) -> bool:
+    return bool(FILM_ASK.search(line)) and not FILM_OK.search(line)
+
+
 def check_script(text: str, maker: str = "both") -> list:
     p = _sections(text)
     head = p.get("_head", [])
@@ -143,7 +152,8 @@ def check_script(text: str, maker: str = "both") -> list:
     out.append(_r(ad.startswith(cid) and len(ad.split("_")) >= 4, "Ad name follows concept_avatar_format_hook", "meta-ad-copy: Script output format",
                   f"Name it {cid}_<avatar>_<format>_<hook>."))
     fit = fields["for"].lower()
-    out.append(_r("not" in fit, "Names who it's for and who it's not for", "meta-ad-copy: lead-gen quality",
+    out.append(_r(bool(re.search(r"\b(not for|isn'?t for|is not for|not a fit|not right for|skip (it )?if)\b", fit)),
+                  "Names who it's for and who it's not for", "meta-ad-copy: lead-gen quality",
                   "Add '- For / not for: <who it's for>; not for <who to filter out>'."))
 
     hooks = _numbered(_find(p, "hook"))
@@ -186,7 +196,7 @@ def check_script(text: str, maker: str = "both") -> list:
                   "Fill the claim, objection, and answer table."))
     out.append(_r(_bullets(_find(p, "reason to act")), "A real reason to act now", "meta-ad-copy: The order of persuasion, step 7",
                   "Add the reason to act now."))
-    words = _bullets(_find(p, "buyer words"))
+    words = [w for w in _bullets(_find(p, "buyer words")) if w.strip(' "\u201c\u201d\'')]  # a blank template line is not a phrase
     spoken = " ".join(r.get("voiceover", "") + " " + r.get("on-screen text", "") for r in rows).lower() + " " + " ".join(hooks).lower()
     unused = [w for w in words if w.strip('"\u201c\u201d').lower() not in spoken]
     out.append(_r(words and not unused, "The problem is in the buyer's own words, used in the hooks or script", "meta-ad-copy: Final checks",
@@ -205,10 +215,10 @@ def check_script(text: str, maker: str = "both") -> list:
     var = _bullets(_find(p, "variations"))
     out.append(_r(len(var) >= 3 and any("static" in v.lower() for v in var), "Three or more variations, including a static",
                   "meta-ad-copy: Creative specs", "List the variations: change the visuals, not just the hook, and include a static."))
-    dashes = re.findall(r"\u2014|\u2013| -- ", text)
+    dashes = re.findall(r"\u2014| -- |(?<!\d)\s*\u2013\s*(?!\d)", text)  # an en dash in a number range (397\u2013488) is fine
     out.append(_r(not dashes, "No em dashes", "meta-ad-copy: Final checks", f"Remove {len(dashes)} dash(es)."))
     if maker == "videoclaw":
-        film = [l.strip() for l in text.splitlines() if re.search(r"\b(film|shoot|record)\b", l, re.I) and not l.lstrip().startswith("#")]
+        film = [l.strip() for l in text.splitlines() if asks_to_film(l) and not l.lstrip().startswith("#")]
         out.append(_r(not film, "No filming asks: VideoClaw makes this video", "production: maker videoclaw",
                       "Remove: " + "; ".join(film[:3])))
     return out
@@ -237,6 +247,49 @@ def maker_of(run_folder) -> str:
         return "both"
 
 
+def _norm(t: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s$%.,']", " ", str(t).lower().replace("\u2019", "'"))).strip()
+
+
+def research_text(run_folder) -> str:
+    """Everything the run actually heard: research files, watched videos' findings and transcripts, the brand brief."""
+    folder = Path(run_folder)
+    files = [folder / "brand.md"] + [f for f in (folder / "research").rglob("*") if f.is_file() and f.suffix in (".md", ".csv", ".json", ".txt", ".srt", ".vtt")]
+    return _norm(" ".join(f.read_text(encoding="utf-8", errors="ignore") for f in files
+                          if f.exists() and f.name not in ("skill-rules.md", "final-review.md", "findings.md")))
+
+
+def check_sources(text: str, corpus: str) -> list:
+    """Buyer words and quoted proof must come from the research, word for word. Nothing invented."""
+    p = _sections(text)
+    words = [w.strip(' "\u201c\u201d\'') for w in _bullets(_find(p, "buyer words"))]
+    quotes = [q for l in _bullets(_find(p, "proof")) for q in re.findall(r"[\"\u201c]([^\"\u201d]{6,})[\"\u201d]", l)]
+    missing = [q for q in [w for w in words if w] + quotes if _norm(q) and _norm(q) not in corpus]
+    return [_r(not missing, "Buyer words and quoted proof come from the research, word for word", "meta-ad-copy: never invent quotes",
+               "Not found in the run's research: " + "; ".join(f'"{q}"' for q in missing[:4]) + ". Use the exact words from an interview, review, call, or video, or remove them.")]
+
+
+def check_pace(brief: dict) -> list:
+    """Each line said in a shot fits the shot's length, at the source video's own speaking pace."""
+    shots = ((brief.get("style") or {}).get("primary") or {}).get("shots") or []
+    rows = brief.get("remake") or []
+    if not shots or len(shots) != len(rows):
+        return []
+    said_src = [(str(x.get("said", "")), float(x.get("len") or 0)) for x in shots if str(x.get("said", "")).strip()]
+    words = sum(len(re.findall(r"[\w']+", t)) for t, _ in said_src)
+    secs = sum(l for _, l in said_src)
+    pace = round(words / secs, 1) if words and secs else 2.5
+    src = "the source video's own pace" if words and secs else "a default, since the source shots have no words in shots.json"
+    long = []
+    for i, (r, sh) in enumerate(zip(rows, shots), 1):
+        n = len(re.findall(r"[\w']+", str(r.get("said", ""))))
+        room = pace * float(sh.get("len") or 0)
+        if n and n > room * 1.15 + 1:
+            long.append(f"shot {i}: {n} words in {float(sh.get('len') or 0):g}s (room for about {int(room)})")
+    return [_r(not long, "Every line fits its shot when spoken", "brief: shot for shot",
+               f"At {pace} words a second ({src}), too long to say in the shot: " + "; ".join(long) + ". Cut words, or move a line to the next shot.", block=False)]
+
+
 def check_run(run_folder, stage: str = "all") -> tuple:
     """Returns (markdown report, number of blocking failures). Writes RUN/research/skill-rules.md."""
     folder = Path(run_folder)
@@ -255,8 +308,9 @@ def check_run(run_folder, stage: str = "all") -> tuple:
         if not scripts and stage == "copy":
             parts.append("No scripts in scripts/.\n")
             blocking += 1
+        corpus = research_text(folder)
         for sf in scripts:
-            res = check_script(sf.read_text(encoding="utf-8"), maker_of(folder))
+            res = check_script(sf.read_text(encoding="utf-8"), maker_of(folder)) + check_sources(sf.read_text(encoding="utf-8"), corpus)
             parts.append(report(f"Script {sf.stem} (meta-ad-copy)", res))
             blocking += len(summarize(res)["blocking"])
     text = "# Skill rules check\n\n" + "\n".join(parts)

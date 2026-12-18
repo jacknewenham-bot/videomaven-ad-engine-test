@@ -21,7 +21,8 @@
   },
   "skill": "meta-ad-copy",
   "skill_reason": "Concept is set; write the script and ad copy",
-  "production": "Who's on camera, voice, footage, from production.json",
+  "production": "If you film: who's on camera, whose voice, what footage, from production.json. Leave empty if VideoClaw makes it.",
+  "assets": "The brand files the video uses, from assets.md: logo, product images, screenshots, clips",
   "proof": "",
   "length": "20 seconds",
   "remake": [

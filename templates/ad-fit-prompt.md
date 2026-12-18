@@ -19,4 +19,4 @@ Return JSON only: {"fit_icp": "yes", "fit_niche": "yes", "reason": "..."}
 ---
 
 Columns for the CSV: `id, advertiser, source, url, text, fit_icp, fit_niche, reason`.
-Then run: `python -m engine adfit RUN/research/competitor-ads.csv --named RUN/research/competitors.md --out RUN/research/competitor-ads.md`
+Then run: `./wma adfit RUN/research/competitor-ads.csv --named RUN/research/competitors.md --out RUN/research/competitor-ads.md`

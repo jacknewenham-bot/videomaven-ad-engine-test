@@ -23,7 +23,7 @@ Aim for the length the reviewer approved (usually 15 to 25 seconds). The hook ha
 
 ## 3. Cut
 
-`python -m engine edit RUN RUN/cuts/<concept>.json`
+`./wma edit RUN RUN/cuts/<concept>.json`
 
 You get `RUN/cuts/<concept>-9x16.mp4` (Reels and Stories), `<concept>-4x5.mp4` (feeds), and `<concept>.srt`. Wide or square shots go over a blurred fill, so nothing important is cropped.
 
@@ -31,7 +31,7 @@ You get `RUN/cuts/<concept>-9x16.mp4` (Reels and Stories), `<concept>-4x5.mp4` (
 
 - Watch the first three seconds with the sound off and check that the hook still works.
 - Read every caption against the approved script.
-- Copy the captions into a temporary script file and run `python -m engine lint` on it.
+- Copy the captions into a temporary script file and run `./wma lint` on it.
 
 Then write `RUN/proposals/cp5.json` and run checkpoint 5.
 

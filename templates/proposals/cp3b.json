@@ -162,7 +162,7 @@
     }
   ],
   "notes": [
-    "Offer at least 8 primary styles, each ONE watched video with its shots from `python -m engine watch`. Check with: python -m engine style RUN --check",
+    "Offer at least 8 primary styles, each ONE watched video with its shots from `./wma watch`. Check with: ./wma style RUN --check",
     "Element picks are optional, at most two in total, and never change the shots."
   ],
   "time": "20 minutes",

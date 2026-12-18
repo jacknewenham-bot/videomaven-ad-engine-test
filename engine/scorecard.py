@@ -1,6 +1,6 @@
 """The concept scorecard: judge each concept before anyone makes a video.
 
-    python -m engine scorecard RUN   -> research/scorecard.csv and visuals/scorecard.html
+    ./wma scorecard RUN   -> research/scorecard.csv and visuals/scorecard.html
 
 Eight criteria, each 0 to 4. Six are measured from the run; two are judged by Claude,
 with a reason, in RUN/scorecard.json: {"C1": {"proof": 3, "proof_why": "...", "hook": 3, "hook_why": "..."}}.
@@ -198,7 +198,7 @@ def page(run_folder, cards: list) -> Path:
 </div>"""
     out = folder / "visuals" / "scorecard.html"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(theme.page(f"{brand}: concept scorecard", body, brand=brand, crumb="Concept scorecard", progress=progress, extra_css=CSS,
+    theme.write(out, theme.page(f"{brand}: concept scorecard", body, brand=brand, crumb="Concept scorecard", progress=progress, extra_css=CSS,
                               home="../journey.html", demo=run.is_demo()), encoding="utf-8")
     with (folder / "research" / "scorecard.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

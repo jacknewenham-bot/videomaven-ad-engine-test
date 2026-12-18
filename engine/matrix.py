@@ -1,6 +1,6 @@
 """The opportunity matrix: the research laid out on the labels it measured.
 
-    python -m engine matrix RUN   -> visuals/matrix.html (also built by `score RUN` and `report RUN`)
+    ./wma matrix RUN   -> visuals/matrix.html (also built by `score RUN` and `report RUN`)
 
 1. Audience x awareness. One row per buyer group, one column per awareness stage. Each cell
    holds its angles (by desire) with their scores, shaded by the best score in the cell, and
@@ -413,7 +413,7 @@ def page(run_folder) -> Path:
 </div>"""
     out = folder / "visuals" / "matrix.html"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(theme.page(f"{brand}: opportunity matrix", body, brand=brand, crumb="Opportunity matrix", extra_css=CLEAN_CSS,
+    theme.write(out, theme.page(f"{brand}: opportunity matrix", body, brand=brand, crumb="Opportunity matrix", extra_css=CLEAN_CSS,
                               script=CLEAN_JS, home="../journey.html", demo=run.is_demo()), encoding="utf-8")
     return out
 

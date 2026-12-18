@@ -1,6 +1,6 @@
 ---
 name: customer-research
-description: Use for primary research: plan, run, or analyze customer interviews and sales call recordings together, and turn them into buying reasons, objections, and verbatim phrases for ads.
+description: "Use for primary research: plan, run, or analyze customer interviews and sales call recordings together, and turn them into buying reasons, objections, and verbatim phrases for ads."
 ---
 
 # Primary research

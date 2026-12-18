@@ -1,6 +1,6 @@
 ---
 name: meta-ad-concepts
-description: Use before writing any Meta ad: turns customer research into a matrix of genuinely different ad concepts (avatar, problem, desire, awareness, format, messenger) built for Andromeda.
+description: "Use before writing any Meta ad: turns customer research into a matrix of genuinely different ad concepts (avatar, problem, desire, awareness, format, messenger) built for Andromeda."
 ---
 
 # Meta Ad Concepts
@@ -106,7 +106,7 @@ End with: which concepts to test first and why (closest to buying, strongest pro
 
 ## Hard check
 
-In the WMA repo, `python -m engine rules RUN` checks this skill's rules on every concept and names the section each rule comes from. `done concepts` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.
+In the WMA repo, `./wma rules RUN` checks this skill's rules on every concept and names the section each rule comes from. `done concepts` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.
 
 ## Style for anything written
 

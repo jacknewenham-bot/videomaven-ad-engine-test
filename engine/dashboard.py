@@ -3,7 +3,7 @@
     ensure(run_folder, page=None, open_page=False) -> url or None
 
 Checks RUN/.dashboard.json for a live server (it answers /api/version). If none,
-starts `python -m engine serve RUN --no-open` as its own detached process, so it
+starts `./wma serve RUN --no-open` as its own detached process, so it
 outlives the command that started it, waits until it answers, and records the
 port. With open_page, opens the browser at that page (the journey map by default).
 
@@ -117,7 +117,7 @@ def ensure(run_folder, page: str = "", open_page: bool = False, say: bool = True
         url = start(folder)
         restarted = bool(url)
     if not url:
-        print(f"Your WMA page didn't start. Start it by hand: python -m engine serve {folder}")
+        print(f"Your WMA page didn't start. Start it by hand: ./wma serve {folder}")
         return None
     full = url + page.lstrip("/")
     if remote_session():
@@ -134,7 +134,7 @@ def ensure(run_folder, page: str = "", open_page: bool = False, say: bool = True
             ok = False
         if ok:
             print(f"Opened in your browser: {full}")
-            print(f"If you don't see it, click the link or run: python -m engine open {folder}")
+            print(f"If you don't see it, click the link or run: ./wma open {folder}")
         else:
             print(f"Couldn't open a browser by itself. Open this link: {full}")
     elif say:

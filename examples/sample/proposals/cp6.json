@@ -80,7 +80,7 @@
     },
     {
       "title": "What the next run learns",
-      "detail": "Write the reason. It feeds the next matrix."
+      "detail": "Write the reason. It goes in the decision log, which the next run reads at kickoff."
     }
   ],
   "recommendation": "Scale C1: it beats the audit baseline on cost per purchase and hook rate. Add the S2 taste-test variant next."

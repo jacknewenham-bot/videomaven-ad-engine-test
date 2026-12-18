@@ -1,49 +1,49 @@
 {
-  "concept": {
-    "id": "C1",
-    "angle": "Your machine deserves beans roasted yesterday",
-    "avatar": "Home espresso owner",
-    "awareness": "problem",
-    "desire": "Enjoying life",
-    "format": "Founder-led demo",
-    "messenger": "Head roaster"
-  },
-  "offer": "First bag free, then $18 a bag, cancel anytime",
-  "_style": "Filled from RUN/style.json after checkpoint 3b: one primary style, plus any element picks",
-  "script": {
-    "hook": "When was your coffee roasted?",
-    "lines": [
-      "Most supermarket bags were roasted months ago. Old beans pull a flat shot.",
-      "Ours ship the day after we roast them."
-    ],
-    "cta": "Your first bag is free. Cancel anytime."
-  },
-  "skill": "meta-ad-copy",
-  "skill_reason": "The concept is set. Tighten the hook options and write the five ad copy versions.",
-  "production": "Our bag with the roast date stamp, roastery clips, logo",
-  "proof": "Roast-date stamp on every bag",
-  "length": "20 seconds",
-  "remake": [
-    {
-      "screen": "Our bag's roast date stamp, held in thumb and finger",
-      "text": "ROASTED YESTERDAY?",
-      "said": "When was your coffee roasted?"
-    },
-    {
-      "screen": "Our head roaster at the bench, talking to camera",
-      "text": "Supermarket bags are months old",
-      "said": "Most supermarket bags were roasted months ago. Old beans pull a flat shot."
-    },
-    {
-      "screen": "Our beans pouring from the roaster drum",
-      "text": "Date on every bag",
-      "said": "Ours ship the day after we roast them."
-    },
-    {
-      "screen": "Roaster holds our bag up to camera",
-      "text": "First bag free",
-      "said": "Your first bag is free. Cancel anytime."
-    }
+ "concept": {
+  "id": "C1",
+  "angle": "Your machine deserves beans roasted yesterday",
+  "avatar": "Home espresso owner",
+  "awareness": "problem",
+  "desire": "Enjoying life",
+  "format": "Founder-led demo",
+  "messenger": "Head roaster"
+ },
+ "offer": "First bag free, then $18 a bag, cancel anytime",
+ "_style": "Filled from RUN/style.json after checkpoint 3b: one primary style, plus any element picks",
+ "script": {
+  "hook": "When was your coffee roasted?",
+  "lines": [
+   "Most supermarket bags were roasted months ago. Old beans pull a flat shot.",
+   "Ours ship the day after we roast them."
   ],
-  "_remake": "One row per shot of the source video, in order. Timing and framing come from the source."
+  "cta": "Your first bag is free. Cancel anytime."
+ },
+ "skill": "meta-ad-copy",
+ "skill_reason": "The concept is set. Tighten the hook options and write the five ad copy versions.",
+ "proof": "Roast-date stamp on every bag",
+ "length": "20 seconds",
+ "remake": [
+  {
+   "screen": "Our bag's roast date stamp, held in thumb and finger",
+   "text": "ROASTED YESTERDAY?",
+   "said": "When was your coffee roasted?"
+  },
+  {
+   "screen": "Our head roaster at the bench, talking to camera",
+   "text": "Supermarket bags are months old",
+   "said": "Most supermarket bags were roasted months ago. Old beans pull a flat shot."
+  },
+  {
+   "screen": "Our beans pouring from the roaster drum",
+   "text": "Date on every bag",
+   "said": "Ours ship the day after we roast them."
+  },
+  {
+   "screen": "Roaster holds our bag up to camera",
+   "text": "First bag free",
+   "said": "Your first bag is free. Cancel anytime."
+  }
+ ],
+ "_remake": "One row per shot of the source video, in order. Timing and framing come from the source.",
+ "assets": "Our bag with the roast date stamp, roastery clips, logo"
 }

@@ -26,25 +26,55 @@ from engine.stages import STAGES  # noqa: E402
 SAMPLE = ROOT / "examples" / "sample"
 
 
+def _proposals(folder):
+    """Every checkpoint gets the sample proposal, so decisions have real options to pick from."""
+    import shutil
+    (Path(folder) / "proposals").mkdir(parents=True, exist_ok=True)
+    for f in (SAMPLE / "proposals").glob("*.json"):
+        if not (Path(folder) / "proposals" / f.name).exists():
+            shutil.copy(f, Path(folder) / "proposals" / f.name)
+
+
+def _picks(folder, cp):
+    """The recommended options, topped up to each group's minimum: a valid approval for any sample checkpoint."""
+    prop = json.loads((Path(folder) / "proposals" / f"{cp}.json").read_text(encoding="utf-8"))
+    opts = prop.get("options", [])
+    groups = prop.get("groups") or [{"id": None, **(prop.get("pick") or {})}]
+    out = []
+    for g in groups:
+        mine = [o for o in opts if g.get("id") is None or o.get("group") == g.get("id")]
+        chosen = [o["id"] for o in mine if o.get("recommended")]
+        mx = g.get("max")
+        chosen = chosen[: int(mx)] if mx is not None else chosen
+        for o in mine:
+            if len(chosen) >= int(g.get("min", 0) or 0):
+                break
+            if o["id"] not in chosen:
+                chosen.append(o["id"])
+        out += chosen
+    return out
+
+
 def _finish_until(run, stop_id):
+    _proposals(run.folder)
     for s in STAGES:
         if s.id == stop_id:
             return
         if not run.applies(s):
             continue
         if s.kind == "checkpoint":
-            run.review(s.id, "tester", True, "looks right")
+            run.review(s.id, "tester", True, "looks right", _picks(run.folder, s.id))
         else:
-            run.complete(s.id)
+            run.complete(s.id, skip="test")
 
 
 def test_gate_blocks_work_past_unapproved_checkpoint(tmp_path):
     run = Run.init(tmp_path / "r", "Brand")
     _finish_until(run, "cp1")
     with pytest.raises(GateError):
-        run.complete("plan")
-    run.review("cp1", "founder", True, "avatars match the calls")
-    run.complete("plan")
+        run.complete("plan", skip="test")
+    run.review("cp1", "founder", True, "avatars match the calls", _picks(run.folder, "cp1"))
+    run.complete("plan", skip="test")
 
 
 def test_review_needs_a_reason_and_finished_steps(tmp_path):
@@ -61,7 +91,7 @@ def test_rejected_checkpoint_keeps_blocking_and_logs(tmp_path):
     _finish_until(run, "cp1")
     run.review("cp1", "founder", False, "wrong avatar")
     with pytest.raises(GateError):
-        run.complete("plan")
+        run.complete("plan", skip="test")
     log = (tmp_path / "r" / "decisions.jsonl").read_text(encoding="utf-8").splitlines()
     assert json.loads(log[0])["decision"] == "rejected"
 
@@ -165,8 +195,10 @@ def test_cli_review_and_decide(tmp_path, capsys):
     assert (folder / "reviews" / "cp3.html").exists()
     decision = tmp_path / "d.json"
     decision.write_text(json.dumps({"checkpoint": "cp3", "reviewer": "J", "approve": True, "picks": ["C1", "C4"], "notes": "strongest proof"}), encoding="utf-8")
+    assert main(["decide", str(folder), "cp3", str(decision)]) != 0  # checkpoint 3 picks one concept
+    decision.write_text(json.dumps({"checkpoint": "cp3", "reviewer": "J", "approve": True, "picks": ["C1"], "notes": "strongest proof"}), encoding="utf-8")
     assert main(["decide", str(folder), "cp3", str(decision)]) == 0
-    assert json.loads((folder / "state.json").read_text(encoding="utf-8"))["stages"]["cp3"]["picks"] == ["C1", "C4"]
+    assert json.loads((folder / "state.json").read_text(encoding="utf-8"))["stages"]["cp3"]["picks"] == ["C1"]
     assert (folder / "visuals" / "cp3.html").exists()  # checkpoints get a visual automatically
 
 
@@ -432,7 +464,7 @@ def test_every_stage_can_have_a_visual(tmp_path):
             (folder / "visuals" / f"{s.id}.json").write_text(json.dumps(data), encoding="utf-8")
             page = visual.render(s.id, data, "B")
             assert html.escape(s.name, quote=True) in page and "Choices made" in page and "javascript:" not in page
-    assert main(["done", str(folder), "kickoff"]) == 0
+    assert main(["done", str(folder), "kickoff", "--skip", "test"]) == 0
     assert (folder / "visuals" / "kickoff.html").exists()
     assert 'href="visuals/kickoff.html"' in (folder / "journey.html").read_text(encoding="utf-8")
 
@@ -450,7 +482,10 @@ def test_watch_extracts_frames_sheet_cuts_and_audio(tmp_path):
     assert info["frames"] >= 5 and (tmp_path / "w" / "sheet.jpg").exists()
     assert any(2.5 <= t <= 3.5 for t in info["cuts_at_s"])
     assert (tmp_path / "w" / "audio.wav").exists()
-    assert "Shots" in (tmp_path / "w" / "watch.md").read_text(encoding="utf-8")
+    assert "shots.json" in (tmp_path / "w" / "watch.md").read_text(encoding="utf-8")
+    shots = json.loads((tmp_path / "w" / "shots.json").read_text(encoding="utf-8"))
+    assert all((tmp_path / "w" / sh["frame"]).exists() for sh in shots)  # a frame from every shot, however short
+    assert info["ours"] is False
     shots = json.loads((tmp_path / "w" / "shots.json").read_text(encoding="utf-8"))
     assert len(shots) == 2 and abs(shots[1]["at"] - 3.0) < 0.5
 
@@ -474,7 +509,7 @@ def test_videoclaw_mode_never_asks_to_film(tmp_path):
             text = s.you_do.lower().replace("nothing to film", "")
             assert not re.search(r"\b(film|shoot|record)\b", text) and "you'll record" not in text, s.id
     with pytest.raises(ValueError):
-        run.complete("record")
+        run.complete("record", skip="test")
     _finish_until(run, None)
     assert run.next_stage() is None
     keys = [k for k, _ in production.questions_for({"maker": "videoclaw"})]
@@ -537,9 +572,9 @@ def test_done_refuses_concepts_and_copy_that_break_the_skills(tmp_path):
     for c in bad:
         c["source"] = ""
     (folder / "concepts.json").write_text(json.dumps(bad), encoding="utf-8")
-    assert main(["done", str(folder), "concepts"]) != 0
+    assert main(["done", str(folder), "concepts", "--skip", "test"]) != 0
     (folder / "concepts.json").write_text((SAMPLE / "concepts.json").read_text(encoding="utf-8"), encoding="utf-8")
-    assert main(["done", str(folder), "concepts"]) == 0
+    assert main(["done", str(folder), "concepts", "--skip", "test"]) == 0
     assert (folder / "research" / "skill-rules.md").exists()
 
 
@@ -561,9 +596,18 @@ def test_serve_records_a_decision_and_stays_in_the_folder(tmp_path):
     try:
         page = urllib.request.urlopen(f"http://127.0.0.1:{port}/reviews/cp1.html").read().decode()
         assert "__ENGINE_API" in page and "Our recommendation" in page
-        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/decide", data=json.dumps(
-            {"checkpoint": "cp1", "approve": True, "picks": ["A1", "A2"], "reviewer": "J", "notes": "matches the calls"}).encode(),
-            headers={"Content-Type": "application/json"})
+        token = re.search(r'__WMA_TOKEN="([^"]+)"', page).group(1)
+        body = json.dumps({"checkpoint": "cp1", "approve": True, "picks": ["A1", "A2"], "reviewer": "J", "notes": "matches the calls"}).encode()
+        # another website, a missing token, or plain text are all refused
+        for headers in ({"Content-Type": "application/json", "X-WMA-Token": token, "Origin": "https://evil.example"},
+                        {"Content-Type": "application/json"}, {"Content-Type": "text/plain", "X-WMA-Token": token}):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/decide", data=body, headers=headers))
+        with pytest.raises(urllib.error.HTTPError):
+            urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/brand.md", headers={"Host": "evil.example"}))
+        assert Run(folder)._load()["stages"]["cp1"]["status"] != "approved"
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/decide", data=body,
+            headers={"Content-Type": "application/json", "X-WMA-Token": token})
         res = json.loads(urllib.request.urlopen(req).read())
         assert res["ok"] and res["next"]
         assert Run(folder)._load()["stages"]["cp1"]["status"] == "approved"
@@ -604,11 +648,11 @@ def test_lint_stage_refuses_a_script_with_alerts(tmp_path):
     _finish_until(run, "lint")
     (folder / "scripts").mkdir(exist_ok=True)
     (folder / "scripts" / "C1.md").write_text((SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8"), encoding="utf-8")
-    assert main(["done", str(folder), "lint"]) == 0  # the sample passes all four layers
+    assert main(["done", str(folder), "lint", "--skip", "test"]) == 0  # the sample passes all four layers
     Run(folder).reopen("lint")
     bad = (SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8").replace("| 1.5-5.5s | Problem | Most", "| 1.5-5.5s | Problem | This is why it matters. Most")
     (folder / "scripts" / "C1.md").write_text(bad, encoding="utf-8")
-    assert main(["done", str(folder), "lint"]) != 0
+    assert main(["done", str(folder), "lint", "--skip", "test"]) != 0
 
 
 def test_final_review_blocks_export_on_a_drifted_script(tmp_path):
@@ -624,6 +668,7 @@ def test_final_review_blocks_export_on_a_drifted_script(tmp_path):
     (folder / "concepts.json").write_text((SAMPLE / "concepts.json").read_text(encoding="utf-8"), encoding="utf-8")
     (folder / "scripts" / "C1.md").write_text((SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8"), encoding="utf-8")
     (folder / "brief.json").write_text((SAMPLE / "brief.json").read_text(encoding="utf-8"), encoding="utf-8")
+    _sh.copytree(SAMPLE / "research", folder / "research", dirs_exist_ok=True)  # the buyer words have to come from here
     for cp in ("cp1", "cp2", "cp3", "cp3b", "cp4", "cp5", "cp6"):
         (folder / "proposals" / f"{cp}.json").write_text((SAMPLE / "proposals" / f"{cp}.json").read_text(encoding="utf-8"), encoding="utf-8")
     run = Run(folder)
@@ -634,7 +679,7 @@ def test_final_review_blocks_export_on_a_drifted_script(tmp_path):
         if s.kind == "checkpoint":
             assert main(["decide", str(folder), s.id, "--approve", "--picks", ",".join(picks[s.id]), "--reviewer", "J", "--notes", "ok"]) == 0
         else:
-            assert main(["done", str(folder), s.id]) == 0
+            assert main(["done", str(folder), s.id, "--skip", "test"]) == 0
     assert main(["brief", str(folder), str(folder / "brief.json")]) == 0
     md, blocking = review_final.run(folder)
     assert blocking == 0, md
@@ -665,12 +710,12 @@ def test_findings_gathers_watched_videos_and_gates_the_stage(tmp_path):
     (w / "v99" / "cuts.json").write_text(json.dumps({"video": "x.mp4", "seconds": 10, "shots": 2}), encoding="utf-8")
     run = Run(folder)
     _finish_until(run, "evidence")
-    assert main(["done", str(folder), "evidence"]) != 0
+    assert main(["done", str(folder), "evidence", "--skip", "test"]) != 0
     (w / "v99" / "findings.json").write_text(json.dumps({"hook_type": "question", "hook_why": "asks", "beats": [{"beat": "hook", "at": 0, "len": 2}],
                                                           "strongest_beat": "hook", "copy": ["the question"]}), encoding="utf-8")
-    assert main(["done", str(folder), "evidence"]) != 0  # findings alone aren't enough: the structured review is required too
+    assert main(["done", str(folder), "evidence", "--skip", "test"]) != 0  # findings alone aren't enough: the structured review is required too
     (w / "v99" / "review.json").write_text((SAMPLE / "watch" / "v1-roaster-bench" / "review.json").read_text(encoding="utf-8"), encoding="utf-8")
-    assert main(["done", str(folder), "evidence"]) == 0
+    assert main(["done", str(folder), "evidence", "--skip", "test"]) == 0
     # our own cut is never a reference
     (w / "mine").mkdir()
     (w / "mine" / "cuts.json").write_text(json.dumps({"video": "cuts/C1.mp4", "ours": True, "seconds": 15}), encoding="utf-8")
@@ -855,12 +900,13 @@ def test_comments_round_trip(tmp_path):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
         body = json.dumps({"page": "visuals/scoring.html", "anchor": "angle:A1", "label": "A1", "text": "Demand looks too high", "author": "Jo"}).encode()
-        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/comment", data=body, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/comment", data=body,
+                                     headers={"Content-Type": "application/json", "X-WMA-Token": httpd.RequestHandlerClass.token})
         with urllib.request.urlopen(req) as r:
             cid = json.loads(r.read())["comment"]["id"]
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/journey.html") as r:
             assert b"cm-fab" in r.read()  # the comment layer is on every served page
-        bad = urllib.request.Request(f"http://127.0.0.1:{port}/api/comment", data=body, headers={"Content-Type": "application/json", "Origin": "https://evil.test"})
+        bad = urllib.request.Request(f"http://127.0.0.1:{port}/api/comment", data=body, headers={"Content-Type": "application/json", "Origin": "https://evil.test", "X-WMA-Token": httpd.RequestHandlerClass.token})
         with pytest.raises(urllib.error.HTTPError):
             urllib.request.urlopen(bad)
     finally:
@@ -945,8 +991,9 @@ def test_test_mode_labels_dummy_data_and_claude_decisions(tmp_path):
     run = Run(folder)
     assert run.test_mode() == {"decide": "claude"}
     for sid in ("kickoff", "production", "listening", "primary-research", "ads-audit", "competitors", "reviews", "own-reviews", "building-blocks"):
-        run.complete(sid)
-    run.review("cp1", "Claude (test mode)", True, "the recommendation", ["A1"])
+        run.complete(sid, skip="test")
+    _proposals(folder)
+    run.review("cp1", "Claude (test mode)", True, "the recommendation", _picks(folder, "cp1"))
     page = journey.build(folder).read_text(encoding="utf-8")
     assert "Claude approved, test mode" in page and "Test run with dummy data" in page
 
@@ -955,13 +1002,14 @@ def test_run_end_says_complete_and_handoff_follows(tmp_path):
     from engine import handoff, journey
     folder = tmp_path / "e"
     run = Run.init(folder, "Endco")
+    _proposals(folder)
     for s, st in run.status():
         if st == "not needed":
             continue
         if s.kind == "checkpoint":
-            run.review(s.id, "Jo", True, "ok", ["C1"])
+            run.review(s.id, "Jo", True, "ok", _picks(folder, s.id))
         else:
-            run.complete(s.id)
+            run.complete(s.id, skip="test")
     (folder / "plan.md").write_text("# plan\n", encoding="utf-8")
     card = journey.next_card(Run(folder))
     assert "COMPLETE" in card and "engine export" not in card
@@ -975,3 +1023,169 @@ def test_rank_visual_matches_formula_and_explains_over_100():
     v = scoring.rank_visual(ranked)
     assert ranked[0]["score"] > 100 and "aren't out of 100" in v["table"]["rows"][0][0]
     assert "0.70 + 0.30" in " ".join(v["flow"][1]["items"]) and "50 points" not in json.dumps(v)
+
+
+# ---- from the bug report (Dec 18): each one reproduced first, then fixed ----
+
+def test_no_stage_closes_on_a_blank_run(tmp_path):
+    folder = tmp_path / "blank"
+    assert main(["init", str(folder), "--brand", "A"]) == 0
+    for s in STAGES:
+        if s.kind != "checkpoint" and Run(folder).applies(s):
+            assert main(["done", str(folder), s.id]) != 0, s.id  # out of order, or no output yet
+    assert Run(folder).next_stage().id == "kickoff"
+
+
+def test_changing_a_decision_resets_everything_after_it(tmp_path):
+    run = Run.init(tmp_path / "r", "Brand")
+    _finish_until(run, "videoclaw")
+    assert run._load()["stages"]["cp4"]["status"] == "approved"
+    assert "copy" in run.would_reset("cp3")
+    reset = run.review("cp3", "Jo", True, "try the latte angle", ["C2"])
+    st = run._load()["stages"]
+    assert {"references", "cp3b", "brief", "copy", "lint", "cp4"} <= set(reset)
+    assert st["cp4"]["status"] == "pending" and st["references"].get("stale")
+    assert run.next_stage().id == "references"
+    # sending checkpoint 4 back reopens the script, and the lint after it
+    _finish_until(run, "videoclaw")
+    run.review("cp4", "Jo", False, "hook is too slow")
+    assert run.next_stage().id == "copy" and run._load()["stages"]["lint"]["status"] == "pending"
+
+
+def test_picks_are_checked_against_the_proposal(tmp_path):
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    run = Run(folder)
+    _finish_until(run, "cp3")
+    base = ["decide", str(folder), "cp3", "--approve", "--reviewer", "J", "--notes", "x"]
+    assert main(base + ["--picks", "NOPE"]) != 0          # not an option
+    assert main(base + ["--picks", "C1,C2,C4"]) != 0      # checkpoint 3 picks one
+    assert main(base) != 0                                # none picked
+    assert main(["decide", str(folder), "cp3", "--approve", "--picks", "C1", "--notes", "x"]) != 0  # no reviewer
+    (folder / "proposals" / "cp3.json").unlink()
+    assert main(base + ["--picks", "C1"]) != 0            # no proposal, nothing to pick from
+
+
+def _plan_run(tmp_path):
+    """A run approved through checkpoint 4 with the sample brief, script, and research."""
+    import shutil as _sh
+    folder = tmp_path / "p"
+    assert main(["init", str(folder), "--brand", "B", "--offer", "First bag free"]) == 0
+    (folder / "production.json").write_text(json.dumps({"maker": "videoclaw", "existing_footage": ["logo"]}), encoding="utf-8")
+    for name in ("concepts.json", "brief.json"):
+        _sh.copy(SAMPLE / name, folder / name)
+    _sh.copy(SAMPLE / "scripts" / "C1.md", folder / "scripts" / "C1.md")
+    _sh.copytree(SAMPLE / "research", folder / "research", dirs_exist_ok=True)
+    _proposals(folder)
+    picks = {"cp1": ["A1", "A2"], "cp2": ["R1"], "cp3": ["C1"], "cp3b": ["S1", "CA1"], "cp4": ["C1"]}
+    for s in STAGES:
+        if s.id == "videoclaw":
+            break
+        if not Run(folder).applies(s):
+            continue
+        if s.kind == "checkpoint":
+            assert main(["decide", str(folder), s.id, "--approve", "--picks", ",".join(picks[s.id]), "--reviewer", "J", "--notes", "ok"]) == 0
+        else:
+            assert main(["done", str(folder), s.id, "--skip", "test"]) == 0
+        if s.id == "references":
+            pass
+        if s.id == "brief":
+            assert main(["brief", str(folder), str(folder / "brief.json")]) == 0
+    return folder
+
+
+def test_plan_exports_after_checkpoint_4_and_final_review_catches_mismatches(tmp_path):
+    from engine import review_final
+    folder = _plan_run(tmp_path)
+    md, blocking = review_final.run(folder)
+    assert blocking == 0, md
+    assert main(["export", str(folder)]) == 0 and (folder / "plan.md").exists()
+    # the brief file falls behind brief.json: the final review rebuilds it, and flags the change since checkpoint 4
+    b = json.loads((folder / "brief.json").read_text(encoding="utf-8"))
+    b["offer"] = "First bag free, then $9 a bag"
+    (folder / "brief.json").write_text(json.dumps(b), encoding="utf-8")
+    md, blocking = review_final.run(folder)
+    assert "$9 a bag" in (folder / "videoclaw-brief.md").read_text(encoding="utf-8")
+    assert blocking >= 1 and "Changed after approval: brief.json" in md
+    # checkpoint 3 changes to another concept: the brief and the script no longer match it
+    Run(folder).review("cp3", "J", True, "switch", ["C2"])
+    md, blocking = review_final.run(folder)
+    assert "Brief: C1" in md and blocking >= 2
+
+
+def test_video_stage_needs_a_video_in_cuts(tmp_path):
+    folder = _plan_run(tmp_path)
+    assert main(["done", str(folder), "videoclaw"]) != 0
+    (folder / "cuts" / "C1.mp4").write_bytes(b"\x00" * 16)
+    assert main(["done", str(folder), "videoclaw"]) == 0
+
+
+def test_script_checks_blank_words_invented_quotes_and_false_alarms():
+    from engine import rules
+    text = (SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8")
+    corpus = rules.research_text(SAMPLE)  # SAMPLE has no state.json, but research_text only reads files
+    blank = text.replace('- "tastes flat"\n- "roast date"', '- ""')
+    assert not next(r for r in rules.check_script(blank) if "buyer's own words" in r["rule"])["ok"]
+    invented = text.replace('- "roast date"', '- "I made RM 1 million in 30 minutes"')
+    assert not rules.check_sources(invented, corpus)[0]["ok"]
+    assert rules.check_sources(text, corpus)[0]["ok"]
+    assert not rules.asks_to_film("A track record of sold-out dates") and rules.asks_to_film("Film the founder at the bench")
+    ranged = text + "\nPrice: RM 397\u2013488\n"
+    assert next(r for r in rules.check_script(ranged) if r["rule"] == "No em dashes")["ok"]
+    notfor = text.replace("not for", "for")
+    assert not next(r for r in rules.check_script(notfor) if "not for" in r["rule"])["ok"]
+
+
+def test_lint_keeps_numbers_and_runs_from_any_folder(tmp_path, monkeypatch):
+    from engine import lint
+    lines = [t for _, t in lint.extract("## Primary text\n1. 4.8 stars from 111 reviews\n- 5 seats left\n")]
+    assert lines == ["4.8 stars from 111 reviews", "5 seats left"]
+    assert lint.CONFIG.exists()
+
+
+def test_frames_land_on_the_second_and_long_videos_split_the_sheet(tmp_path):
+    import shutil as _sh
+    import subprocess
+    if not _sh.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    from engine import watch
+    from PIL import Image
+    v = tmp_path / "ramp.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=64x64:r=30,format=gray,geq=lum='min(255,T*30)'",
+                    "-t", "7", "-pix_fmt", "yuv420p", str(v)], check=True)
+    info = watch.watch(v, tmp_path / "w")
+    for k, f in enumerate(sorted((tmp_path / "w" / "frames").glob("f_*.jpg"))):
+        px = list(Image.open(f).convert("L").getdata())
+        assert abs(sum(px) / len(px) / 30 - k) < 0.1  # frame k+1 shows second k
+    info = watch.watch(v, tmp_path / "w2", every=0.1, force=True)
+    assert len(info["sheets"]) == 2  # 70 frames, 60 a sheet
+
+
+def test_findings_patterns_need_two_videos():
+    from engine import findings
+    items = [{"complete": True, "info": {}, "findings": {"hook_type": "Question", "strongest_beat": "42s", "beats": [{"beat": "hook"}], "copy": ["a"]}},
+             {"complete": True, "info": {}, "findings": {"hook_type": "question", "strongest_beat": "proof: the date", "beats": [{"beat": "hook"}], "copy": ["b"]}}]
+    pat = findings.patterns(items)
+    assert pat["hook_types"] == [("question", 2)] and pat["strongest_beats"] == [] and pat["copy"] == []
+
+
+def test_budget_refuses_paid_calls_past_it(tmp_path):
+    folder = tmp_path / "b"
+    assert main(["init", str(folder), "--brand", "B", "--budget", "0.05"]) == 0
+    assert main(["cost", str(folder), "--provider", "treg", "--tool", "kw", "--usd", "0.04"]) == 0
+    assert main(["cost", str(folder), "--provider", "treg", "--tool", "kw", "--usd", "0.04"]) != 0
+    assert main(["budget", str(folder), "--usd", "1"]) == 0
+    assert main(["cost", str(folder), "--provider", "treg", "--tool", "kw", "--usd", "0.04"]) == 0
+
+
+def test_audit_reads_other_currencies():
+    from engine import ads_audit
+    assert ads_audit._num("RM1,234.50") == 1234.5 and ads_audit._num("\u20ac12") == 12.0
+    assert ads_audit.currency([{"Amount spent (MYR)": "RM1,234.50"}]) == "RM "
+
+
+def test_every_skill_header_is_valid_yaml():
+    yaml = pytest.importorskip("yaml")
+    for f in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        head = yaml.safe_load(f.read_text(encoding="utf-8").split("---")[1])
+        assert head["name"] == f.parent.name and head["description"], f

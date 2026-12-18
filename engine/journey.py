@@ -42,33 +42,40 @@ def next_card(run: Run, url: str = None) -> str:
     done = sum(1 for st in statuses.values() if st in (DONE, APPROVED))
     total = sum(1 for st in statuses.values() if st != SKIPPED)
     if stage is None:
-        page = f"Your WMA page: {url}" if url else f"Open your WMA page: python -m engine open {run.folder}"
+        page = f"Your WMA page: {url}" if url else f"Open your WMA page: ./wma open {run.folder}"
         if (run.folder / "plan.md").exists():
             return "\n".join([RULE, "YOUR WMA RUN IS COMPLETE", "", f"All {total} WMA stages are done and the plan is exported.",
                                f"The plan: {run.folder}/plan.md", f"What to do next: {run.folder}/handoff.html",
                                "Nothing else to run. To test another angle, say \"tweak the plan\" in Claude Code, or start a new run.", page, RULE])
         return "\n".join([RULE, "NEXT STEP", "", f"All {total} WMA stages done. One step left.",
-                           f"Build the final plan: python -m engine export {run.folder}",
+                           f"Build the final plan: ./wma export {run.folder}",
                            f"Then open {run.folder}/handoff.html for what to do next.", page, RULE])
     rejected = statuses.get(stage.id) == REJECTED
+    stale = (run._load()["stages"].get(stage.id) or {}).get("stale", "")
     lines = [
         RULE,
         f"NEXT STEP  ·  {done} of {total} done  ·  {stage.phase}",
         "",
-        f"{stage.name}" + ("  (sent back, redo it)" if rejected else ""),
+        f"{stage.name}" + ("  (sent back, decide again)" if rejected else f"  (redo it: {stale})" if stale else ""),
         "",
         f"What happens: {stage.what}",
         f"What you do:  {stage.you_do}" if stage.you_do else "What you do:  Nothing. Claude handles this one.",
     ]
     if stage.output:
         lines.append(f"You'll get:   {run.folder}/{stage.output}")
+    st_all = run._load()["stages"]
+    if (st_all.get("cp4") or {}).get("status") == APPROVED and not (run.folder / "plan.md").exists():
+        lines += ["", f"Your plan is approved. Export it any time: ./wma export {run.folder}"]
+    if run._load().get("delegate"):
+        lines += ["", "Claude decides: Claude takes its recommendation at each checkpoint, recorded as Claude (delegated).",
+                  "It still stops for you before any paid call over budget, before launch, and before anything is published."]
     tm = run.test_mode()
     if tm:
         lines += ["", "Test mode: dummy data. Claude fills in every answer, makes no paid calls, and doesn't ask you questions.",
                   "Checkpoints: " + ("Claude takes its own recommendation and records it as Claude (test mode). Say stop to decide one yourself."
                                      if tm.get("decide") == "claude" else "you decide each one, on the page or in the chat.")]
     lines += ["", "In Claude Code, say \"next\" to continue your WMA run, or say what to change.",
-              (f"Your WMA page: {url}" if url else f"Open your WMA page: python -m engine open {run.folder}"), RULE]
+              (f"Your WMA page: {url}" if url else f"Open your WMA page: ./wma open {run.folder}"), RULE]
     return "\n".join(lines)
 
 
@@ -201,7 +208,7 @@ def run_data(run: Run) -> dict:
         status = f"Next: {nxt.name}. Claude will ask you in the chat."
         action = {"label": "What to do next", "href": "handoff.html"} if handoff else {"label": "", "href": None}
     else:
-        status = f"Claude is on {nxt.name[0].lower() + nxt.name[1:]}."
+        status = f"Next: {nxt.name}." + (f" Being redone because {(state['stages'].get(nxt.id) or {}).get('stale')}." if (state['stages'].get(nxt.id) or {}).get('stale') else "")
         action = {"label": "What to do next", "href": "handoff.html"} if handoff else {"label": "", "href": None}
 
     _attach_videos(folder, phases, statuses)
@@ -418,8 +425,9 @@ def step_html(s, mixed):
 
 
 def gate_html(g):
-    by_claude = "claude" in str(g.get("who") or "").lower()
-    label = {"done": ("Claude approved, test mode" if by_claude else "You approved") + icon("done"),
+    who = str(g.get("who") or "").lower()
+    by_claude = "claude" in who
+    label = {"done": (("Claude approved, test mode" if "test" in who else "Claude approved for you") if by_claude else "You approved") + icon("done"),
              "now": "Sent back, decide again" if g.get("sent_back") else "Waiting for you", "todo": "You decide"}[g["state"]]
     out = f'<span class="top"><span>Checkpoint {_e(g["id"])}</span><span class="state">{label}</span></span><span class="t">{_e(g["title"])}</span>'
     if g["state"] == "done":
@@ -524,10 +532,10 @@ def build(run_folder) -> Path:
     folder = Path(run_folder)
     data = run_data(run)
     out = folder / "journey.html"
-    out.write_text(render(data), encoding="utf-8")
+    theme.write(out, render(data), encoding="utf-8")
     # every other page loads this, so its sidebar and progress always match the journey
     statuses = [st for _, st in run.status()]
     nav = {"phases": [{"id": p["id"], "html": nav_html(p)} for p in data["phases"]],
            "done": sum(1 for st in statuses if st in (DONE, APPROVED)), "total": sum(1 for st in statuses if st != SKIPPED)}
-    (folder / "wma-nav.js").write_text(NAV_JS % _json.dumps(nav), encoding="utf-8")
+    theme.write(folder / "wma-nav.js", NAV_JS % _json.dumps(nav), encoding="utf-8")
     return out

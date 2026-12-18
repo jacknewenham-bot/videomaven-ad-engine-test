@@ -409,3 +409,16 @@ def page(title: str, body: str, brand: str = "", crumb: str = "", progress: tupl
 BARS_SCRIPT = """
 requestAnimationFrame(()=>{document.querySelectorAll('.bars .row i b').forEach(b=>{b.style.width=b.style.getPropertyValue('--w')||b.dataset.w;});});
 """
+
+
+def write(path, text: str, encoding: str = "utf-8"):
+    """Write a page only when it changed, so an open dashboard doesn't reload for nothing."""
+    path = Path(path)
+    if path.exists():
+        try:
+            if path.read_text(encoding=encoding) == text:
+                return path
+        except (OSError, UnicodeDecodeError):
+            pass
+    path.write_text(text, encoding=encoding)
+    return path

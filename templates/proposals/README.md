@@ -3,13 +3,13 @@
 Before each checkpoint, write `RUN/proposals/<checkpoint>.json`, then run:
 
 ```
-python -m engine review RUN <checkpoint>
+./wma review RUN <checkpoint>
 ```
 
 That builds `RUN/reviews/<checkpoint>.html`: a page showing how the system got here, a score chart, and a table of options with recommendations pre-ticked. The reviewer picks, writes a one-line reason, and downloads a decision file. Record it with:
 
 ```
-python -m engine decide RUN <checkpoint> --approve --picks C1,C4 --reviewer "Name" --notes "reason"
+./wma decide RUN <checkpoint> --approve --picks C1,C4 --reviewer "Name" --notes "reason"
 ```
 
 (Or pass a downloaded decision file instead of the flags.)

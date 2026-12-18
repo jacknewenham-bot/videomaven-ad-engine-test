@@ -1,8 +1,8 @@
 """What Claude searched and scraped online, in plain view.
 
-    python -m engine searched RUN --source "Trustpilot" --what "competitor reviews" \
+    ./wma searched RUN --source "Trustpilot" --what "competitor reviews" \
         --query "Brand A" --found 42 [--url LINK] [--usd 0.04 --provider treg --tool reviews]
-    python -m engine research RUN        -> visuals/research.html
+    ./wma research RUN        -> visuals/research.html
 
 Every search, scrape, and pull gets one line in RUN/research/activity.csv: when, the stage,
 where, what for, the exact query, how many results came back, a link, and the cost (a paid
@@ -37,6 +37,9 @@ def log(folder, source: str, what: str, query: str = "", found: int = 0, link: s
            "query": query, "found": int(found or 0), "link": link, "usd": f"{float(usd or 0):.4f}", "note": note}
     p = _path(folder)
     p.parent.mkdir(parents=True, exist_ok=True)
+    if float(usd or 0) > 0:
+        from . import costs
+        costs.check(folder, float(usd))  # before anything is written
     new = not p.exists()
     with p.open("a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
@@ -226,7 +229,7 @@ def page(run_folder) -> Path:
 </div>"""
     out = folder / "visuals" / "research.html"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(theme.page(f"{brand}: research activity", body, brand=brand, crumb="Research activity", progress=progress, extra_css=CSS,
+    theme.write(out, theme.page(f"{brand}: research activity", body, brand=brand, crumb="Research activity", progress=progress, extra_css=CSS,
                               home="../journey.html", demo=run.is_demo()), encoding="utf-8")
     return out
 

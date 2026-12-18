@@ -9,6 +9,7 @@ with enough spend to judge.
 """
 
 import csv
+import re
 import statistics
 from pathlib import Path
 
@@ -32,7 +33,7 @@ ALIASES = {
 def _num(v):
     if v is None:
         return None
-    s = str(v).replace(",", "").replace("$", "").replace("%", "").strip()
+    s = re.sub(r"[^\d.\-]", "", str(v).replace(",", ""))  # RM1,234.50, $1,234, \u20ac12, 4.2% all read as numbers
     if s in ("", "-", "—"):
         return None
     try:
@@ -101,6 +102,18 @@ def metrics(rows: list) -> list:
     return out
 
 
+def currency(rows: list) -> str:
+    """The currency the export is in, from its symbols or a Currency column."""
+    for r in rows[:50]:
+        for k, v in r.items():
+            if "currency" in str(k).lower() and str(v).strip():
+                return str(v).strip().upper() + " "
+            m = re.match(r"\s*(RM|S\$|A\$|C\$|US\$|\$|\u00a3|\u20ac|\u00a5|\u20b9|Rp)", str(v))
+            if m:
+                return m.group(1) + ("" if m.group(1) in ("$", "\u00a3", "\u20ac", "\u00a5", "\u20b9") else " ")
+    return "$"
+
+
 def audit(rows: list, min_spend: float = 50.0) -> dict:
     ads = metrics(rows)
     judged = [a for a in ads if a["spend"] >= min_spend]
@@ -141,7 +154,7 @@ def audit(rows: list, min_spend: float = 50.0) -> dict:
         "medians": medians,
         "winners": winners,
         "losers": losers,
-        "min_spend": min_spend,
+        "min_spend": min_spend, "cur": currency(rows),
     }
 
 
@@ -154,7 +167,7 @@ def to_markdown(result: dict) -> str:
     lines = [
         "# Own ads audit",
         "",
-        f"{result['total']} ads, {result['judged']} with at least ${result['min_spend']:.0f} spend. Total spend ${result['total_spend']:,.2f}. {result['video_share'] * 100:.0f}% video.",
+        f"{result['total']} ads, {result['judged']} with at least {result['cur']}{result['min_spend']:.0f} spend. Total spend {result['cur']}{result['total_spend']:,.2f}. {result['video_share'] * 100:.0f}% video.",
         "",
         f"Account medians: cost per result {m['cost_per_result']}, CTR {m['ctr']}%, hook rate {_pct(m['hook_rate'])}, hold rate {_pct(m['hold_rate'])}.",
         "",
@@ -164,7 +177,7 @@ def to_markdown(result: dict) -> str:
     order = {"winner": 0, "average": 1, "loser": 2, "too little spend": 3}
     for a in sorted(result["ads"], key=lambda a: (order[a["verdict"]], -a["spend"])):
         lines.append(
-            f"| {a['verdict']} | {a['ad_name'].replace('|', '/')} | ${a['spend']:,.0f} | {a['cost_per_result'] if a['cost_per_result'] is not None else 'n/a'} "
+            f"| {a['verdict']} | {a['ad_name'].replace('|', '/')} | {result['cur']}{a['spend']:,.0f} | {a['cost_per_result'] if a['cost_per_result'] is not None else 'n/a'} "
             f"| {a['ctr'] if a['ctr'] is not None else 'n/a'} | {_pct(a['hook_rate'])} | {_pct(a['hold_rate'])} | {', '.join(a.get('flags', []))} |"
         )
     lines += [

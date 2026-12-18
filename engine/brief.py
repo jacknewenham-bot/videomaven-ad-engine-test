@@ -122,21 +122,36 @@ def to_markdown(b: dict) -> str:
         lines += ["", "## Proof to show", "", b["proof"]]
     if b.get("maker") == "videoclaw":
         lines += ["", "## Production", "", "VideoClaw makes this video from the remake map. Nothing is filmed or recorded by the brand."]
+        assets = b.get("assets") or b.get("production")
+        if assets:
+            lines += ["", "## Brand assets to use", "", assets]
+    else:
         if b.get("production"):
-            lines += ["", "Brand assets to use: " + b["production"]]
-    elif b.get("production"):
-        lines += ["", "## Production", "", b["production"]]
+            lines += ["", "## Production", "", b["production"]]
+        if b.get("assets"):
+            lines += ["", "## Assets to use", "", b["assets"]]
     return "\n".join(lines) + "\n"
 
 
-def build(run_folder, brief_json) -> Path:
-    b = json.loads(Path(brief_json).read_text(encoding="utf-8"))
+def prepare(run_folder, b: dict) -> dict:
+    """The brief as VideoClaw gets it: brief.json plus the style picked at checkpoint 3b and who makes the video."""
+    b = dict(b)
     style_file = Path(run_folder) / "style.json"
     if not b.get("style") and style_file.exists():
         b["style"] = json.loads(style_file.read_text(encoding="utf-8"))
     prod = Path(run_folder) / "production.json"
     if not b.get("maker") and prod.exists():
         b["maker"] = json.loads(prod.read_text(encoding="utf-8")).get("maker", "")
+    return b
+
+
+def build(run_folder, brief_json) -> Path:
+    src = Path(brief_json)
+    raw = src.read_text(encoding="utf-8")
+    keep = Path(run_folder) / "brief.json"
+    if src.resolve() != keep.resolve():
+        keep.write_text(raw, encoding="utf-8")  # the final review compares against this copy
+    b = prepare(run_folder, json.loads(raw))
     problems = validate(b)
     script = Path(run_folder) / "scripts" / f"{b.get('concept', {}).get('id', '')}.md"
     if script.exists():

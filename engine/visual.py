@@ -1,7 +1,7 @@
 """A visual summary page for every stage, so a run is never just text after text.
 
 After each stage, Claude writes RUN/visuals/<stage>.json and runs
-`python -m engine visual RUN <stage>` (or `done`, which builds it too).
+`./wma visual RUN <stage>` (or `done`, which builds it too).
 Checkpoints get one automatically when the decision is recorded.
 
 Data format (every key except "headline" is optional):
@@ -199,7 +199,7 @@ def build(run_folder, stage_id: str):
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     (folder / "visuals").mkdir(exist_ok=True)
     out = folder / "visuals" / f"{stage_id}.html"
-    out.write_text(render(stage_id, data, brand, progress, run.is_demo(), folder), encoding="utf-8")
+    theme.write(out, render(stage_id, data, brand, progress, run.is_demo(), folder), encoding="utf-8")
     return out
 
 

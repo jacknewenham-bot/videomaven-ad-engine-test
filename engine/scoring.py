@@ -1,7 +1,7 @@
 """Rank angles: audience x awareness x desire. Every factor is shown, nothing is hidden.
 
-    python -m engine score RUN            -> research/ranking.csv and visuals/scoring.html
-    python -m engine score angles.csv     -> print the ranking
+    ./wma score RUN            -> research/ranking.csv and visuals/scoring.html
+    ./wma score angles.csv     -> print the ranking
 
 One row per angle in RUN/research/angles.csv:
 

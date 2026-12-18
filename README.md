@@ -32,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engi
 
 **Your WMA page** opens in your browser by itself, and its link shows up in the chat after each step, so if the page ever fails to open you can click the link or ask Claude to open it again.
 
-Prefer to do it by hand? Run `git clone` and `./setup.sh`, then `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`. In Claude Code, say "Run the ad-engine skill for runs/my-brand." The install line with `--no-launch` does the first two steps without opening Claude Code.
+Prefer to do it by hand? Run `git clone` and `./setup.sh`, then `./wma init runs/my-brand --brand "My Brand" --offer "What the ads promote"`. In Claude Code, say "Run the ad-engine skill for runs/my-brand." The install line with `--no-launch` does the first two steps without opening Claude Code.
 
 ## What happens in a run
 
@@ -55,9 +55,9 @@ To compare the original process with this one, open `docs/process.html` in a bro
 
 ffmpeg lets Claude watch videos and make first cuts. Vale (3.24 or later) runs the writing check. `setup.sh` installs both where it can. On Linux and Intel Macs it puts a prebuilt Vale binary in `~/.local/bin`, because Homebrew there builds it from source in about 20 minutes. On Apple Silicon it uses Homebrew. On Windows, install them from ffmpeg.org and vale.sh.
 
-If Claude Code doesn't see the skills (it happens when a clone drops symlinks, mostly on Windows), run `python -m engine doctor --fix`. `init` does this on its own too.
+If Claude Code doesn't see the skills (it happens when a clone drops symlinks, mostly on Windows), run `./wma doctor --fix`. `init` does this on its own too.
 
-For full setup, which tools to connect, and what to do without them, read [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
+For full setup, which tools to connect, and what to do without them, read [docs/setup.md](docs/setup.md). Check your setup any time with `./wma doctor`.
 
 The pages follow videomaven.com's branding (paper and ink with pale green highlights, Figtree, and a squared all-caps display face), set up with the `design-taste-frontend` skill (tasteskill). The styles live in `engine/theme.py`. Install the skill itself only to restyle, with `./setup.sh --design`. Figtree and Bruno Ace (in place of the site's licensed display face) ship in the repo under their OFL licenses. Both are embedded in each page, which keeps the pages looking the same offline.
 
@@ -239,7 +239,7 @@ Runs hold customer interviews and call recordings. Keep them in `runs/`, which g
 
 ## A finished example
 
-Run `./examples/demo.sh && python -m engine open runs/demo` to see a made-up coffee brand go through all 28 stages with each answer pre-filled. It asks you nothing. To do it for real, open the folder in Claude Code and say **run this**.
+Run `./examples/demo.sh && ./wma open runs/demo` to see a made-up coffee brand go through all 28 stages with each answer pre-filled. It asks you nothing. To do it for real, open the folder in Claude Code and say **run this**.
 
 ## Tests
 

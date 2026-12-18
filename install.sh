@@ -27,8 +27,11 @@ say() { printf '\n%s\n' "$*"; }
 if ! command -v git >/dev/null 2>&1; then
   say "git is needed first. On a Mac, run: xcode-select --install   On Windows: https://git-scm.com/download/win"; exit 1
 fi
-PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
-if ! command -v $PY >/dev/null 2>&1; then
+PY=""
+for p in python3 python; do
+  if command -v "$p" >/dev/null 2>&1 && "$p" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then PY="$p"; break; fi
+done
+if [ -z "$PY" ]; then
   say "Python 3.10 or later is needed: https://www.python.org/downloads/"; exit 1
 fi
 
@@ -41,13 +44,17 @@ else
 fi
 
 cd "$DIR"
-./setup.sh | grep -v "^Try the demo\|^Start a brand\|^Then open the folder"
+set -o pipefail 2>/dev/null || true
+if ! ./setup.sh | grep -v "^Try the demo\|^Start a brand\|^Then open the folder"; then
+  say "Setup didn't finish. Read the lines above, fix what they say, then run: cd $DIR && ./setup.sh"; exit 1
+fi
 
 SLUG=""
 if [ -n "$BRAND" ]; then
   SLUG=$(printf '%s' "$BRAND" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')
+  [ -n "$SLUG" ] || SLUG="brand-$(date +%Y%m%d)"  # a name with no Latin letters or digits still gets a folder
   if [ ! -d "runs/$SLUG" ]; then
-    $PY -m engine init "runs/$SLUG" --brand "$BRAND" ${OFFER:+--offer "$OFFER"} >/dev/null
+    ./wma init "runs/$SLUG" --brand "$BRAND" ${OFFER:+--offer "$OFFER"} >/dev/null || say "Couldn't start the run for $BRAND. Claude will start it with you."
   fi
 fi
 

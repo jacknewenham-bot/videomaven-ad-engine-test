@@ -1,7 +1,7 @@
 """The structured video review: the same questions for every clip, so labels can be compared.
 
-    python -m engine videoreview RUN --prompt <watch id>   -> the exact request to send (Gemini via Treg, or a person)
-    python -m engine videoreview RUN                       -> check every review, write research/video-reviews.csv
+    ./wma videoreview RUN --prompt <watch id>   -> the exact request to send (Gemini via Treg, or a person)
+    ./wma videoreview RUN                       -> check every review, write research/video-reviews.csv
 
 Ten core questions per clip:
   six labels, each one choice from RUN/research/labels.json with a confidence 0-1:
@@ -85,7 +85,7 @@ def request(folder, watch_id: str) -> dict:
     t = taxonomy(folder)
     d = Path(folder) / "research" / "watch" / watch_id
     if not d.is_dir():
-        raise FileNotFoundError(f"No watched video {watch_id}. Watch it first: python -m engine watch VIDEO --out {d}")
+        raise FileNotFoundError(f"No watched video {watch_id}. Watch it first: ./wma watch VIDEO --out {d}")
     qs = {}
     for k in LABELS:
         qs[k] = {"type": "choice", "question": QUESTIONS[k], "choices": _choices(t, k)}
