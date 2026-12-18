@@ -187,7 +187,7 @@ async function record(d){if(!window.__ENGINE_API){show(d);return;}
   try{const r=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
     if(!r.ok){err.textContent=j.error||'Could not record.';return;}
     document.querySelector('.decide .btn-row').innerHTML='<span class="pill teal">Recorded</span>';
-    out.innerHTML='<span class="label">Done</span><p class="lead" style="margin:6px 0 0">'+(d.approve?'Approved':'Sent back')+(d.picks.length?': '+d.picks.join(', '):'')+'.</p><p class="muted" style="margin:6px 0 0">'+(j.next?'Next: '+j.next+'. '+(j.next_you?'You: '+j.next_you:'Claude handles it; tell it "next" in the chat.'):'Run complete.')+'</p><div class="btn-row" style="margin-top:12px"><a class="btn primary" href="/journey.html">Back to the journey</a></div>';
+    out.innerHTML='<span class="label">Done</span><p class="lead" style="margin:6px 0 0">'+(d.approve?'Approved':'Sent back')+(d.picks.length?': '+d.picks.join(', '):'')+'.</p><p class="muted" style="margin:6px 0 0">'+(j.next?'Next: '+j.next+'. '+(j.next_you?'You: '+j.next_you:'Claude handles it; tell it "next" in the chat.'):'Run complete.')+'</p><div class="btn-row" style="margin-top:12px"><a class="btn primary" href="../journey.html">Back to the journey</a></div>';
     out.classList.add('show');out.scrollIntoView({behavior:'smooth',block:'nearest'});}
   catch(e){show(d);}}
 document.getElementById('approve').onclick=()=>{const d=decision(true);if(d)record(d);};

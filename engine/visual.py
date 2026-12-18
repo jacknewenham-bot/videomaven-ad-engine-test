@@ -101,6 +101,8 @@ def _media(media, folder=None) -> str:
         if folder and url and not url.startswith(("http://", "https://")) and (Path(folder) / url).exists():
             out.append(md.cut_player(folder, Path(url), "visuals", caption=f"{m.get('label') or f'Video {i}'}: {m.get('caption', '')}"))
             continue
+        if folder and url and not url.startswith(("http://", "https://")):
+            continue  # a file in the run that doesn't exist (yet, or in this mode): no dead link
         safe = "#" if url.strip().lower().startswith(("javascript:", "data:", "vbscript:")) else url
         out.append(f"<a class='card lift' style='display:block;text-decoration:none' href='{_e(safe)}' target='_blank' rel='noopener'>"
                    f"<span class='label'>{_e(m.get('label') or f'Video {i}')}</span><p style='margin:4px 0 0'>{_e(m.get('caption'))}</p></a>")

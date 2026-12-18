@@ -61,6 +61,10 @@ def check_concept(c: dict) -> list:
                   f"{cid}: make the offer concrete (what they get, by when, at what price or risk)."))
     out.append(_r(len(c.get("variations", [])) >= 2, "Two or three planned variations of the same idea", "meta-ad-concepts: Output",
                   f"{cid}: list two or three variations (hooks, messengers, or visual treatments)."))
+    out.append(_r(str(c.get("hook", "")).strip() and str(c.get("hook_line", "")).strip(),
+                  "Hook type (a label from labels.json) and the opening line, in buyer words", "meta-ad-concepts: Output (WMA labels)",
+                  f"{cid}: set 'hook' to one of the hook labels and 'hook_line' to the first words said or shown. The report and scorecard match on it.",
+                  block=False))
     return out
 
 

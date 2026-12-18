@@ -436,7 +436,10 @@ def main(argv=None) -> int:
             hint = f" Write it first from templates/proposals/{cp}.json (Claude does this at the checkpoint), then run this again."
         elif missing.endswith("state.json") or "state.json" in missing:
             hint = " That folder isn't a run. Start one with: python -m engine init RUN --brand \"Name\""
-        print(f"Error: missing file {missing}.{hint}", file=sys.stderr)
+        if getattr(e, "filename", None):
+            print(f"Error: missing file {missing}.{hint}", file=sys.stderr)
+        else:  # our own message already says what's missing and what to do
+            print(f"Error: {missing}{hint}", file=sys.stderr)
         return 2
     except KeyError as e:
         print(f"Error: {str(e).strip(chr(39) + chr(34))}", file=sys.stderr)
