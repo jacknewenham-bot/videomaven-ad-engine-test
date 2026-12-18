@@ -66,14 +66,14 @@ echo
 if ! command -v claude >/dev/null 2>&1; then
   echo "  You need Claude Code to run it: https://claude.com/claude-code"
   echo "  Install it, then paste the same install line again. It will"
-  echo "  open straight into your run."
+  echo "  open straight into your WMA run."
 else
   echo "  Next, two steps:"
   echo
   echo "  1.  cd \"$DIR\" && claude"
   echo "  2.  Say:  run this"
   echo
-  echo "  Claude offers a two-minute example or starts your run: it asks"
+  echo "  Claude offers a two-minute example or starts your WMA run: it asks"
   echo "  for your brand and offer, opens your run as a web page, asks one"
   echo "  question at a time, and stops for you to decide."
 fi

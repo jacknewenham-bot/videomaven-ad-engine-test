@@ -35,7 +35,7 @@ def next_card(run: Run) -> str:
     done = sum(1 for st in statuses.values() if st in (DONE, APPROVED))
     total = sum(1 for st in statuses.values() if st != SKIPPED)
     if stage is None:
-        return "\n".join([RULE, "NEXT STEP", "", f"All {total} stages done.",
+        return "\n".join([RULE, "NEXT STEP", "", f"All {total} WMA stages done.",
                            f"Build the final plan: python -m engine export {run.folder}",
                            f"Then open {run.folder}/handoff.html for what to do next.", RULE])
     rejected = statuses.get(stage.id) == REJECTED
@@ -50,8 +50,8 @@ def next_card(run: Run) -> str:
     ]
     if stage.output:
         lines.append(f"You'll get:   {run.folder}/{stage.output}")
-    lines += ["", "In Claude Code, say \"next\" to continue, or say what to change.",
-              f"See the run: python -m engine serve {run.folder}   (opens the map in your browser)", RULE]
+    lines += ["", "In Claude Code, say \"next\" to continue your WMA run, or say what to change.",
+              f"See your WMA run: python -m engine serve {run.folder}   (opens the map in your browser)", RULE]
     return "\n".join(lines)
 
 
@@ -205,7 +205,7 @@ def build(run_folder) -> Path:
 
     body = f"""
 <section class="hero"><div class="wrap">
-  <div class="kicker" data-enter="1"><span class="pill teal">Ad engine run</span><span class="pill">{_e(maker)}</span><span class="pill mono">${cost:.2f} data spend</span></div>
+  <div class="kicker" data-enter="1"><span class="pill teal">WMA run</span><span class="pill">{_e(maker)}</span><span class="pill mono">${cost:.2f} data spend</span></div>
   <h1 data-enter="2">{_e(brand)}</h1>
   {next_html}{last_html}{findings_link}
 </div></section>

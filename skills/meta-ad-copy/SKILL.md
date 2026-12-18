@@ -119,4 +119,4 @@ For each static deliver: headline on image, sub-copy, visual direction, proof el
 
 ## Hard check
 
-In the ad engine repo, `python -m engine rules RUN` checks this skill's rules on every script and names the section each rule comes from. `done copy` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.
+In the WMA repo, `python -m engine rules RUN` checks this skill's rules on every script and names the section each rule comes from. `done copy` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.

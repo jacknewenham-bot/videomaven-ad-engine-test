@@ -104,7 +104,7 @@ End with: which concepts to test first and why (closest to buying, strongest pro
 
 ## Hard check
 
-In the ad engine repo, `python -m engine rules RUN` checks this skill's rules on every concept and names the section each rule comes from. `done concepts` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.
+In the WMA repo, `python -m engine rules RUN` checks this skill's rules on every concept and names the section each rule comes from. `done concepts` won't close the stage until every rule passes. Run it, fix each FAIL, and show the table.
 
 ## Style for anything written
 

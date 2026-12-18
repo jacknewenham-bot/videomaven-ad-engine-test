@@ -1,4 +1,6 @@
-# Ad engine
+# WMA
+
+WMA turns buyer research into one approved ad plan and a shot-for-shot VideoClaw brief, with you deciding at six checkpoints.
 
 Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude asks the questions, does the research, and stops for you to decide at every checkpoint. You see the whole run as a web page.
 
@@ -168,7 +170,7 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 
 | Skill | Use |
 | --- | --- |
-| `ad-engine` | Guides the whole run, step by step |
+| `ad-engine` | Guides the whole WMA run, step by step |
 | `social-listening` | Layer one: open listening on Reddit and Google, no ICP filter |
 | `customer-research` | Primary research: customer interviews and sales calls (won, lost, and stalled) |
 | `own-ads-audit` | Your own campaigns, videos, and performance |

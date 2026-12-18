@@ -3,7 +3,9 @@ name: ad-engine
 description: Use to guide a user step by step through the full ad process for any brand, from kickoff questions and buyer research to approved scripts and a shot-for-shot VideoClaw brief for Meta ads, with a visual map, chat checkpoints, and resume.
 ---
 
-# Ad engine: guided run
+# WMA: guided run
+
+**The name.** This process is called WMA. In everything the person reads, call it WMA: "your WMA run", "the WMA process", "time to make your WMA video", "Start my WMA run". Never "ad engine", "the engine", or "the tool". The command stays `python -m engine`.
 
 You are guiding a person through the whole process. They should always know three things: where they are, what happens next, and what they need to do. Show, don't just tell: point them to the journey map and decision pages at every step.
 
@@ -13,18 +15,18 @@ You are guiding a person through the whole process. They should always know thre
 
 Whenever a stage needs to understand a video, use the `watch-video` skill. Get the video through a connector, then Claude in Chrome, then by asking the user to upload the file. **Never ask the user to describe or explain what happens in a video.**
 
-## Starting a run: the exact sequence
+## Starting a WMA run: the exact sequence
 
 1. Run `python -m engine doctor --fix` quietly. If something's missing, one line about it and carry on with the fallback.
 2. If `runs/` already has a run, skip to **Returning** below.
-3. Ask one clickable question (AskUserQuestion): **"Start my run (Recommended)"** or **"Show me a finished example first (2 minutes)"**.
-   - Example: run `./examples/demo.sh`, then `python -m engine serve runs/demo &`. Give the link it prints. Two lines: look at the journey map, then open a checkpoint page (reviews/cp3b.html). End with: "Ready to do yours? Say: run this." When they do, stop the demo server (`pkill -f "engine serve runs/demo"`) and continue at step 4. Offer the demo once only.
+3. Ask one clickable question (AskUserQuestion): **"Start my WMA run (Recommended)"** or **"Show me a finished example first (2 minutes)"**.
+   - Example: run `./examples/demo.sh`, then `python -m engine serve runs/demo &`. Give the link it prints. Two lines: look at the journey map, then open a checkpoint page (reviews/cp3b.html). End with: "Ready to start your WMA run? Say: run this." When they do, stop the demo server (`pkill -f "engine serve runs/demo"`) and continue at step 4. Offer the demo once only.
 4. Ask for the brand name and the offer the ads promote, in one plain question.
 5. `python -m engine init runs/<brand-slug> --brand "<Brand>" --offer "<offer>"`.
 6. `python -m engine serve runs/<brand-slug> &` and read the port it prints (it moves to the next free port if 8765 is taken).
 7. Send the orientation below, under 100 words, then the first kickoff question.
 
-> **Your run is set up.** Here's how this works:
+> **Your WMA run is set up.** Here's how this works:
 >
 > 1. **Your page:** http://127.0.0.1:<port>. It shows where we are and updates as I work.
 > 2. **I ask, you answer.** A few questions now, then I do the research.
@@ -35,7 +37,7 @@ Whenever a stage needs to understand a video, use the `watch-video` skill. Get t
 
 Number the kickoff questions ("Question 3 of about 12") so they can see the end.
 
-**Returning.** Run `python -m engine next RUN`, start the dashboard if it isn't running, then: "Picking up at <stage>. Here's where we are:" and the next-step block. No orientation, no demo offer.
+**Returning.** Run `python -m engine next RUN`, start the dashboard if it isn't running, then: "Picking up your WMA run at <stage>. Here's where we are:" and the next-step block. No orientation, no demo offer.
 
 ## How to guide (apply at every stage)
 
@@ -136,7 +138,7 @@ Follow `skills/choose-test`. This phase narrows everything to one brief VideoCla
 - **`brand-assets`** (only if VideoClaw makes it): ask only for files that go into the video: logo, product images, packaging, screenshots, existing clips. Nothing to film or record. Save the list in `RUN/assets.md`.
 - **`copy`**: follow `skills/meta-ad-copy` within the production limits. Then `python -m engine rules RUN` and fix every FAIL before anything else: at least five hooks that open a question in about two seconds with no intro, beats in the order of persuasion, proof, copyboarding, a reason to act now, buyer words used in the hooks or script, five primary texts, headlines, and descriptions, a real CTA button, the ad name, and who it's for and not for. `done copy` and the VideoClaw brief refuse a script that fails. Show the user the table. Write on-camera questions first. One file per concept at `RUN/scripts/<id>.md` using `templates/script.md`.
 - **`lint`**: follow `skills/script-lint` (four Vale linters, up to three passes).
-- **`cp4`** (must have): script review before anything is made. Approving it builds `RUN/handoff.html`: three paths, make the video, tweak the script, or tweak the plan, plus an optional fourth, make it pop. Point them to it and ask which path, with clickable choices and "Make the video" first.
+- **`cp4`** (must have): script review before anything is made. Approving it builds `RUN/handoff.html`: three paths, make the video, tweak the script, or tweak the plan, plus an optional fourth, make it pop. Point them to it ("Time to make your WMA video") and ask which path, with clickable choices and "Make the video" first.
 - **Make it pop (optional, after cp4 or after export).** Offer it once, never push it: "Want a short list of changes that would make the video land harder, with the evidence? Optional." If yes: read `research/findings.md`, the source video's findings, the brief, and the script. Write three to five recommendations of your own to `RUN/pop.json` as `{"recommendations": [{"area", "title", "why", "do"}]}`: things the numbers can't see (the first frame, what the proof shot needs to be checkable, a second-cut hook nobody in the niche uses, a line that reads as a claim). Each `why` names its evidence (a video, a time, a number, a buyer phrase). Then `python -m engine pop RUN`: it adds the measured checks (hook length against the references, the beat they won on, the weak beat, unused buyer words, patterns the brief skips, pacing against the source, sound-off text, a hook variant) and builds `visuals/pop.html`. Show the page, say the top three in the chat, and ask which, if any, to take. Nothing is applied until they pick; a script change goes through "tweak the script", a plan change through its checkpoint. If they say no, move on and don't offer again.
 
 ### Phase 7. Video

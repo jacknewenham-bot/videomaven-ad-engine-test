@@ -266,8 +266,8 @@ def e(v) -> str:
     return html.escape(str(v if v is not None else ""), quote=True)
 
 
-DEMO_BANNER = ('<div class="demo-bar"><div class="wrap"><span><b>This is the example run</b>, a made-up coffee brand with every answer filled in. '
-               'Click around to see what you get.</span><span class="demo-cta">Ready to do yours? Open the folder in Claude Code and say <b>run this</b>.</span></div></div>')
+DEMO_BANNER = ('<div class="demo-bar"><div class="wrap"><span><b>This is the WMA example run</b>, a made-up coffee brand with every answer filled in. '
+               'Click around to see what you get.</span><span class="demo-cta">Ready for your own WMA run? Open the folder in Claude Code and say <b>run this</b>.</span></div></div>')
 DEMO_CSS = """
 .demo-bar{background:var(--mint);color:var(--ink);border-bottom:1px solid var(--ink);font-size:var(--t-small)}
 .demo-bar .wrap{display:flex;justify-content:space-between;gap:var(--s4);align-items:center;min-height:44px;padding-top:6px;padding-bottom:6px;flex-wrap:wrap}

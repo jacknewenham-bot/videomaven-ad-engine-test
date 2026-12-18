@@ -1,4 +1,4 @@
-"""Command line for an ad engine run. Use: python -m engine <command> ..."""
+"""Command line for a WMA run. Use: python -m engine <command> ..."""
 
 import argparse
 import json
@@ -49,7 +49,7 @@ def _write_or_print(md: str, out: str) -> None:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="engine", description="Ad engine: research, checkpoints, concepts, scripts, and first cuts.")
+    p = argparse.ArgumentParser(prog="engine", description="WMA: research, checkpoints, concepts, scripts, and first cuts.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("doctor", help="Check your setup and say what's missing"); s.add_argument("--fix", action="store_true", help="Repair the skill links under .claude/skills")

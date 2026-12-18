@@ -32,7 +32,7 @@ def render(folder: Path, run: Run) -> str:
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
 
     ready = cp4.get("status") == APPROVED and brief.exists()
-    headline = (f"{concept} is approved and briefed. Pick what happens next." if ready
+    headline = (f"{concept} is approved and briefed. Your WMA plan is done. Pick what happens next." if ready
                 else "The brief isn't approved yet. Finish checkpoint 4 first, then come back here.")
 
     make_card = f"""
@@ -85,7 +85,7 @@ def render(folder: Path, run: Run) -> str:
     body = f"""
 <section class="hero"><div class="wrap">
   <div class="kicker" data-enter="1"><span class="pill teal">Hand-off</span><span class="pill">{_e({'videoclaw': 'VideoClaw makes the video', 'film': 'You film the video', 'both': 'VideoClaw and your filming'}[maker])}</span></div>
-  <h1 data-enter="2">{_e(brand)}: what to do next</h1>
+  <h1 data-enter="2">{_e(brand)}: time to make your WMA video</h1>
   <p class="lead" data-enter="3">{_e(headline)}</p>
 </div></section>
 <section><div class="wrap"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{make_card}{script_card}{plan_card}{pop_card}</div></div></section>

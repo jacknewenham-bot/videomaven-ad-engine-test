@@ -1,4 +1,4 @@
-"""The ordered stages of an ad engine run, with what each one asks of the user.
+"""The ordered stages of a WMA run, with what each one asks of the user.
 
 kind: "step" (the system does work), "input" (the user supplies something),
 or "checkpoint" (a person approves before anything after it can start).

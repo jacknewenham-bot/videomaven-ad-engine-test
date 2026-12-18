@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proposed ad process</title>
+<title>WMA: the proposed ad process</title>
 <meta name="claude:search" content="A clickable flow diagram comparing an original ad research process with a proposed one. Two lanes of steps connected by arrows, grouped by stage, where each step opens to explain what it is, why it was added, and how it works. Also shows an organic content flow and the sources behind two Meta ads skills. Similar to a process map or workflow chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 </style>
 <header class="top">
 <div>
-<h1>Research first, people at every gate, real voices on camera</h1>
+<h1>WMA: research first, people at every gate, real voices on camera</h1>
 <p class="lede"><strong>What went wrong:</strong> the first ads sounded AI, missed the real business context, flowed awkwardly, and didn't hold attention.</p>
 <p class="lede"><strong>The fix:</strong> start from real customers and ad data, build concepts and scripts with proven Meta methods, check every line for AI tells, remake one proven video shot for shot, and have a person approve each key step. Click any step for details.</p>
 <div class="key"><span class="t">Original or kept</span><span class="t n">New or changed</span><span class="t k">Meta skill</span><span class="t v">Vale linter</span><span class="t h">Human input or checkpoint</span></div>
@@ -225,7 +225,7 @@ h2{font-size:clamp(24px,3vw,32px);margin-top:56px}
 </section>
 <section aria-label="What a checkpoint looks like">
 <h2>Every checkpoint gets a decision page</h2>
-<p class="lede">Your run opens as a local web page (one command: <code>python -m engine serve</code>). Each checkpoint is a page in four parts: what to weigh, our recommendation, the options as clickable cards with the evidence one click away, and the pick. Press Approve and it's recorded. Claude also asks in the chat with clickable choices, so you can answer there instead. Once the script is approved, a hand-off page gives three paths: make the video, tweak the script, or tweak the plan. A fourth is optional: make it pop, a short list of changes the research argues for, each with its evidence, measured against the videos watched. Example below uses a fictional coffee brand.</p>
+<p class="lede">Your WMA run opens as a local web page (one command: <code>python -m engine serve</code>). Each checkpoint is a page in four parts: what to weigh, our recommendation, the options as clickable cards with the evidence one click away, and the pick. Press Approve and it's recorded. Claude also asks in the chat with clickable choices, so you can answer there instead. Once the script is approved, a hand-off page gives three paths: make the video, tweak the script, or tweak the plan. A fourth is optional: make it pop, a short list of changes the research argues for, each with its evidence, measured against the videos watched. Example below uses a fictional coffee brand.</p>
 <div class="dp">
 <p class="q">Which one concept should VideoClaw make first?</p>
 <div class="bar"><span>C1 · Beans roasted yesterday</span><i class="r" style="width:100%"></i><span>73.6</span></div>
@@ -303,7 +303,7 @@ r2k:["Change","Search volume filtered through the ICP's own words, not ours.","W
 r2r:["Layer 2","Targeted searches where each known ICP talks, once checkpoint 1 has set the ICPs.","Why","Layer 1 already looked broadly. This layer adds depth: their questions and objections, word for word."],
 r2a:["Change","Search the Ad Library broadly by keyword. Gemini sorts each ad by whether it fits the ICP and niche, and only matches are kept. Named competitors are one input, not the only one.","Why","Named competitors only was too narrow.","How","Keyword and advertiser searches in the Meta Ad Library and Atria. Gemini labels each ad fit or no fit, with a reason. The reviewer checks the matches at checkpoint 2."],
 r2o:["Kept","Sandcastles outliers.","Added","Creators the team picks, including outside the niche."],
-r2v:["Change","AI labels each clip. The reviewer spot-checks a random sample instead of checking every label.","Status","In progress. Labeling needs work before you scale: below 90% accuracy on the sample, fix the labeling and re-check.","How","The engine picks the random sample and scores the reviewer's answers."],
+r2v:["Change","AI labels each clip. The reviewer spot-checks a random sample instead of checking every label.","Status","In progress. Labeling needs work before you scale: below 90% accuracy on the sample, fix the labeling and re-check.","How","WMA picks the random sample and scores the reviewer's answers."],
 cp2:["Reviewer does","Flags the references worth learning from, spot-checks a random sample of labels, ranks complaints.","Why","Checking every label doesn't scale. A sample shows whether the labels can be trusted.","Time","20 to 30 minutes."],
 l3:["What","Scores every combination, picks angles.","Run 1","1,200 combinations to four picks, then straight to scripts."],
 r3:["Weights","Buyer evidence up to 50 points (10 per interview or call that raised it, up to five). Complaint match 25. Search demand up to 25, but only if at least two buyers raised it.","Then","Multiplied by value, confidence, and awareness, and lowered for angles already run.","Status","In progress: draft numbers until tuned on results."],

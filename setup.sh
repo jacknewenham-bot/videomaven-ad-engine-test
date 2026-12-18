@@ -52,6 +52,6 @@ echo "6. Skills and setup check"
 $PY -m engine doctor --fix
 
 echo
-echo "Next: open this folder in Claude Code and say:  run this"
+echo "Next: open this folder in Claude Code and say:  run this   (starts your WMA run)"
 echo "Claude asks for your brand and offer, then guides you through every step."
 echo "(Just looking? ./examples/demo.sh shows a finished example. It asks nothing.)"
