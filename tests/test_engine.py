@@ -5,7 +5,9 @@ import re
 import math
 import os
 import subprocess
+import shutil
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -894,7 +896,38 @@ def test_opportunity_matrix_shows_cells_scores_and_working(tmp_path):
     assert d["cells"][("Office manager", "problem")]["angles"][0]["untapped"]
     assert len(d["grids"]) == 3 and d["grids"][0]["cells"][("Founder-led demo", "Object to lens")]["proven"]
     page = matrix.page(folder).read_text(encoding="utf-8")
-    assert "How every cell is scored" in page and "scoring.html#angle-A1" in page and "No angle yet" in page
+    assert "How every score is worked out" in page and "scoring.html#angle-A1" in page and "No angle yet" in page
+    # the strongest cell is selected on load, and every cell's detail is in the HTML, so it reads with scripts off
+    assert page.count("class='detail'") == page.count("class='cell'") and "aria-pressed='true'" in page
+    assert "73.6" in page and "x 1.5" in page and "Ranked 1 of 7" in page and "fonts.googleapis" not in page
     concept = json.loads((SAMPLE / "concepts.json").read_text(encoding="utf-8"))[0]
     why = matrix.why_html(folder, concept)
     assert "Ranked <b>1 of 7</b>" in why and "110.4" in why and "matrix.html" in why
+
+
+def test_concept_pick_page_lists_ranked_concepts_and_wires_approve(tmp_path):
+    from engine import review_page
+    folder = _sample_run(tmp_path)
+    (folder / "proposals").mkdir(exist_ok=True)
+    shutil.copy(SAMPLE / "proposals" / "cp3.json", folder / "proposals" / "cp3.json")
+    page = review_page.build(folder, "cp3").read_text(encoding="utf-8")
+    assert "Pick one concept to test" in page and "Approve C1" in page and "/api/decide" in page
+    assert "Weakest point" in page and "The angle behind it" in page and "See it in the matrix" in page
+    # one panel per concept, recommended one shown first, no orange risk boxes
+    assert page.count("class='cpanel'") == page.count("class='cpbtn'") >= 3
+    assert "data-c='C1' aria-pressed='true'" in page and "class='risk'" not in page
+
+
+def test_dashboard_ignores_a_server_for_another_run(tmp_path, monkeypatch):
+    from engine import dashboard, serve
+    a, b = _sample_run(tmp_path / "a"), _sample_run(tmp_path / "b")
+    srv = serve.make_server(a, 0)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        dashboard.record(a, port)
+        dashboard.record(b, port)  # a stale port that now belongs to run a
+        assert dashboard.running(a) and not dashboard.running(b)
+    finally:
+        srv.shutdown()

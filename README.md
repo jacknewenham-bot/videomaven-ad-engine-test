@@ -1,6 +1,6 @@
 # WMA
 
-WMA turns buyer research into one approved ad plan and a shot-for-shot VideoClaw brief, with you deciding at six checkpoints.
+WMA turns buyer research into one approved ad plan and a shot-for-shot VideoClaw brief, with you deciding at seven checkpoints.
 
 Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude asks the questions, does the research, and stops for you to decide at every checkpoint. You see the whole run as a web page.
 
@@ -14,7 +14,7 @@ Paste this in Terminal:
 curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash
 ```
 
-It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, links the skills, and opens Claude Code in the folder. Claude offers you a two-minute look at a finished example or, the recommended choice, to start your run. It then asks for your brand and the offer, opens your run as a web page (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops six times for you to decide.
+It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, links the skills, and opens Claude Code in the folder. Claude offers you a two-minute look at a finished example or, the recommended choice, to start your run. It then asks for your brand and the offer, opens your run as a web page (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops at seven checkpoints for you to decide, each on its own page you click through.
 
 Already know the brand? Add it and skip that question:
 
@@ -53,7 +53,7 @@ If Claude Code doesn't see the skills (it happens when a clone drops symlinks, m
 
 Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
 
-The run's pages follow videomaven.com's branding (paper, ink, mint, Figtree, a squared all-caps display face) in one system dealt with the `design-taste-frontend` skill (tasteskill). It's baked into `engine/theme.py`; install the skill itself only if you want to restyle: `./setup.sh --design`. Figtree ships in the repo under its OFL license; the site's licensed display face is replaced by Bruno Ace from Google Fonts, with a system fallback offline.
+The run's pages follow videomaven.com's branding (paper, ink, mint, Figtree, a squared all-caps display face) in one system dealt with the `design-taste-frontend` skill (tasteskill). It's baked into `engine/theme.py`; install the skill itself only if you want to restyle: `./setup.sh --design`. Figtree and Bruno Ace (standing in for the site's licensed display face) ship in the repo under their OFL licenses and are embedded in every page, so the pages look the same offline.
 
 ## The flow
 

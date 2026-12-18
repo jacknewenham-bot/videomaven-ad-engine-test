@@ -34,11 +34,12 @@ def _show_visual(folder, stage_id) -> None:
         print(f"No visual yet. Write {Path(folder) / 'visuals' / (stage_id + '.json')}, then: python -m engine visual {folder} {stage_id}")
 
 
-def _after_change(folder) -> None:
-    """Rebuild the journey map and print what's next."""
+def _after_change(folder, page: str = "journey.html", open_page: bool = False) -> None:
+    """Rebuild the journey map, keep the page up, and print what's next with the page's link."""
     journey.build(folder)
     print("\n")
-    print(journey.next_card(Run(folder)))
+    url = dashboard.ensure(folder, page, open_page=open_page, say=False)
+    print(journey.next_card(Run(folder), url))
     _open_comments(folder)
 
 
@@ -135,14 +136,16 @@ def main(argv=None) -> int:
             print()
             print("What to do now")
             print("  Claude asks the questions and does the work. You answer, and you decide at each checkpoint.")
-            print("  Your WMA run is open in your browser: the map, every stage's page, and each decision.")
-            _after_change(a.folder)
-            dashboard.ensure(a.folder, "journey.html", open_page=True)
+            print("  Your WMA page shows the map, every stage's page, and each decision. Keep it open; it updates by itself.")
+            print()
+            _after_change(a.folder, "journey.html", open_page=True)
+            if dashboard.running(a.folder):
+                print("Check you can see your WMA page. If you can't, click the link or copy it into your browser.")
         elif a.cmd == "next":
             journey.build(a.folder)
-            print(journey.next_card(Run(a.folder)))
+            url = dashboard.ensure(a.folder, "journey.html", say=False)
+            print(journey.next_card(Run(a.folder), url))
             _open_comments(a.folder)
-            dashboard.ensure(a.folder, "journey.html")
         elif a.cmd == "status":
             run = Run(a.folder)
             phase = None
@@ -194,9 +197,8 @@ def main(argv=None) -> int:
             if a.stage in ("listening", "primary-research", "ads-audit", "competitors", "reviews", "own-reviews", "plan", "evidence", "rank"):
                 print(f"Research activity: {activity.page(a.folder)}")
             _show_visual(a.folder, a.stage)
-            _after_change(a.folder)
             page = f"visuals/{a.stage}.html" if (Path(a.folder) / "visuals" / f"{a.stage}.html").exists() else "journey.html"
-            dashboard.ensure(a.folder, page)
+            _after_change(a.folder, page)
         elif a.cmd == "review":
             out = review_page.build(a.folder, a.checkpoint)
             journey.build(a.folder)
@@ -224,6 +226,8 @@ def main(argv=None) -> int:
                 {"checkpoint": a.checkpoint, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n", encoding="utf-8")
             print(f"{a.checkpoint}: {'approved' if approve else 'sent back'}" + (f" · picks: {', '.join(picks)}" if picks else ""))
             _show_visual(a.folder, a.checkpoint)
+            if (Path(a.folder) / "proposals" / f"{a.checkpoint}.json").exists():
+                review_page.build(a.folder, a.checkpoint)  # the open decision page shows the decision
             if a.checkpoint == "cp4" and approve:
                 print(f"What to do next: {handoff.build(a.folder)}")
             _after_change(a.folder)

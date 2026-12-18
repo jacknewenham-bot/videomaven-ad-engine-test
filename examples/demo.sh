@@ -150,6 +150,6 @@ $E pop "$RUN"
 $E export "$RUN"
 echo
 echo "=================================================================="
-echo "  Demo finished. To look around: python3 -m engine serve $RUN"
+echo "  Demo finished. To look around: python3 -m engine open $RUN"
 echo "  To start YOUR brand: open this folder in Claude Code and say: run this"
 echo "=================================================================="

@@ -225,6 +225,9 @@ def build(run_folder, checkpoint_id: str) -> Path:
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{checkpoint_id}.html"
     from . import media
+    if checkpoint_id == "cp3" and proposal.get("options"):
+        out.write_text(build_cp3(folder, proposal, run._load().get("brand", ""), run.is_demo()), encoding="utf-8")
+        return out
     cards = {}
     if checkpoint_id == "cp3" and (folder / "concepts.json").exists():
         from . import scorecard
@@ -246,3 +249,178 @@ def build(run_folder, checkpoint_id: str) -> Path:
                             f"<span>Weakest: {theme.e(weak[0])} ({theme.e(weak[1][1])})</span></p>") + o["_player"]
     out.write_text(render(proposal, run._load().get("brand", ""), progress, run.is_demo()), encoding="utf-8")
     return out
+
+
+# The concept pick (checkpoint 3): a ranked list on the left, the selected concept on the right.
+FIELD_ORDER = [("avatar", "Avatar"), ("desire", "Desire"), ("awareness", "Awareness"), ("format", "Format"), ("messenger", "Messenger"), ("proof", "Proof")]
+
+CP3_CSS = """
+.cplead{display:flex;flex-direction:column;gap:16px}
+.cplead h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(27px,3.6vw,46px);line-height:1.1;letter-spacing:-.02em;text-transform:uppercase}
+.cplead p{margin:0;max-width:38em;font-size:19px;line-height:1.5;text-wrap:pretty}
+.cpsplit{margin-top:32px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px 40px}
+.cplist{flex:1 1 330px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cpbtn{display:flex;align-items:center;gap:18px;width:100%;min-height:84px;box-sizing:border-box;padding:14px 18px;border:0;border-radius:20px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cpbtn:hover{background:rgba(20,21,26,.05)}
+.cpbtn[aria-pressed=true]{background:var(--mint)}
+.cpbtn .s{flex:none;min-width:40px;font-size:28px;line-height:1;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cpbtn .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cpbtn .t{font-size:18px;line-height:1.3;font-weight:600}
+.cpbtn .u{font-size:15px;color:var(--muted)}
+.cplist .note{margin:10px 18px 0;font-size:15px;color:var(--muted)}
+.cpwrap{flex:1.25 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.cpanel{box-sizing:border-box;padding:28px;border-radius:24px;background:var(--mint);display:flex;flex-direction:column;gap:20px}
+.js .cpanel[data-off]{display:none}
+.cpanel .hd{display:flex;flex-direction:column;gap:8px}
+.cpanel .hd>span{font-size:15px}
+.cpanel h2{margin:0;font-family:var(--font);font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.02em;text-transform:none;text-wrap:balance}
+.cpanel .hd p{margin:0;font-size:17px}
+.approve{align-self:stretch;min-height:56px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.approve:hover{background:#2a2c33}
+.done-msg{margin:0;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid var(--ink);font-size:17px;font-weight:600}
+.cpanel .watch{margin:0;font-size:16px}
+.cpanel .watch strong{font-weight:600}
+.cpanel summary{min-height:52px}
+.cpanel .ev{padding-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.cpanel .ev p{margin:0;font-size:16px}
+.cpanel .ev .player{margin:6px 0}
+.cpanel .ev video{max-height:320px;border-radius:14px}
+.cpanel .ang{padding-bottom:10px}
+.cpanel .ang p{margin:0 0 8px;font-size:16px}
+.cpanel .ang a{display:inline-block;margin-top:8px;font-size:16px;text-underline-offset:4px}
+.cpanel .err{font-size:15px;font-weight:600;margin:0}
+.cpanel textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;font-size:16px;border:1px solid rgba(20,21,26,.2);border-radius:14px;padding:10px 12px;background:var(--paper);color:var(--ink)}
+.cpanel .why-in{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.cpanel .why-in label{font-size:15px;color:var(--muted)}
+.cpanel .send{align-self:flex-start;min-height:44px;border:1px solid var(--ink);background:transparent;border-radius:999px;padding:8px 18px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.cpanel pre{white-space:pre-wrap;margin:0;font-size:15px;background:var(--paper);border-radius:14px;padding:12px}
+"""
+
+CP3_JS = """
+(function(){document.documentElement.classList.add('js');
+var bs=[].slice.call(document.querySelectorAll('.cpbtn')),ps=[].slice.call(document.querySelectorAll('.cpanel'));
+function show(id){bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===id?'true':'false')});
+ ps.forEach(function(p){if(p.dataset.c===id)p.removeAttribute('data-off');else p.setAttribute('data-off','')});}
+bs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.c);
+ if(innerWidth<760){var p=document.querySelector('.cpanel[data-c="'+b.dataset.c+'"]');if(p)p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}})});
+var on=bs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0]||bs[0];if(on)show(on.dataset.c);
+function decide(p,approve){var id=p.dataset.c,box=p.querySelector('textarea'),err=p.querySelector('.err');
+ var notes=(box&&box.value.trim())||(approve?p.dataset.why:'');
+ if(!notes){err.textContent='Add a one-line reason so the next run learns from it.';if(box){box.closest('details').open=true;box.focus();}return;}
+ var d={checkpoint:'cp3',approve:approve,picks:approve?[id]:[],reviewer:'reviewer',notes:notes};
+ var line=(approve?'Approve cp3: '+id:'Send back cp3')+'. Reason: '+notes;
+ function local(){err.innerHTML='';var pre=document.createElement('pre');pre.textContent=line;
+  err.textContent='Paste this line in the chat with Claude:';err.after(pre);}
+ if(!window.__ENGINE_API){local();return;}
+ err.textContent='Recording…';
+ fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){return [r,j]})}).then(function(x){
+  var r=x[0],j=x[1];if(!r.ok){err.textContent=j.error||'Could not record it. Tell Claude in the chat instead.';return;}
+  ps.forEach(function(q){var a=q.querySelector('.approve');if(a){var m=document.createElement('p');m.className='done-msg';
+   m.textContent=approve?'You approved '+id:'You sent it back';a.replaceWith(m);}});
+  err.textContent=(j.next?'Next: '+j.next+'. Go back to the chat with Claude and say next.':'Go back to the chat with Claude.');})
+ .catch(local);}
+ps.forEach(function(p){var a=p.querySelector('.approve');if(a)a.addEventListener('click',function(){decide(p,true)});
+ var s=p.querySelector('.send');if(s)s.addEventListener('click',function(){decide(p,false)});});})();
+"""
+
+
+def _maker(folder: Path) -> str:
+    from . import rules
+    m = rules.maker_of(folder)
+    return "VideoClaw makes" if m == "videoclaw" else "You make"
+
+
+def _plus() -> str:
+    from .matrix import PLUS
+    return PLUS
+
+
+def build_cp3(folder: Path, proposal: dict, brand: str, demo: bool) -> str:
+    from . import matrix as mx, media, scoring, scorecard
+    from .run import Run
+    st = (Run(folder)._load()["stages"].get("cp3") or {})
+    decided = st.get("status") in ("approved", "rejected")
+    picked = (st.get("picks") or [None])[0]
+    try:
+        cards = {c["id"]: c for c in scorecard.evaluate(folder)}
+    except Exception:
+        cards = {}
+    concepts = {c.get("id"): c for c in _concepts_of(folder)}
+    opts = []
+    for o in proposal.get("options", []):
+        cid = o.get("id")
+        c = cards.get(cid)
+        score = c["total"] if c else o.get("score")
+        verdict = (c["verdict"] if c else "") or ""
+        weak = ""
+        if c:
+            k, v = min(c["rows"].items(), key=lambda kv: kv[1][0])
+            if v[0] < 4:
+                weak = v[1][:1].upper() + v[1][1:]
+        opts.append({"o": o, "id": cid, "score": score, "verdict": verdict, "weak": weak, "concept": concepts.get(cid)})
+    opts.sort(key=lambda x: -(float(x["score"]) if x["score"] not in (None, "") else -1))
+    rec = next((x for x in opts if x["o"].get("recommended")), opts[0] if opts else None)
+    sel = picked if decided and picked else (rec["id"] if rec else None)
+    lst, panels = [], []
+    plus = _plus()
+    for x in opts:
+        o, cid = x["o"], x["id"]
+        sub = cid + (", " + x["verdict"][:1].lower() + x["verdict"][1:] if x["verdict"] else "")
+        sc = f"{round(float(x['score']))}" if x["score"] not in (None, "") else ""
+        lst.append(f"<button type='button' class='cpbtn' data-c='{_e(cid)}' aria-pressed='{'true' if cid == sel else 'false'}'>"
+                   f"<span class='s'>{_e(sc)}</span><span class='b'><span class='t'>{_e(o.get('title'))}</span><span class='u'>{_e(sub)}</span></span></button>")
+        f = o.get("fields", {})
+        rows = []
+        for k, label in FIELD_ORDER:
+            v = f.get(k) or (x["concept"] or {}).get(k)
+            if v:
+                if k == "awareness":
+                    v = mx.STAGE_LABEL.get(str(v).lower(), v)
+                rows.append((label, str(v)))
+        watch = []
+        if x["weak"]:
+            watch.append(("Weakest point", x["weak"]))
+        if o.get("risks"):
+            watch.append(("Risk", o["risks"]))
+        ev = "".join(f"<p>{_e(t)}</p>" for t in o.get("evidence", []))
+        ev += media.players_for_sources(folder, o.get("sources"), "reviews", str(o.get("watch", "")))
+        ev += "".join(f"<p><a href='{_e(s)}' target='_blank' rel='noopener'>Original video {i}</a></p>"
+                      for i, s in enumerate([s for s in o.get("sources") or [] if str(s).startswith(("http://", "https://"))], 1))
+        ang = ""
+        hit = mx.angle_for(folder, x["concept"]) if x["concept"] else None
+        if hit:
+            r, rank, total, exact = hit
+            near = "" if exact else " The closest angle for this buyer group."
+            ang = (f"<details><summary>The angle behind it{plus}</summary><div class='ang'><p>{_e(r['angle'])}. Ranked {rank} of {total}, score {r['score']:g}.{_e(near)}</p>"
+                   f"{mx.rows_html(mx.working(r), 'wk')}<a href='../visuals/matrix.html'>See it in the matrix</a> &middot; <a href='../visuals/scorecard.html'>Concept scorecard</a></div></details>")
+        if decided:
+            act = f"<p class='done-msg'>{'You approved ' + _e(picked) if st.get('status') == 'approved' else 'You sent it back'}</p>"
+            reason = ""
+        else:
+            act = f"<button type='button' class='approve'>Approve {_e(cid)}</button>"
+            reason = (f"<details><summary>Add your reason, or send it back{plus}</summary><div class='why-in'>"
+                      f"<label for='r-{_e(cid)}'>One line on why. Leave it empty to use the reason above.</label>"
+                      f"<textarea id='r-{_e(cid)}'></textarea><button type='button' class='send'>Send it back</button></div></details>")
+        panels.append(
+            f"<section class='cpanel' data-c='{_e(cid)}' data-why='{_e(o.get('why') or ('Picked ' + str(cid)))}'{'' if cid == sel else ' data-off'} "
+            f"data-comment='concept:{_e(cid)}' data-comment-label='Concept {_e(cid)}'>"
+            f"<div class='hd'><span>Concept {_e(cid)}</span><h2>{_e(o.get('title'))}</h2><p>{_e(o.get('why'))}</p></div>{act}<p class='err' aria-live='polite'></p>"
+            f"<div>{mx.rows_html(rows)}</div>"
+            + "".join(f"<p class='watch'><strong>{_e(a)}:</strong> {_e(b)}</p>" for a, b in watch)
+            + f"<div>{f'<details><summary>Evidence{plus}</summary><div class=ev>{ev}</div></details>' if ev else ''}{ang}{reason}</div></section>")
+    lead = f"{_maker(folder)} one concept first."
+    if rec:
+        why = (rec["o"].get("why") or "").strip()
+        lead += f" We recommend {rec['id']}" + (f": {why[:1].lower() + why[1:] if why[1:2].islower() else why}" if why else ".")
+    if decided:
+        nxt = Run(folder).next_stage()
+        tail = " Go back to the chat with Claude and say next." if nxt and nxt.id in ("references", "cp3b") else ""
+        lead = f"You picked {picked}.{tail}" if st.get("status") == "approved" else "You sent this back. Claude will rework the concepts."
+    note = ("<p class='note'>Scores are out of 100 and show how ready each concept is. <a href='../visuals/scorecard.html'>How they're scored</a></p>" if cards else
+            "<p class='note'>These scores come from the angle ranking. The concept scorecard, out of 100, replaces them once Claude runs it.</p>")
+    body = (f"<div class='cplead'><h1>Pick one concept to test</h1><p>{_e(lead)}</p></div>"
+            f"<div class='cpsplit'><div class='cplist' role='group' aria-label='Concepts'>{''.join(lst)}{note}</div>"
+            f"<div class='cpwrap' aria-live='polite' aria-label='Selected concept'>{''.join(panels)}</div></div>")
+    from . import matrix as mx2
+    return theme.page(f"{brand}: pick one concept", body, brand=brand, crumb="Choose what to test", home="../journey.html", demo=demo,
+                      extra_css=media.CSS + mx2.CLEAN_CSS + CP3_CSS, script=CP3_JS)

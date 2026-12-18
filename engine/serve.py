@@ -101,7 +101,7 @@ def make_handler(folder: Path):
         def do_GET(self):
             path = unquote(urlparse(self.path).path)
             if path == "/api/version":
-                return self._send(200, json.dumps({"version": _version(folder)}).encode(), "application/json")
+                return self._send(200, json.dumps({"version": _version(folder), "run": str(folder.resolve())}).encode(), "application/json")
             if path == "/api/state":
                 run = Run(folder)
                 data = {"brand": run._load().get("brand"), "next": (run.next_stage().id if run.next_stage() else None),
@@ -167,6 +167,9 @@ def make_handler(folder: Path):
                 (folder / "decisions" / f"{cp}.json").write_text(json.dumps(
                     {"checkpoint": cp, "reviewer": reviewer, "approve": approve, "picks": picks, "notes": notes}, indent=2) + "\n", encoding="utf-8")
                 visual.build(folder, cp)
+                if (folder / "proposals" / f"{cp}.json").exists():
+                    from . import review_page
+                    review_page.build(folder, cp)
                 if cp == "cp4" and approve:
                     handoff.build(folder)
                 journey.build(folder)

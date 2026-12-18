@@ -35,7 +35,7 @@ def spend(folder: Path) -> float:
 RULE = "-" * 48
 
 
-def next_card(run: Run) -> str:
+def next_card(run: Run, url: str = None) -> str:
     """The next-step block. Always set apart from the stage's results by a divider."""
     stage = run.next_stage()
     statuses = dict((s.id, st) for s, st in run.status())
@@ -53,12 +53,12 @@ def next_card(run: Run) -> str:
         f"{stage.name}" + ("  (sent back, redo it)" if rejected else ""),
         "",
         f"What happens: {stage.what}",
-        f"What you do:  {stage.you_do}" if stage.you_do else "What you do:  nothing. Claude handles this one.",
+        f"What you do:  {stage.you_do}" if stage.you_do else "What you do:  Nothing. Claude handles this one.",
     ]
     if stage.output:
         lines.append(f"You'll get:   {run.folder}/{stage.output}")
     lines += ["", "In Claude Code, say \"next\" to continue your WMA run, or say what to change.",
-              f"See your WMA run: python -m engine serve {run.folder}   (opens the map in your browser)", RULE]
+              (f"Your WMA page: {url}" if url else f"Open your WMA page: python -m engine open {run.folder}"), RULE]
     return "\n".join(lines)
 
 
@@ -107,6 +107,19 @@ def _href(folder: Path, stage, status: str):
     return f"visuals/{stage.id}.html" if visual.exists() else None
 
 
+SUBTITLE = {"listening": ("Open social listening", "No buyer profile assumed"), "brand-assets": ("Share brand assets", "For VideoClaw")}
+
+
+def _split(stage):
+    """A step's name and its short subtitle: 'Own ads audit: your campaigns' -> ('Own ads audit', 'Your campaigns')."""
+    if stage.id in SUBTITLE:
+        return SUBTITLE[stage.id]
+    if ": " in stage.name:
+        t, sub = stage.name.split(": ", 1)
+        return t, sub[:1].upper() + sub[1:]
+    return stage.name, ""
+
+
 def _cp_id(stage_id: str) -> str:
     return stage_id[2:] if stage_id.startswith("cp") else stage_id
 
@@ -151,10 +164,13 @@ def run_data(run: Run) -> dict:
                     g.update({"picks": list(d.get("picks") or []), "why": d.get("notes", ""), "who": d.get("reviewer", "")})
                 gates.append(g)
             else:
-                step = {"title": s.name, "who": _who(s), "state": state_, "href": _href(folder, s, statuses[s.id])}
+                title, sub = _split(s)
+                step = {"title": title, "who": _who(s), "state": state_, "href": _href(folder, s, statuses[s.id])}
+                if sub:
+                    step["detail"] = sub
                 if state_ == "skipped":
                     step = {"title": s.name, "state": "skipped"}
-                elif s.you_do and state_ != "done":
+                elif s.you_do and state_ == "now":
                     step["detail"] = s.you_do
                 steps.append(step)
         p = {"id": phase_id(ph), "name": phase_name(ph), "steps": steps, "checkpoints": gates}
@@ -199,6 +215,12 @@ def run_data(run: Run) -> dict:
             if p["id"] == "research":
                 p["searched"] = {"items": found, "searches": n_search}
     data = {"name": state.get("brand", ""), "status": status, "action": action, "phases": phases}
+    pages = {"research": [("visuals/research.html", "What Claude searched"), ("visuals/videos.html", "Every video"), ("visuals/report.html", "Research report")],
+             "strategy": [("visuals/matrix.html", "Opportunity matrix"), ("visuals/scoring.html", "How angles were ranked")],
+             "concepts": [("visuals/scorecard.html", "Concept scorecard")],
+             "choose-what-to-test": [("visuals/matrix.html", "Opportunity matrix"), ("visuals/scorecard.html", "Concept scorecard")]}
+    for p in phases:
+        p["pages"] = [(h, t) for h, t in pages.get(p["id"], []) if (folder / h).exists()]
     if (folder / "visuals" / "findings.html").exists():
         data["findings_href"] = "visuals/findings.html"
     if (folder / "visuals" / "videos.html").exists():
@@ -282,6 +304,12 @@ def _mini_css() -> str:
     return MINI_CSS
 
 
+def pages_html(p) -> str:
+    if not p.get("pages"):
+        return ""
+    return '<p class="pages">' + "".join(f'<a href="{_e(h)}">{_e(t)}</a>' for h, t in p["pages"]) + "</p>"
+
+
 def searched_html(p) -> str:
     s = p.get("searched")
     if not s:
@@ -311,7 +339,7 @@ def videos_html(p) -> str:
 VIDEO_CSS = """
 .phase, .panel { min-width: 0; }
 .videos, .vgroup, .vrow { min-width: 0; max-width: 100%; }
-.videos { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; display: grid; gap: 28px; }
+.videos { margin-top: 0; border-top: 1px solid var(--line); padding-top: 24px; display: grid; gap: 28px; }
 .vgroup h2 { font-family: var(--body); font-size: 15px; font-weight: 600; margin: 0 0 12px; letter-spacing: 0; text-transform: none; }
 .vgroup h2 span { color: var(--muted); font-weight: 400; margin-left: 4px; }
 .vrow { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
@@ -320,21 +348,23 @@ VIDEO_CSS = """
 .vcard .player { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #000; }
 .vcard video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: cover; background: #000; }
 .vcard img { display: block; width: 100%; background: #fff; }
-.vcard figcaption { padding: 8px 10px; font-size: 12px; line-height: 1.35; color: var(--muted); background: var(--paper, #f1ede1); }
+.vcard figcaption { padding: 8px 10px; font-size: 14px; line-height: 1.35; color: var(--muted); background: var(--paper, #f1ede1); }
 .vcard figcaption a { color: inherit; }
-.vmeta { margin: 6px 2px 0; font-size: 12px; color: var(--muted); }
-.vall { margin: 0; font-size: 14px; }
-.searched { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+.vmeta { margin: 6px 2px 0; font-size: 14px; color: var(--muted); }
+.vall { margin: 0; font-size: 15px; }
+.searched { margin-top: 0; border-top: 1px solid var(--line); padding-top: 24px; }
 .searched h2 { font-family: var(--body); font-size: 15px; font-weight: 600; margin: 0 0 12px; letter-spacing: 0; text-transform: none; }
 .searched h2 span { color: var(--muted); font-weight: 400; margin-left: 6px; }
-.searched ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.searched li { position: relative; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; }
-.searched li b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.searched li span { font-size: 12px; color: var(--muted); }
-.searched li a { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
-.searched li:hover { border-color: var(--ink); }
-.searched li em { font-style: normal; font-size: 14px; font-weight: 600; margin-top: 6px; }
-.cm-open { display: inline-block; margin-left: 6px; background: #fdf0c9; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+.searched ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; column-gap: 32px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.searched li { position: relative; border-top: 1px solid var(--line); }
+.searched li a { display: grid; grid-template-columns: 4.6em 1fr; column-gap: 12px; align-items: baseline; padding: 10px 0; color: inherit; text-decoration: none; font-size: 15px; }
+.searched li b { grid-row: span 2; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.searched li em { font-style: normal; font-weight: 600; }
+.searched li span { grid-column: 2; color: var(--muted); }
+.searched li a:hover em { text-decoration: underline; }
+.cm-open { margin-left: 4px; color: var(--muted); }
+.pages { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+.pages a { color: var(--ink); text-decoration-color: var(--green-2, #538d63); text-underline-offset: 4px; font-weight: 500; }
 .vall a { color: var(--ink, #14151a); }
 @media (max-width: 720px) { .vcard { flex-basis: 150px; } }
 """
@@ -401,7 +431,7 @@ def phase_html(p):
     gates = f'<div class="gates">{"".join(map(gate_html, p["checkpoints"]))}</div>' if p["checkpoints"] else ""
     return (f'<section class="phase" id="{_e(p["id"])}" aria-labelledby="{_e(p["id"])}-h">'
             f'<h1 id="{_e(p["id"])}-h" tabindex="-1">{_e(p["name"])}</h1>'
-            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div>{p.get("matrix", "")}{searched_html(p)}{videos_html(p)}</section>')
+            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div>{pages_html(p)}{p.get("matrix", "")}{searched_html(p)}{videos_html(p)}</section>')
 
 
 def nav_html(p):
@@ -418,27 +448,15 @@ def render(run_data_: dict) -> str:
     start = next((i for i, p in enumerate(phases) if phase_state(p) != "done"), len(phases) - 1)
     css = (ASSETS / "journey.css").read_text(encoding="utf-8")
     js = (ASSETS / "journey.js").read_text(encoding="utf-8")
-    figtree = '@font-face{font-family:"Figtree";src:url(data:font/woff2;base64,' + theme.FIGTREE_B64 + ') format("woff2");font-weight:300 900;font-display:swap}'
+    figtree = '@font-face{font-family:"Bruno Ace";src:url(data:font/woff2;base64,' + theme.BRUNO_B64 + ') format("woff2");font-weight:400;font-display:swap}' + \
+        '@font-face{font-family:"Figtree";src:url(data:font/woff2;base64,' + theme.FIGTREE_B64 + ') format("woff2");font-weight:300 900;font-display:swap}'
     links = []
-    if run.get("research_href"):
-        links.append(f'<a href="{_e(run["research_href"])}">What Claude searched</a>')
-    if run.get("matrix_href"):
-        links.append(f'<a href="{_e(run["matrix_href"])}">Opportunity matrix</a>')
-    if run.get("scoring_href"):
-        links.append(f'<a href="{_e(run["scoring_href"])}">How angles were ranked</a>')
-    if run.get("scorecard_href"):
-        links.append(f'<a href="{_e(run["scorecard_href"])}">Concept scorecard</a>')
-    if run.get("report_href"):
-        links.append(f'<a href="{_e(run["report_href"])}">Research report</a>')
     if run.get("findings_href"):
         links.append(f'<a href="{_e(run["findings_href"])}">What the videos taught us</a>')
-    if run.get("videos_href"):
-        n = phases[0].get("videos_total", 0) if phases else 0
-        links.append(f'<a href="{_e(run["videos_href"])}">Every video{f" ({n})" if n else ""}</a>')
     extra = (" " + " · ".join(links)) if links else ""
     if run.get("open_comments"):
         n = run["open_comments"]
-        extra += f' <span class="cm-open">{n} open comment{"s" if n != 1 else ""}: Claude reads them before the next step</span>'
+        extra += f' <span class="cm-open">{n} open comment{"s" if n != 1 else ""}. Claude reads them before the next step.</span>'
     note = f'<span>{_e(run["note"])} </span>' if run.get("note") else ""
     cta = f'<span>{_e(run["run_hint"])} <strong>run this</strong></span>' if run.get("run_hint") else ""
     act = run.get("action") or {}
@@ -450,9 +468,6 @@ def render(run_data_: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{_e(run["name"])}: WMA journey</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bruno+Ace&amp;display=swap">
 <style>
 {figtree}
 {css}{VIDEO_CSS}{_mini_css()}</style>

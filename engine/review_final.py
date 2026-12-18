@@ -46,7 +46,7 @@ def run_checks(run_folder) -> list:
     pending = [s.name for s in STAGES if statuses[s.id] not in (DONE, APPROVED, SKIPPED)]
     rejected = [s.name for s in STAGES if statuses[s.id] == REJECTED]
     out.append(_row(not pending and not rejected, "Every stage done and every checkpoint approved",
-                    ("Still open: " + "; ".join(pending)) if pending else ("Sent back: " + "; ".join(rejected)) if rejected else "All 6 checkpoints approved"))
+                    ("Still open: " + "; ".join(pending)) if pending else ("Sent back: " + "; ".join(rejected)) if rejected else f"All {sum(1 for s in STAGES if s.kind == 'checkpoint' and statuses[s.id] != SKIPPED)} checkpoints approved"))
 
     # 2. Concepts
     cf = folder / "concepts.json"

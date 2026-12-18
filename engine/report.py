@@ -229,7 +229,7 @@ def scoring_page(folder: Path, ranked: list) -> Path:
 <div class="wrap">
 <section><div class="section-head"><h2>The five steps</h2><p class="muted">Weights are editorial assumptions, relative within this run. They don't predict revenue.</p></div><div class="steps5">{steps_html}</div>{untapped_html}</section>
 <section><div class="section-head"><h2>The ranking</h2><p class="muted">Best first. Open "See the working" for the full sum.</p></div>{''.join(rows) or "<p class='muted'>No angles yet. They arrive at the rank stage.</p>"}</section>
-<section><div class="card tint next-up"><div><span class="label">The data</span><p class="lead" style="margin:4px 0 0">Every factor for every angle, in a spreadsheet.</p></div><div class="btn-row"><a class="btn" href="../research/ranking.csv" download>ranking.csv</a><a class="btn" href="report.html">The research report</a></div></div></section>
+<section><div class="card tint next-up"><div><span class="label">The data</span><p class="lead" style="margin:4px 0 0">Every factor for every angle, in a spreadsheet.</p></div><div class="btn-row">{'<a class="btn" href="../research/ranking.csv" download>ranking.csv</a>' if ranked else ''}<a class="btn" href="report.html">The research report</a></div></div></section>
 </div>"""
     out = folder / "visuals" / "scoring.html"
     out.parent.mkdir(exist_ok=True)
@@ -292,6 +292,8 @@ def report_page(folder: Path, ranked, reviews, cell_rows, pick_rows, src_rows, d
                      f"<td>{_e(p['audience'])} · {_e(p['awareness'])} · {_e(p['desire'])} · {_e(p['format'])} · {_e(p['hook'] or '?')}</td>"
                      f"<td>{_e(p['screened'] or '0')}<br><span class='muted'>raw hits {_e(p['raw_hits'] or '0')}</span></td><td>{gaps}</td></tr>")
     dupe_html = "".join(f"<li>{'Same file' if k == 'file' else 'Same source'}: {_e(' and '.join(ids))}. Counted once.</li>" for k, _, ids in dupes)
+    downloads = "".join(f'<a class="btn" href="../research/{n}" download>{n}</a>' for n in
+                        ("ranking.csv", "video-reviews.csv", "cells.csv", "picks.csv", "sources.csv") if (folder / "research" / n).exists())
     body = f"""
 <section class="hero"><div class="wrap">
   <div class="kicker" data-enter="1"><span class="pill teal">Research report</span></div>
@@ -306,8 +308,7 @@ def report_page(folder: Path, ranked, reviews, cell_rows, pick_rows, src_rows, d
 <div class="scroll-x"><table class="tbl"><thead><tr><th>Video</th><th>Result</th><th>Labels</th><th>Why</th></tr></thead><tbody>{''.join(vrows) or "<tr><td colspan=4 class='muted'>No videos reviewed yet.</td></tr>"}</tbody></table></div></section>
 {f"<section><div class='section-head'><h2>Duplicates caught</h2></div><ul>{dupe_html}</ul></section>" if dupes else ""}
 <section><div class="section-head"><h2>Downloads</h2><p class="muted">The full tables, for a spreadsheet.</p></div><div class="btn-row">
-<a class="btn" href="../research/ranking.csv" download>ranking.csv</a><a class="btn" href="../research/video-reviews.csv" download>video-reviews.csv</a>
-<a class="btn" href="../research/cells.csv" download>cells.csv</a><a class="btn" href="../research/picks.csv" download>picks.csv</a><a class="btn" href="../research/sources.csv" download>sources.csv</a>
+{downloads}
 <a class="btn primary" href="scoring.html">How the angles were ranked</a></div></section>
 </div>"""
     out = folder / "visuals" / "report.html"
