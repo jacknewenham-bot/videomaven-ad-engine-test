@@ -560,7 +560,7 @@
       "fields": {
         "look": "Top-down, daylight, hands only",
         "copy_closely": "Box, tissue, bag, date stamp held to camera, pour",
-        "fit": "Hands only; easy to film",
+        "fit": "Hands only; easy for VideoClaw to remake",
         "dont_copy": "Their words, footage, faces, and branding"
       },
       "evidence": [

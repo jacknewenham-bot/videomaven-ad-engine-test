@@ -240,6 +240,7 @@ def build(run_folder, checkpoint_id: str) -> Path:
             o["_player"] = mx.why_html(folder, concept, "../") + o["_player"]
         c = cards.get(o.get("id"))
         if c:
+            o.pop("score", None)  # the scorecard total replaces any older score, so the page shows one number per concept
             weak = min(c["rows"].items(), key=lambda kv: kv[1][0])
             o["_player"] = (f"<p class='scorechip'><a href='../visuals/scorecard.html'><b>{c['total']}</b>/100 · {theme.e(c['verdict'])}</a>"
                             f"<span>Weakest: {theme.e(weak[0])} ({theme.e(weak[1][1])})</span></p>") + o["_player"]
