@@ -59,6 +59,6 @@ This creates `runs/my-brand/` with starter files, folders, and `journey.html`, t
 - Sales call recordings, ideally two won, two lost, and two that progressed but didn't close
 - Ad data from a connected account, or an Ads Manager export plus video files
 - Three to five direct competitors
-- Production answers, asked at kickoff. First, who makes the video (VideoClaw or you). If VideoClaw, which brand assets you can share. If you film, who's on camera and who records the voice
+- Production answers, asked at kickoff. First, which tool builds the video (VideoClaw, VideoMaven, or another), or whether you film it. If a tool builds it, which brand assets you can share. If you film, who's on camera and who records the voice
 - Someone to make each checkpoint decision (founder and a reviewer)
 - People to film the approved scripts, only if you film your own video

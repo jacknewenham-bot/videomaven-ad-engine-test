@@ -395,7 +395,7 @@ def page(title: str, body: str, brand: str = "", crumb: str = "", progress: tupl
         prog = f"<div class='progress'><span>{done} of {total} done</span><i><b style='width:{pct}%'></b></i></div>"
     status = (f"<a class='wback' href='{home}'><svg aria-hidden='true' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='currentColor' "
               f"stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M13 8H3M7 4L3 8l4 4'/></svg>Back to the journey</a>")
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    html_out = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>{FONTS}<style>{CSS}{SHELL_CSS}{extra_css}</style></head><body class="wbody">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="wshell">{_sidebar(prefix, crumb, brand, demo)}
@@ -404,6 +404,10 @@ def page(title: str, body: str, brand: str = "", crumb: str = "", progress: tupl
 <footer><span>Every number and quote on this page comes from the run's research files.</span></footer>
 </div></div>
 <script>{script}</script></body></html>"""
+    if CURRENT_RUN:
+        from .production import name_tool, tool_of
+        html_out = name_tool(html_out, tool_of(CURRENT_RUN))
+    return html_out
 
 
 BARS_SCRIPT = """

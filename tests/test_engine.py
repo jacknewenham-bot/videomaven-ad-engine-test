@@ -1189,3 +1189,31 @@ def test_every_skill_header_is_valid_yaml():
     for f in sorted((ROOT / "skills").glob("*/SKILL.md")):
         head = yaml.safe_load(f.read_text(encoding="utf-8").split("---")[1])
         assert head["name"] == f.parent.name and head["description"], f
+
+
+def test_reviews_and_reddit_count_as_evidence_at_half_weight():
+    base = {"id": "A", "audience": "x", "awareness": "problem", "value": 5, "confidence": 1, "demand": 50}
+    none = scoring.explain(dict(base))
+    calls = scoring.explain(dict(base, buyer_mentions=5))
+    posts = scoring.explain(dict(base, review_mentions=5))
+    many = scoring.explain(dict(base, review_mentions=30, buyer_mentions=5, complaint_match=1))
+    assert none["boost"] == 1 and none["untapped"]
+    assert posts["boost"] == 1.2 and calls["boost"] == 1.4 and not posts["untapped"]  # half the weight of interviews
+    assert many["boost"] == 1.5  # still capped
+
+
+def test_the_chosen_video_tool_is_named_everywhere(tmp_path):
+    from engine import brief, journey
+    folder = tmp_path / "t"
+    assert main(["init", str(folder), "--brand", "T"]) == 0
+    prof = json.loads((folder / "production.json").read_text(encoding="utf-8"))
+    prof.update({"maker": "videoclaw", "tool": "VideoMaven"})
+    (folder / "production.json").write_text(json.dumps(prof), encoding="utf-8")
+    page = journey.build(folder).read_text(encoding="utf-8")
+    assert "VideoMaven" in page and "VideoClaw" not in page
+    from engine import style
+    b = json.loads((SAMPLE / "brief.json").read_text(encoding="utf-8"))
+    b["style"] = style.resolve(json.loads((SAMPLE / "proposals" / "cp3b.json").read_text(encoding="utf-8")), ["S1", "CA1"])
+    b = brief.prepare(folder, b)
+    md = brief.to_markdown(b)
+    assert "VideoMaven" in md and "VideoClaw" not in md

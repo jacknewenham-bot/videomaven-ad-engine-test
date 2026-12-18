@@ -10,7 +10,8 @@ One row per angle in RUN/research/angles.csv:
   google_volume (the audience's monthly searches, summed over its distinct terms),
   reddit_score (the audience's Reddit thread scores, summed, floor 0),
   advertisers (distinct advertisers verified on this angle),
-  buyer_mentions (interviews, sales calls, and reviews that raised it),
+  buyer_mentions (customer interviews and sales calls that raised it),
+  review_mentions (reviews, Reddit posts, and comments that raised it; count at half weight),
   complaint_match (1 if it answers a ranked competitor complaint),
   prior (how many ads the brand already ran on this angle)
 
@@ -27,8 +28,9 @@ How the score is built, in five steps:
    Competition is 0.94 when three or more advertisers already run it, else 1.
    Demand moves the score by at most 30%, so search volume can't carry an angle alone.
 3. x awareness weight x desire fit. Problem-aware people respond best to direct response.
-4. x evidence boost: 1 + 0.08 per buyer mention (up to five) + 0.10 for a complaint match,
-   so at most 1.5. Buyer evidence lifts an angle; its absence never sinks one. An angle
+4. x evidence boost: 1 + 0.08 per interview or call mention + 0.04 per review or Reddit
+   mention (together up to 0.40) + 0.10 for a complaint match, so at most 1.5. With no
+   interviews or calls, ten reviews or posts reach the same lift as five interviews. Buyer evidence lifts an angle; its absence never sinks one. An angle
    nobody has bought on yet (found in social listening, search, or Reddit) still ranks
    on demand, value, and fit. Those are marked untapped.
 5. / (1 + prior). An angle the brand already ran counts for less.
@@ -50,8 +52,10 @@ WEIGHTS = {
     "demand_range": 0.30,           # demand adds up to 30%
     "competition_factor": 0.94,     # when this many advertisers or more already run it...
     "competition_at": 3,
-    "boost_per_mention": 0.08,
+    "boost_per_mention": 0.08,      # an interview or sales call
+    "boost_per_review": 0.04,       # a review, Reddit post, or comment: half the weight
     "mention_cap": 5,
+    "mention_boost_cap": 0.40,      # interviews and reviews together lift at most this much
     "complaint_boost": 0.10,
 }
 FACTORS = [
@@ -59,7 +63,7 @@ FACTORS = [
     ("opportunity", "Opportunity", "100 x value/5 x confidence x (0.70 + 0.30 x demand) x competition"),
     ("awareness_w", "Awareness", "unaware 0.54, problem 1.00, solution 0.95, product 0.62, most 0.36"),
     ("desire_fit", "Desire fit", "0 to 1: how well the product delivers this desire"),
-    ("boost", "Evidence boost", "1 + 0.08 per buyer mention (max 5) + 0.10 complaint match"),
+    ("boost", "Evidence boost", "1 + 0.08 per interview or call + 0.04 per review or Reddit post (together max 0.40) + 0.10 complaint match"),
     ("prior_div", "Repeat", "divide by 1 + ads already run on it"),
 ]
 
@@ -124,8 +128,10 @@ def explain(row: dict, demand_table: dict = None) -> dict:
     opportunity = 100 * value / 5 * confidence * (w["demand_floor"] + w["demand_range"] * demand / 100) * competition
     aw = AWARENESS_WEIGHT[awareness]
     mentions = int(_f(row, "buyer_mentions"))
+    reviews = int(_f(row, "review_mentions"))
     complaint = 1 if int(_f(row, "complaint_match")) else 0
-    boost = 1 + w["boost_per_mention"] * min(mentions, w["mention_cap"]) + w["complaint_boost"] * complaint
+    lift = min(w["mention_boost_cap"], w["boost_per_mention"] * min(mentions, w["mention_cap"]) + w["boost_per_review"] * reviews)
+    boost = 1 + lift + w["complaint_boost"] * complaint
     prior = int(_f(row, "prior"))
     score = opportunity * aw * desire_fit * boost / (1 + prior)
     return {
@@ -133,9 +139,9 @@ def explain(row: dict, demand_table: dict = None) -> dict:
         "angle": row.get("angle", ""), "value": value, "confidence": confidence,
         "google_volume": google, "reddit_score": reddit, "demand": demand, "demand_from": demand_from,
         "advertisers": advertisers, "competition": competition, "opportunity": round(opportunity, 1),
-        "awareness_w": aw, "desire_fit": desire_fit, "buyer_mentions": mentions, "complaint_match": complaint,
+        "awareness_w": aw, "desire_fit": desire_fit, "buyer_mentions": mentions, "review_mentions": reviews, "complaint_match": complaint,
         "boost": round(boost, 2), "prior": prior, "prior_div": 1 + prior,
-        "untapped": mentions == 0 and prior == 0 and advertisers == 0,
+        "untapped": mentions == 0 and reviews == 0 and prior == 0 and advertisers == 0,
         "score": round(score, 1),
     }
 
@@ -167,7 +173,7 @@ def rank_file(path) -> list:
 
 COLUMNS = ["rank", "id", "score", "niche", "audience", "awareness", "desire", "angle", "untapped", "first_for_audience",
            "demand", "google_volume", "reddit_score", "advertisers", "competition", "value", "confidence", "opportunity",
-           "awareness_w", "desire_fit", "buyer_mentions", "complaint_match", "boost", "prior"]
+           "awareness_w", "desire_fit", "buyer_mentions", "review_mentions", "complaint_match", "boost", "prior"]
 
 
 def write_csv(ranked: list, out) -> Path:
@@ -183,13 +189,24 @@ def write_csv(ranked: list, out) -> Path:
     return out
 
 
+def _evidence(r: dict) -> str:
+    bits = []
+    if r.get("buyer_mentions"):
+        bits.append(f"{r['buyer_mentions']} interview or call mention{'s' if r['buyer_mentions'] != 1 else ''}")
+    if r.get("review_mentions"):
+        bits.append(f"{r['review_mentions']} review or Reddit mention{'s' if r['review_mentions'] != 1 else ''}")
+    if r.get("complaint_match"):
+        bits.append("complaint match")
+    return ", ".join(bits) or "no buyer evidence yet"
+
+
 def line(r: dict) -> str:
     """One angle's working, as text, for the chat."""
     d = f"demand {r['demand']}" + (f" (Google {int(r['google_volume'])}, Reddit {int(r['reddit_score'])})" if r["demand_from"] == "measured" else "")
     comp = f" x competition {r['competition']}" if r["competition"] != 1 else ""
     return (f"100 x {r['value']:g}/5 x conf {r['confidence']:g} x (0.70 + 0.30 x {d}){comp} = {r['opportunity']}; "
             f"x awareness {r['awareness_w']} x desire fit {r['desire_fit']:g} x boost {r['boost']} "
-            f"({r['buyer_mentions']} buyer mention{'s' if r['buyer_mentions'] != 1 else ''}{', complaint match' if r['complaint_match'] else ''})"
+            f"({_evidence(r)})"
             f"{f' / {r['prior_div']} (ran before)' if r['prior'] else ''} = {r['score']}")
 
 
@@ -206,7 +223,7 @@ def rank_visual(ranked: list) -> dict:
     return {
         "headline": head,
         "flow": [
-            {"label": "Went in", "items": [f"{len(ranked)} angles", "Google and Reddit demand per buyer group", "Buyer mentions and complaint matches"]},
+            {"label": "Went in", "items": [f"{len(ranked)} angles", "Google and Reddit demand per buyer group", "Interview, call, review, and Reddit mentions, and complaint matches"]},
             {"label": "What happened", "items": ["Opportunity = 100 x value/5 x confidence x (0.70 + 0.30 x demand/100), 6% off with 3 or more advertisers",
                                                  "Times awareness weight and desire fit", "Times an evidence boost of up to 1.5x, divided by 1 + times it ran before"]},
             {"label": "Came out", "items": ["research/ranking.csv", "The opportunity matrix"]},

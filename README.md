@@ -1,6 +1,6 @@
 # WMA
 
-WMA turns buyer research into one approved ad plan and a shot-for-shot VideoClaw brief. You make the call at seven checkpoints.
+WMA turns buyer research into one approved ad plan, a script, and a shot-for-shot brief for the tool that builds the video (VideoClaw, VideoMaven, or another). You make the call at seven checkpoints.
 
 It works for any brand. Claude asks the questions and does the research. Then it stops at each checkpoint so you can decide, and you follow the whole run as a web page.
 
@@ -36,7 +36,7 @@ Prefer to do it by hand? Run `git clone` and `./setup.sh`, then `./wma init runs
 
 ## What happens in a run
 
-1. **Kickoff.** Claude asks about the business, the offer these ads promote, and **who makes the video**. That's VideoClaw (nothing to film) or you. If VideoClaw makes it, nobody ever asks you to shoot or record.
+1. **Kickoff.** Claude asks about the business, the offer these ads promote, and **which tool builds the video**: VideoClaw, VideoMaven, another tool you name, or you film it. The output is the same either way, a script and a shot-for-shot plan. If a tool makes it, nobody ever asks you to shoot or record.
 2. **Research.** Open social listening, your customer interviews and sales calls, and your own ads, one by one. Then competitors' negative reviews (where they lose) and your own reviews (where you win).
 3. **Strategy.** At checkpoint 1 you approve the buyers and the offer. Layer two follows, with searches in the buyer's words, communities, competitor ads sorted for fit, and outlier videos. At checkpoint 2 you spot-check the labels.
 4. **Concepts.** A matrix of different ad concepts, checked against the meta-ad-concepts rules.

@@ -23,7 +23,28 @@ production.json:
 import json
 from pathlib import Path
 
-MAKER_QUESTION = ("maker", "Who makes the video? VideoClaw (AI makes it from the brief, nothing to film), you film it, or both?")
+MAKER_QUESTION = ("maker", "Which tool will build the video: VideoClaw, VideoMaven, or another tool (name it)? Or will you film it yourself, or both? "
+                            "Whichever it is, WMA gives you the same script and plan.")
+TOOLS = ("VideoClaw", "VideoMaven")
+
+
+def tool_name(profile: dict) -> str:
+    """The tool that builds the video, as the person named it. VideoClaw unless they picked another."""
+    t = str(profile.get("tool") or "").strip()
+    return t or "VideoClaw"
+
+
+def tool_of(run_folder) -> str:
+    p = Path(run_folder) / "production.json"
+    try:
+        return tool_name(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else "VideoClaw"
+    except ValueError:
+        return "VideoClaw"
+
+
+def name_tool(text: str, tool: str) -> str:
+    """Show the person's own tool wherever the process names VideoClaw."""
+    return text if not tool or tool == "VideoClaw" else text.replace("VideoClaw", tool)
 
 # Asked only if you film (maker "film" or "both").
 QUESTIONS = [
@@ -42,7 +63,7 @@ QUESTIONS = [
 
 # Asked if VideoClaw makes the video: only what goes into it. No filming questions.
 VIDEOCLAW_QUESTIONS = [
-    ("existing_footage", "What brand assets can VideoClaw use: logo, product images, packaging, existing clips?"),
+    ("existing_footage", "What brand assets can the video tool use: logo, product images, packaging, existing clips?"),
     ("screenshots", "Can you share screenshots (results, reviews, messages), with details blurred?"),
     ("client_testimonials", "Do you have client clips or quotes you have permission to use?"),
     ("ai_voice_allowed", "Is an AI voice OK, or do you want to send a voiceover in your own voice?"),

@@ -1,4 +1,5 @@
 {
+  "tool": "VideoClaw",
   "on_camera": {"available": true, "who": ["head roaster"]},
   "human_voiceover": {"available": true, "who": "head roaster"},
   "ai_voice_allowed": false,

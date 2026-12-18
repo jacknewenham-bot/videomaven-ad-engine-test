@@ -1,5 +1,6 @@
 {
   "maker": "videoclaw",
+  "tool": "VideoClaw",
   "on_camera": {
     "available": false,
     "who": []

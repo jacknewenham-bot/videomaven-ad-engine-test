@@ -72,11 +72,11 @@ Write `RUN/proposals/cp2.json` and stop for checkpoint 2.
 
 Build `RUN/research/angles.csv`, one row per angle (audience x awareness x desire), using the reviewer's checkpoint 2 picks and every new group from social listening:
 
-`id, niche, audience, awareness, desire, angle, value, confidence, desire_fit, google_volume, reddit_score, advertisers, buyer_mentions, complaint_match, prior`
+`id, niche, audience, awareness, desire, angle, value, confidence, desire_fit, google_volume, reddit_score, advertisers, buyer_mentions, review_mentions, complaint_match, prior`
 
 - `google_volume`: the audience's monthly searches, summed over its distinct terms (same number on every row for that audience). `reddit_score`: the sum of its selected thread scores, floor zero.
 - `advertisers`: distinct advertisers verified on that angle. `desire_fit`: 0 to 1, how well the product delivers that desire.
-- `buyer_mentions`: interviews, calls, and reviews that raised it. `complaint_match`: 1 if it answers a ranked competitor complaint. `prior`: ads the brand already ran on it.
+- `buyer_mentions`: customer interviews and sales calls that raised it. `review_mentions`: reviews (yours and competitors'), Reddit posts, and comments that raised it, counted at half weight. With no interviews or calls, fill this one: the evidence still counts. `complaint_match`: 1 if it answers a ranked competitor complaint. `prior`: ads the brand already ran on it.
 
 Then `./wma score RUN --explain`. The score is built in five steps (spelled out in `engine/scoring.py`):
 
@@ -85,7 +85,7 @@ Then `./wma score RUN --explain`. The score is built in five steps (spelled out 
 | 1. Demand | 70% Google, 30% Reddit, each on a log scale against the biggest audience in the run |
 | 2. Opportunity | 100 x value/5 x confidence x (0.70 + 0.30 x demand/100); x 0.94 when three or more advertisers run it |
 | 3. Awareness x desire fit | unaware 0.54, problem 1.00, solution 0.95, product 0.62, most 0.36; then x desire fit |
-| 4. Evidence boost | 1 + 0.08 per buyer mention (up to five) + 0.10 for a complaint match: at most 1.5x |
+| 4. Evidence boost | 1 + 0.08 per interview or call mention + 0.04 per review or Reddit mention (together at most 0.40) + 0.10 for a complaint match: at most 1.5x |
 | 5. Repeat | divided by 1 + ads already run on it |
 
 Buyer evidence lifts an angle; its absence never sinks one. A group found only in social listening, search, or Reddit still ranks on demand, value, and fit, and the page marks it **untapped**. That's how new opportunities surface.

@@ -2,7 +2,7 @@
 
 WMA is the name of this process. When talking to the person, always call it WMA: "the WMA process", "your WMA run", "time to make your WMA video", "Start my WMA run". Never "ad engine" or "the engine" in anything they read. The command is `./wma` (it runs `python -m engine` with whichever Python 3.10+ the machine has, from any folder).
 
-This repo turns buyer research into a full ad plan, approved scripts, and a shot-for-shot VideoClaw brief for any brand, with human checkpoints.
+This repo turns buyer research into a full ad plan, approved scripts, and a shot-for-shot brief for the tool that builds the video (VideoClaw by default) for any brand, with human checkpoints.
 
 ## How to work here
 - If you just cloned this repo from another folder (the session didn't open on it), run `./setup.sh` in the clone, `cd` into it, and run every `./wma` command from there. Skills only auto-load from the folder a session opens, so read `skills/ad-engine/SKILL.md` (and each skill it points to) directly by path and carry on in this session. Don't make them switch folders. Mention once, at the end, that opening the `videomaven-ad-engine-test` folder as their project next time loads the skills by itself.
@@ -18,7 +18,7 @@ This repo turns buyer research into a full ad plan, approved scripts, and a shot
 - End every stage with the next-step block from the ad-engine skill (it says WMA, keep it that way), set apart from the results by blank lines and a horizontal rule, so it's obvious what to do next. After checkpoint 4, point them to `RUN/handoff.html`: make the video, tweak the script, or tweak the plan. Offer the optional fourth path once, make it pop: Claude writes its own recommendations to `RUN/pop.json`, then `./wma pop RUN` adds the measured ones and builds the page. Never applied without a pick.
 - Ask one question or one short group at a time, with choices where possible.
 - At each checkpoint: write `RUN/proposals/<cp>.json`, build and open the page with `./wma review RUN <cp>`, paste its link, show the options in the chat, then record the answer with `./wma decide RUN <cp> --approve|--reject --picks ... --notes ...`.
-- Ask the production questions at kickoff, starting with who makes the video. If VideoClaw makes it, never ask the user to shoot, film, or record anything. Plan only what `RUN/production.json` allows.
+- Ask the production questions at kickoff, starting with which tool builds the video: VideoClaw, VideoMaven, another tool they name, or they film it (`maker` and `tool` in production.json). The output is the same either way: a script and a shot-for-shot plan, named for their tool. If a tool makes it, never ask the user to shoot, film, or record anything. Plan only what `RUN/production.json` allows.
 - `export` runs the final review (`./wma final RUN`) over the whole plan and refuses to write plan.md while anything fails. Never work around it; fix the failing stage and export again.
 - Concepts and scripts must pass `./wma rules RUN` (the meta-ad-concepts and meta-ad-copy rules). Fix every FAIL; never skip it.
 - The video copies one watched source video, shot for shot, through the remake map in the brief. Never a blend.

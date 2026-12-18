@@ -130,7 +130,8 @@ def to_markdown(b: dict) -> str:
             lines += ["", "## Production", "", b["production"]]
         if b.get("assets"):
             lines += ["", "## Assets to use", "", b["assets"]]
-    return "\n".join(lines) + "\n"
+    from .production import name_tool
+    return name_tool("\n".join(lines) + "\n", b.get("tool") or "VideoClaw")
 
 
 def prepare(run_folder, b: dict) -> dict:
@@ -142,6 +143,8 @@ def prepare(run_folder, b: dict) -> dict:
     prod = Path(run_folder) / "production.json"
     if not b.get("maker") and prod.exists():
         b["maker"] = json.loads(prod.read_text(encoding="utf-8")).get("maker", "")
+    from .production import tool_of
+    b.setdefault("tool", tool_of(run_folder))
     return b
 
 

@@ -76,7 +76,8 @@ def next_card(run: Run, url: str = None) -> str:
                                      if tm.get("decide") == "claude" else "you decide each one, on the page or in the chat.")]
     lines += ["", "In Claude Code, say \"next\" to continue your WMA run, or say what to change.",
               (f"Your WMA page: {url}" if url else f"Open your WMA page: ./wma open {run.folder}"), RULE]
-    return "\n".join(lines)
+    from .production import name_tool, tool_of
+    return name_tool("\n".join(lines), tool_of(run.folder))
 
 
 
@@ -532,7 +533,8 @@ def build(run_folder) -> Path:
     folder = Path(run_folder)
     data = run_data(run)
     out = folder / "journey.html"
-    theme.write(out, render(data), encoding="utf-8")
+    from .production import name_tool, tool_of
+    theme.write(out, name_tool(render(data), tool_of(folder)), encoding="utf-8")
     # every other page loads this, so its sidebar and progress always match the journey
     statuses = [st for _, st in run.status()]
     nav = {"phases": [{"id": p["id"], "html": nav_html(p)} for p in data["phases"]],

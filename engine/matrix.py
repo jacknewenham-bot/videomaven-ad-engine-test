@@ -146,7 +146,7 @@ STEPS = [
     ("Demand", "70% Google searches + 30% Reddit, log scale, per buyer group"),
     ("Opportunity", "100 x value/5 x confidence x (0.70 + 0.30 x demand); 6% off with 3+ advertisers"),
     ("Awareness x desire fit", "problem 1.00, solution 0.95, product 0.62, unaware 0.54, most 0.36; x fit"),
-    ("Evidence boost", "up to 1.5x for buyer mentions and complaint matches, never a penalty"),
+    ("Evidence boost", "up to 1.5x: interviews and calls count fully, reviews and Reddit at half weight, plus complaint matches; never a penalty"),
     ("Repeat", "divided by 1 + ads already run on it"),
 ]
 
@@ -188,7 +188,9 @@ def working(r: dict) -> list:
     if r["boost"] != 1:
         bits = []
         if r["buyer_mentions"]:
-            bits.append(f"{r['buyer_mentions']} buyer mention{'s' if r['buyer_mentions'] != 1 else ''}")
+            bits.append(f"{r['buyer_mentions']} interview or call mention{'s' if r['buyer_mentions'] != 1 else ''}")
+        if r.get("review_mentions"):
+            bits.append(f"{r['review_mentions']} review or Reddit mention{'s' if r['review_mentions'] != 1 else ''}")
         if r["complaint_match"]:
             bits.append("a complaint match")
         rows.append((" and ".join(bits), "x " + _x(r["boost"])))
@@ -310,7 +312,7 @@ def _detail(d: dict, key: str, a: str, s: str, c: dict, rank_of: dict, n: int, c
     dem = str(r["demand"])
     if r.get("google_volume") is not None:
         dem += f" ({int(r['google_volume']):,} searches, Reddit {int(r['reddit_score'] or 0):,})"
-    rows = [("Desire", r["desire"] or ""), ("Demand", dem), ("Buyers who raised it", str(r["buyer_mentions"])),
+    rows = [("Desire", r["desire"] or ""), ("Demand", dem), ("Raised in interviews or calls", str(r["buyer_mentions"])), ("Raised in reviews or Reddit", str(r.get("review_mentions", 0))),
             ("Advertisers on it", str(r["advertisers"])), ("Videos reviewed", vtxt)]
     others = [x for x in c["angles"] if x is not r]
     if others:
@@ -422,7 +424,7 @@ STEPS_PLAIN = [
     ("Demand", "70% Google searches and 30% Reddit, on a log scale, per buyer group."),
     ("Opportunity", "100 x value/5 x confidence x (0.70 + 0.30 x demand). 6% off with 3 or more advertisers."),
     ("Awareness and desire fit", "Problem 1.00, solution 0.95, product 0.62, unaware 0.54, most aware 0.36. Then times desire fit."),
-    ("Evidence boost", "Up to 1.5x for buyer mentions and complaint matches. Never a penalty."),
+    ("Evidence boost", "Up to 1.5x. Interviews and calls count fully, reviews and Reddit at half weight, plus complaint matches. Never a penalty."),
     ("Repeat", "Divided by 1 + ads already run on it."),
 ]
 

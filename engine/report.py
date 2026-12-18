@@ -184,7 +184,7 @@ def scoring_page(folder: Path, ranked: list) -> Path:
         ("Demand", "How much buyers search and talk about it: 70% Google volume, 30% Reddit, on a log scale against the biggest audience."),
         ("Opportunity", "100 x value/5 x confidence, lifted up to 30% by demand. 6% off when three or more advertisers already run it."),
         ("Awareness x desire fit", "Problem-aware people count most (1.00), most-aware least (0.36). Desire fit: can the product deliver it?"),
-        ("Evidence boost", "Up to 1.5x: 0.08 per buyer who raised it in calls, interviews, or reviews, 0.10 for answering a competitor complaint. No buyers yet is never a penalty."),
+        ("Evidence boost", "Up to 1.5x: 0.08 per interview or sales call that raised it, 0.04 per review or Reddit post (together at most 0.40), 0.10 for answering a competitor complaint. No evidence yet is never a penalty."),
         ("Repeat", "Divided by 1 + the ads the brand already ran on it, so fresh angles win ties."),
     ]
     steps_html = "".join(f"<div class='card'><span class='n'>{i}</span><b>{_e(t)}</b><p>{_e(d)}</p></div>" for i, (t, d) in enumerate(steps, 1))
@@ -196,7 +196,7 @@ def scoring_page(folder: Path, ranked: list) -> Path:
                  + ("<span class='pill teal'>Best for this audience</span>" if r["first_for_audience"] else ""))
         demand_note = (f"Google {int(r['google_volume']):,} · Reddit {int(r['reddit_score']):,}" if r["demand_from"] == "measured"
                        else ("given" if r["demand_from"] == "given" else "no data"))
-        boost_note = (f"{r['buyer_mentions']} buyer{'s' if r['buyer_mentions'] != 1 else ''}" + (" + complaint" if r["complaint_match"] else ""))
+        boost_note = scoring._evidence(r)
         fx = "".join([
             _fx("Demand", str(r["demand"]), demand_note),
             _fx("Value x confidence", f"{r['value']:g}/5 x {r['confidence']:g}"),
