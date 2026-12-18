@@ -1,6 +1,7 @@
 import html
 import json
 import re
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from engine import diversity, export, lint, review_page, reviews, scoring  # noqa: E402
-from engine.cli import main  # noqa: E402
+from engine.cli import main
+
+os.environ["ENGINE_NO_DASHBOARD"] = "1"  # tests never start a background dashboard
+os.environ["ENGINE_NO_BROWSER"] = "1"  # noqa: E402
 from engine.run import GateError, Run  # noqa: E402
 from engine.stages import STAGES  # noqa: E402
 
@@ -712,3 +716,30 @@ def test_watched_videos_play_on_the_pages(tmp_path):
             assert r.status == 206 and len(r.read()) == 10 and r.headers["Content-Range"].startswith("bytes 0-9/")
     finally:
         httpd.shutdown()
+
+
+def test_dashboard_starts_itself_and_survives(tmp_path, monkeypatch):
+    """init/review start a detached dashboard that keeps answering after the command returns."""
+    import urllib.request
+    from engine import dashboard
+    monkeypatch.delenv("ENGINE_NO_DASHBOARD", raising=False)
+    monkeypatch.setenv("ENGINE_NO_BROWSER", "1")
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    url = dashboard.running(folder)
+    assert url, "dashboard should be up after init"
+    try:
+        with urllib.request.urlopen(url + "journey.html", timeout=3) as r:
+            assert r.status == 200 and b"WMA journey" in r.read()
+        assert dashboard.ensure(folder, "journey.html") == url + "journey.html"  # reused, not a second server
+    finally:
+        pid = None
+        import json as _j
+        info = _j.loads((folder / ".dashboard.json").read_text(encoding="utf-8"))
+        pid = info.get("pid")
+        if pid:
+            import signal
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass

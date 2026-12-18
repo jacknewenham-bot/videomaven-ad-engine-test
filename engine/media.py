@@ -44,6 +44,16 @@ def file_for(run_folder, watch_id: str):
     return None
 
 
+def poster_for(run_folder, watch_id: str):
+    """One frame to show before play: the second frame (past any black lead-in), else the first."""
+    d = Path(run_folder) / "research" / "watch" / watch_id / "frames"
+    frames = sorted(d.glob("f_*.jpg")) if d.is_dir() else []
+    if not frames:
+        return None
+    pick = frames[1] if len(frames) > 1 else frames[0]
+    return Path("research") / "watch" / watch_id / "frames" / pick.name
+
+
 def sheet_for(run_folder, watch_id: str):
     p = Path(run_folder) / "research" / "watch" / watch_id / "sheet.jpg"
     return Path("research") / "watch" / watch_id / "sheet.jpg" if p.exists() else None
@@ -57,7 +67,8 @@ def player(run_folder, watch_id: str, from_dir: str = "", caption: str = "", lin
     if link and str(link).startswith(("http://", "https://")):
         cap += f" · <a href='{_e(link)}' target='_blank' rel='noopener'>original</a>"
     if vid:
-        poster = f" poster='{_e(_rel(fd, sheet))}'" if sheet else ""
+        frame = poster_for(run_folder, watch_id)
+        poster = f" poster='{_e(_rel(fd, frame))}'" if frame else ""
         return f"<figure class='player'><video controls preload='metadata' playsinline{poster} src='{_e(_rel(fd, vid))}'></video><figcaption>{cap}</figcaption></figure>"
     if sheet:
         return f"<figure class='player'><img src='{_e(_rel(fd, sheet))}' alt='Frames of {_e(watch_id)}, one per second' loading='lazy'><figcaption>{cap} · frames, one per second</figcaption></figure>"

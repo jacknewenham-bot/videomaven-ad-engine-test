@@ -187,6 +187,8 @@ def serve(run_folder, port: int = 8765, open_browser: bool = True):
         print(f"Port {port} was busy, using {candidate}.")
     port = candidate
     url = f"http://127.0.0.1:{port}/"
+    from . import dashboard
+    dashboard.record(folder, port)
     print(f"Run dashboard: {url}  (Ctrl+C to stop)")
     print("Keep Claude Code open in the same folder. This page updates as it works; your clicks are recorded into the run.")
     if open_browser and not os.environ.get("ENGINE_NO_BROWSER"):

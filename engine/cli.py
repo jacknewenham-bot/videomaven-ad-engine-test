@@ -2,10 +2,11 @@
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, findings, gallery, handoff, pop, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, dashboard, findings, gallery, handoff, pop, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -87,6 +88,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
     s = sub.add_parser("lint", help="Run the Vale linters on a script's spoken and written lines"); s.add_argument("brief"); s.add_argument("--config", default=".vale.ini")
     s = sub.add_parser("edit", help="Cut real footage into a captioned 9:16 and 4:5 first cut"); s.add_argument("folder"); s.add_argument("cutlist")
+    s = sub.add_parser("open", help="Open the run's dashboard in your browser (starts it if needed), at a page such as reviews/cp3.html"); s.add_argument("folder"); s.add_argument("page", nargs="?", default="journey.html")
     s = sub.add_parser("serve", help="Open the run as a live local web page: click decisions, watch it update"); s.add_argument("folder"); s.add_argument("--port", type=int, default=8765); s.add_argument("--no-open", action="store_true")
     s = sub.add_parser("handoff", help="Build the what-to-do-next page (make the video, tweak the script, or tweak the plan)"); s.add_argument("folder")
     s = sub.add_parser("videos", help="Build the video gallery: every video found and watched, with a player, plus our cuts"); s.add_argument("folder")
@@ -111,13 +113,14 @@ def main(argv=None) -> int:
             print(f"Run started in {a.folder}. Starter files: {', '.join(copied) or 'none'}")
             print()
             print("What to do now")
-            print("  1. Open this folder in Claude Code and say:  run this")
-            print(f"  2. In a second terminal, see the run as a web page: python -m engine serve {a.folder}")
             print("  Claude asks the questions and does the work. You answer, and you decide at each checkpoint.")
+            print("  Your WMA run is open in your browser: the map, every stage's page, and each decision.")
             _after_change(a.folder)
+            dashboard.ensure(a.folder, "journey.html", open_page=True)
         elif a.cmd == "next":
             journey.build(a.folder)
             print(journey.next_card(Run(a.folder)))
+            dashboard.ensure(a.folder, "journey.html")
         elif a.cmd == "status":
             run = Run(a.folder)
             phase = None
@@ -162,10 +165,13 @@ def main(argv=None) -> int:
             print(f"Done: {a.stage}")
             _show_visual(a.folder, a.stage)
             _after_change(a.folder)
+            page = f"visuals/{a.stage}.html" if (Path(a.folder) / "visuals" / f"{a.stage}.html").exists() else "journey.html"
+            dashboard.ensure(a.folder, page)
         elif a.cmd == "review":
             out = review_page.build(a.folder, a.checkpoint)
             journey.build(a.folder)
             print(f"Decision page: {out}")
+            dashboard.ensure(a.folder, f"reviews/{a.checkpoint}.html", open_page=True)
         elif a.cmd == "decide":
             if a.decision:
                 d = json.loads(Path(a.decision).read_text(encoding="utf-8"))
@@ -292,6 +298,11 @@ def main(argv=None) -> int:
         elif a.cmd == "edit":
             r = edit.build(a.folder, a.cutlist)
             print(f"First cut ready ({r['seconds']}s):\n  9:16  {r['9x16']}\n  4:5   {r['4x5']}\n  captions {r['captions']}")
+        elif a.cmd == "open":
+            if os.environ.get("ENGINE_NO_DASHBOARD"):
+                print("Dashboard is turned off (ENGINE_NO_DASHBOARD).")
+            elif not dashboard.ensure(a.folder, a.page, open_page=True):
+                raise FileNotFoundError(f"{a.folder} isn't a run, or the dashboard couldn't start. Try: python -m engine serve {a.folder}")
         elif a.cmd == "serve":
             serve.serve(a.folder, a.port, not a.no_open)
         elif a.cmd == "handoff":
@@ -307,6 +318,7 @@ def main(argv=None) -> int:
             r = pop.build(a.folder)
             print(f"Make it pop: {r['own']} from the analysis, {r['measured']} measured, {r['ok']} already right. {r['md']} and {r['html']}")
             handoff.build(a.folder)
+            dashboard.ensure(a.folder, "visuals/pop.html", open_page=True)
         elif a.cmd == "final":
             md, blocking = review_final.run(a.folder)
             print(md)
@@ -317,6 +329,8 @@ def main(argv=None) -> int:
             if blocking:
                 raise ValueError(f"Not exported: {blocking} final-review check(s) failing. Fix them, then run export again. Details: {Path(a.folder) / 'research' / 'final-review.md'}")
             print(f"Wrote {export.build(a.folder)}")
+            if (Path(a.folder) / "handoff.html").exists():
+                dashboard.ensure(a.folder, "handoff.html", open_page=True)
     except BrokenPipeError:
         return 0
     except FileNotFoundError as e:

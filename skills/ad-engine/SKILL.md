@@ -20,10 +20,10 @@ Whenever a stage needs to understand a video, use the `watch-video` skill. Get t
 1. Run `python -m engine doctor --fix` quietly. If something's missing, one line about it and carry on with the fallback.
 2. If `runs/` already has a run, skip to **Returning** below.
 3. Ask one clickable question (AskUserQuestion): **"Start my WMA run (Recommended)"** or **"Show me a finished example first (2 minutes)"**.
-   - Example: run `./examples/demo.sh`, then `python -m engine serve runs/demo &`. Give the link it prints. Two lines: look at the journey map, then open a checkpoint page (reviews/cp3b.html). End with: "Ready to start your WMA run? Say: run this." When they do, stop the demo server (`pkill -f "engine serve runs/demo"`) and continue at step 4. Offer the demo once only.
+   - Example: run `./examples/demo.sh`, then `python -m engine open runs/demo`. It opens in their browser; paste the link it prints too. Two lines: look at the journey map, then open a checkpoint page (reviews/cp3b.html). End with: "Ready to start your WMA run? Say: run this." When they do, continue at step 4. Offer the demo once only.
 4. Ask for the brand name and the offer the ads promote, in one plain question.
 5. `python -m engine init runs/<brand-slug> --brand "<Brand>" --offer "<offer>"`.
-6. `python -m engine serve runs/<brand-slug> &` and read the port it prints (it moves to the next free port if 8765 is taken).
+6. `init` starts the dashboard and opens it in their browser by itself. Read the "Opened in your browser: <link>" line and paste that link in the chat. Never start it with `serve ... &`: a background job dies when the command ends. If they say they don't see it, run `python -m engine open runs/<brand-slug>`. If the line says the session runs in the cloud, tell them plainly: the page can only open when WMA runs in Claude Code on their own computer.
 7. Send the orientation below, under 100 words, then the first kickoff question.
 
 > **Your WMA run is set up.** Here's how this works:
@@ -71,7 +71,7 @@ If the person stops, nothing is lost. When they come back, run `python -m engine
 A checkpoint has four parts, in this order, in the chat and on the page: **what to weigh, what we recommend, the options, the pick.**
 
 1. Write `RUN/proposals/<cp>.json` from `templates/proposals/<cp>.json`: two to four `considerations` (what to weigh, one line each), one `recommendation` sentence with its one reason, every option with evidence, `recommended` only where the evidence supports it, and `time`.
-2. `python -m engine review RUN <cp>` builds the decision page. The dashboard links it from "Up next".
+2. `python -m engine review RUN <cp>` builds the decision page and opens it in their browser. Always paste the link it prints ("Opened in your browser: ...") as the first line of the checkpoint message: "Your decision page is open: <link>". The person should see the options with their evidence and videos before they answer, never only a recommendation in the chat.
 3. In the chat, in this shape, short:
    - **What to weigh:** the two to four considerations as a short list.
    - **Our recommendation:** one sentence, one reason.

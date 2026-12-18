@@ -3,6 +3,7 @@
 # Writes to runs/demo (git ignores runs/). Safe to run again.
 # Default: VideoClaw makes the video (nothing to film). MAKER=film ./examples/demo.sh walks the filming path.
 set -e
+export ENGINE_NO_DASHBOARD=1  # the demo builds pages only; 'python -m engine open runs/demo' shows them
 cd "$(dirname "$0")/.."
 RUN=runs/demo
 S=examples/sample
@@ -33,6 +34,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
     id=$(basename "$d"); secs=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1])).get('seconds',15)))" "$d/cuts.json"); hz=$((hz+40))
     ffmpeg -v error -y -f lavfi -i "testsrc2=size=540x960:rate=24" -f lavfi -i "sine=frequency=$hz" -t "$secs" -shortest -pix_fmt yuv420p "$d/video.mp4"
     ffmpeg -v error -y -i "$d/video.mp4" -vf "fps=1,scale=180:-2,tile=6x4:padding=4:margin=4:color=white" -frames:v 1 -q:v 5 "$d/sheet.jpg"
+    mkdir -p "$d/frames" && ffmpeg -v error -y -i "$d/video.mp4" -vf "fps=1,scale=360:-2" -frames:v 3 -q:v 5 "$d/frames/f_%03d.jpg"
   done
 fi
 step () { $E done "$RUN" "$1" >/dev/null; echo "  done: $1"; }

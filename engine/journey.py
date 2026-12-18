@@ -172,6 +172,7 @@ def run_data(run: Run) -> dict:
         status = f"Claude is on {nxt.name[0].lower() + nxt.name[1:]}."
         action = {"label": "What to do next", "href": "handoff.html"} if handoff else {"label": "", "href": None}
 
+    _attach_videos(folder, phases, statuses)
     data = {"name": state.get("brand", ""), "status": status, "action": action, "phases": phases}
     if (folder / "visuals" / "findings.html").exists():
         data["findings_href"] = "visuals/findings.html"
@@ -181,6 +182,107 @@ def run_data(run: Run) -> dict:
         data["note"] = "A made-up coffee brand, every answer filled in."
         data["run_hint"] = "To do yours, open the folder in Claude Code and say"
     return data
+
+
+# ---------- videos on the map ----------
+
+# Where each kind of video belongs on the map (its findings.json "kind").
+KIND_PHASE = [("own", "research", "Your ads"), ("competitor", "research", "Competitor ads"), ("outlier", "strategy", "Organic outliers"),
+              ("organic", "strategy", "Organic posts"), ("reference", "choose-what-to-test", "References")]
+
+
+def _attach_videos(folder: Path, phases: list, statuses: dict) -> None:
+    """Give each phase the videos it found or made, so the map shows them in place."""
+    from . import findings as fnd, media
+    import json as _json
+    by_id = {p["id"]: p for p in phases}
+    items = fnd.load(folder)
+    style = {}
+    if (folder / "style.json").exists():
+        try:
+            style = _json.loads((folder / "style.json").read_text(encoding="utf-8"))
+        except ValueError:
+            style = {}
+    chosen = {media.find(folder, s) for s in (style.get("primary") or {}).get("sources", [])} - {None}
+    for i in items:
+        f = i["findings"]
+        kind = str(f.get("kind", "")).lower()
+        target, label = "strategy", "Watched"
+        for key, ph, lab in KIND_PHASE:
+            if key in kind:
+                target, label = ph, lab
+                break
+        cap = f.get("video") or i["id"]
+        v = {"id": i["id"], "label": label, "caption": cap, "source": f.get("source", ""), "chosen": i["id"] in chosen,
+             "hook": f.get("hook_type", ""), "html": media.player(folder, i["id"], "", caption=cap, link=f.get("source", ""))}
+        if v["html"]:
+            by_id.get(target, by_id["strategy"]).setdefault("videos", []).append(v)
+            if v["chosen"] and target != "choose-what-to-test":
+                by_id["choose-what-to-test"].setdefault("videos", []).insert(0, dict(v, label="The one we copy"))
+    # the whole reference board, from checkpoint 3b's proposal
+    board = folder / "proposals" / "cp3b.json"
+    if board.exists():
+        try:
+            prop = _json.loads(board.read_text(encoding="utf-8"))
+        except ValueError:
+            prop = {}
+        shown = {v["id"] for v in by_id["choose-what-to-test"].get("videos", [])}
+        picks = set((_json.loads((folder / "state.json").read_text(encoding="utf-8"))["stages"].get("cp3b", {}) or {}).get("picks", []))
+        for o in prop.get("options", []):
+            if o.get("group") != "primary":
+                continue
+            w = str(o.get("watch", "")) or media.find(folder, (o.get("sources") or [""])[0])
+            if not w or w in shown:
+                continue
+            html_ = media.player(folder, w, "", caption=f"{o.get('id')}: {o.get('title', '')}", link=next((s for s in o.get("sources", []) if str(s).startswith("http")), ""))
+            if html_:
+                shown.add(w)
+                by_id["choose-what-to-test"].setdefault("videos", []).append(
+                    {"id": w, "label": "On the reference board", "caption": o.get("title", ""), "chosen": o.get("id") in picks, "hook": "", "html": html_})
+    for rel, label in media.cuts(folder):
+        by_id["video"].setdefault("videos", []).append({"id": rel.stem, "label": "Our cut", "caption": label, "chosen": False, "hook": "",
+                                                       "html": media.cut_player(folder, rel, "", caption=f"Our cut: {label}")})
+    total = sum(len(p.get("videos", [])) for p in phases)
+    for p in phases:
+        p["videos_total"] = total
+
+
+def videos_html(p) -> str:
+    vids = p.get("videos") or []
+    if not vids:
+        return ""
+    groups = {}
+    for v in vids:
+        groups.setdefault(v["label"], []).append(v)
+    blocks = []
+    for label, vs in groups.items():
+        cards = "".join(
+            f'<div class="vcard{" is-chosen" if v.get("chosen") or label == "The one we copy" else ""}">{v["html"]}'
+            + (f'<p class="vmeta">Hook: {_e(v["hook"])}</p>' if v.get("hook") else "") + "</div>" for v in vs)
+        blocks.append(f'<div class="vgroup"><h2>{_e(label)} <span>{len(vs)}</span></h2><div class="vrow">{cards}</div></div>')
+    return (f'<div class="videos">{"".join(blocks)}'
+            f'<p class="vall"><a href="visuals/videos.html">All {p.get("videos_total", len(vids))} videos</a> · <a href="visuals/findings.html">What they taught us</a></p></div>')
+
+
+VIDEO_CSS = """
+.phase, .panel { min-width: 0; }
+.videos, .vgroup, .vrow { min-width: 0; max-width: 100%; }
+.videos { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; display: grid; gap: 28px; }
+.vgroup h2 { font-family: var(--body); font-size: 15px; font-weight: 600; margin: 0 0 12px; letter-spacing: 0; text-transform: none; }
+.vgroup h2 span { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.vrow { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+.vcard { flex: 0 0 180px; scroll-snap-align: start; }
+.vcard.is-chosen .player { outline: 3px solid var(--green, #347a50); outline-offset: 2px; }
+.vcard .player { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #000; }
+.vcard video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: cover; background: #000; }
+.vcard img { display: block; width: 100%; background: #fff; }
+.vcard figcaption { padding: 8px 10px; font-size: 12px; line-height: 1.35; color: var(--muted); background: var(--paper, #f1ede1); }
+.vcard figcaption a { color: inherit; }
+.vmeta { margin: 6px 2px 0; font-size: 12px; color: var(--muted); }
+.vall { margin: 0; font-size: 14px; }
+.vall a { color: var(--ink, #14151a); }
+@media (max-width: 720px) { .vcard { flex-basis: 150px; } }
+"""
 
 
 # ---------- rendering (from the hand-off's render.py) ----------
@@ -244,7 +346,7 @@ def phase_html(p):
     gates = f'<div class="gates">{"".join(map(gate_html, p["checkpoints"]))}</div>' if p["checkpoints"] else ""
     return (f'<section class="phase" id="{_e(p["id"])}" aria-labelledby="{_e(p["id"])}-h">'
             f'<h1 id="{_e(p["id"])}-h" tabindex="-1">{_e(p["name"])}</h1>'
-            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div></section>')
+            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div>{videos_html(p)}</section>')
 
 
 def nav_html(p):
@@ -266,7 +368,8 @@ def render(run_data_: dict) -> str:
     if run.get("findings_href"):
         links.append(f'<a href="{_e(run["findings_href"])}">What the videos taught us</a>')
     if run.get("videos_href"):
-        links.append(f'<a href="{_e(run["videos_href"])}">Every video</a>')
+        n = phases[0].get("videos_total", 0) if phases else 0
+        links.append(f'<a href="{_e(run["videos_href"])}">Every video{f" ({n})" if n else ""}</a>')
     extra = (" " + " · ".join(links)) if links else ""
     note = f'<span>{_e(run["note"])} </span>' if run.get("note") else ""
     cta = f'<span>{_e(run["run_hint"])} <strong>run this</strong></span>' if run.get("run_hint") else ""
@@ -284,7 +387,7 @@ def render(run_data_: dict) -> str:
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bruno+Ace&amp;display=swap">
 <style>
 {figtree}
-{css}</style>
+{css}{VIDEO_CSS}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
