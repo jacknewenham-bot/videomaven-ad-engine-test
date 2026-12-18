@@ -1,0 +1,50 @@
+{
+  "source": "https://example.com/v2",
+  "picked_because": "Ran 94 days in the ad library. Highest hold rate in the competitor set.",
+  "hook_type": "question",
+  "hook_why": "'Can you taste the difference?' puts the viewer in the chair. They stay to find out if they could.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "two mugs, one question"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 4,
+      "note": "supermarket coffee named"
+    },
+    {
+      "beat": "proof",
+      "at": 6,
+      "len": 8,
+      "note": "reaction close-ups"
+    },
+    {
+      "beat": "offer",
+      "at": 14,
+      "len": 4,
+      "note": "discount code"
+    }
+  ],
+  "strongest_beat": "proof: real faces reacting, hard to fake",
+  "weakest_beat": "problem: generic, could be any brand",
+  "copy": [
+    "split screen for the first five seconds",
+    "cut every 1.5 seconds in the proof"
+  ],
+  "dont_copy": [
+    "discount code (we lead with free bag)"
+  ],
+  "buyer_words": [
+    "tastes like the cafe"
+  ],
+  "scores": {
+    "hold_3s": 0.38,
+    "outlier_x": null,
+    "spend_days": 94
+  },
+  "video": "v2 kitchen split-screen taste test (competitor ad)"
+}

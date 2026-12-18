@@ -113,7 +113,8 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 - `handoff.html`: what to do next once the script is approved
 - `visuals/<stage>.html`: a visual summary of each stage and the choices made
 - `style.json`: the one video to copy, its measured shots, and any borrowed elements, from checkpoint 3b
-- `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, and the transcript
+- `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, the transcript, and `findings.json` (hook, beats, what worked)
+- `research/findings.md` and `visuals/findings.html`: what the videos taught us, one video at a time and the patterns across them
 - `research/skill-rules.md`: the pass/fail table for the meta-ad-concepts and meta-ad-copy rules
 - `reviews/<checkpoint>.html`: a decision page per checkpoint
 - `research/`: primary research, the ads audit, where competitors lose, where you win, evidence, and ranked angles
@@ -137,6 +138,7 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 | `status RUN` | Every stage by phase, with where you come in |
 | `journey RUN` | Rebuild the visual map |
 | `rules RUN` | Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules. `done` won't close those stages until they pass |
+| `findings RUN` | What every watched video taught us: hook, beats, strongest beat, what to copy, and the patterns across them |
 | `watch VIDEO --out DIR` | Frames, a contact sheet, cut timings, and audio, so Claude watches the video itself |
 | `visual RUN STAGE` | Build a stage's visual summary from `visuals/STAGE.json` |
 | `style RUN [--check]` | Check the reference board, or write `style.json` from the checkpoint 3b picks |

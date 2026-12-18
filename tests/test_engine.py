@@ -605,3 +605,33 @@ def test_final_review_blocks_export_on_a_drifted_script(tmp_path):
     md, blocking = review_final.run(folder)
     assert blocking >= 1 and "FAIL" in md
     assert main(["export", str(folder)]) != 0
+
+
+def test_findings_gathers_watched_videos_and_gates_the_stage(tmp_path):
+    from engine import findings
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    w = folder / "research" / "watch"
+    for d in (SAMPLE / "watch").iterdir():
+        (w / d.name).mkdir(parents=True)
+        for f in d.iterdir():
+            (w / d.name / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+    r = findings.build(folder)
+    assert r["videos"] == 4 and r["with_findings"] == 4 and not r["incomplete"]
+    md = (folder / "research" / "findings.md").read_text(encoding="utf-8")
+    assert "hook > problem > proof > offer" in md and "object to lens" in md and "Strongest:" in md
+    page = (folder / "visuals" / "findings.html").read_text(encoding="utf-8")
+    assert "Hook types that keep showing up" in page and "tastes flat" in page
+    # a watched video with no findings blocks the evidence stage
+    (w / "v99").mkdir()
+    (w / "v99" / "cuts.json").write_text(json.dumps({"video": "x.mp4", "seconds": 10, "shots": 2}), encoding="utf-8")
+    run = Run(folder)
+    _finish_until(run, "evidence")
+    assert main(["done", str(folder), "evidence"]) != 0
+    (w / "v99" / "findings.json").write_text(json.dumps({"hook_type": "question", "hook_why": "asks", "beats": [{"beat": "hook", "at": 0, "len": 2}],
+                                                          "strongest_beat": "hook", "copy": ["the question"]}), encoding="utf-8")
+    assert main(["done", str(folder), "evidence"]) == 0
+    # our own cut is never a reference
+    (w / "mine").mkdir()
+    (w / "mine" / "cuts.json").write_text(json.dumps({"video": "cuts/C1.mp4", "ours": True, "seconds": 15}), encoding="utf-8")
+    assert findings.build(folder)["videos"] == 5

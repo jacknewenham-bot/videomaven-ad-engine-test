@@ -1,0 +1,44 @@
+{
+  "source": "https://example.com/v13",
+  "picked_because": "Pattern, not a single video: 7 of the top 10 use this caption style.",
+  "hook_type": "callout",
+  "hook_why": "'Stop buying coffee from the supermarket' names the viewer's habit. People check whether it's about them.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "callout"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 5
+    },
+    {
+      "beat": "proof",
+      "at": 7,
+      "len": 5
+    },
+    {
+      "beat": "offer",
+      "at": 12,
+      "len": 3
+    }
+  ],
+  "strongest_beat": "captions: readable with sound off, one word at a time holds the eye",
+  "weakest_beat": "offer: vague",
+  "copy": [
+    "word-by-word captions, low center"
+  ],
+  "dont_copy": [
+    "the callout wording"
+  ],
+  "buyer_words": [],
+  "scores": {
+    "hold_3s": 0.33,
+    "outlier_x": 4,
+    "spend_days": null
+  },
+  "video": "v13 word-by-word captions (organic outlier)"
+}

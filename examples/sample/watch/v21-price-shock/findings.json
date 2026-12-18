@@ -1,0 +1,43 @@
+{
+  "source": "https://example.com/v21",
+  "picked_because": "Best three-second hold of any hook in the pool: 41%.",
+  "hook_type": "price shock",
+  "hook_why": "Two numbers side by side ($700 machine, $4 beans) make the viewer do the math themselves. Self-generated conclusions stick.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 2,
+      "note": "$700 machine, $4 beans"
+    },
+    {
+      "beat": "problem",
+      "at": 2,
+      "len": 5,
+      "note": "old beans in a good machine"
+    },
+    {
+      "beat": "offer",
+      "at": 7,
+      "len": 5,
+      "note": "subscription pitch"
+    }
+  ],
+  "strongest_beat": "hook: the numbers do the work",
+  "weakest_beat": "no proof beat at all; it asks for trust",
+  "copy": [
+    "a cost question in the first two seconds"
+  ],
+  "dont_copy": [
+    "skipping proof"
+  ],
+  "buyer_words": [
+    "spent $700 and it tastes like the office"
+  ],
+  "scores": {
+    "hold_3s": 0.41,
+    "outlier_x": null,
+    "spend_days": 40
+  },
+  "video": "v21 price-shock hook (competitor ad)"
+}

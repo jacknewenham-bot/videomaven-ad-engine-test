@@ -153,6 +153,9 @@ def build(run_folder) -> Path:
         next_html = ("<div class='card inv next-up' data-enter='3'><div><span class='label'>Run complete</span><h2 style='margin:4px 0 6px'>Everything is approved</h2>"
                      "<p style='margin:0'>The plan, the scripts, and the VideoClaw brief are in this folder.</p></div><div><a class='btn' href='handoff.html'>What to do next</a></div></div>")
 
+    findings_link = ""
+    if (folder / "visuals" / "findings.html").exists():
+        findings_link = "<p class='muted' data-enter='4' style='margin-top:12px'><a href='visuals/findings.html'>What the videos taught us</a>: hooks, beats, and what to copy, across every video watched.</p>"
     done_ids = [s.id for s in STAGES if statuses[s.id] in (DONE, APPROVED) and (folder / "visuals" / f"{s.id}.html").exists()]
     last_html = ""
     if done_ids:
@@ -204,7 +207,7 @@ def build(run_folder) -> Path:
 <section class="hero"><div class="wrap">
   <div class="kicker" data-enter="1"><span class="pill teal">Ad engine run</span><span class="pill">{_e(maker)}</span><span class="pill mono">${cost:.2f} data spend</span></div>
   <h1 data-enter="2">{_e(brand)}</h1>
-  {next_html}{last_html}
+  {next_html}{last_html}{findings_link}
 </div></section>
 <section><div class="wrap">
   <div class="section-head"><h2>The process</h2><span class="muted">Eight phases, 28 steps, six places you decide. Click any mark to see what happened.</span></div>

@@ -1,0 +1,11 @@
+{
+  "video": "v21 price-shock hook (competitor ad)",
+  "seconds": 12,
+  "shots": 3,
+  "cuts_per_10s": 2.5,
+  "cuts_at_s": [
+    2,
+    7
+  ],
+  "frames": 15
+}

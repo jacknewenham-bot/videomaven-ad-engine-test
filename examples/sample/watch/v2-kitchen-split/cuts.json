@@ -1,0 +1,12 @@
+{
+  "video": "v2 kitchen split-screen taste test (competitor ad)",
+  "seconds": 18,
+  "shots": 6,
+  "cuts_per_10s": 3.3,
+  "cuts_at_s": [
+    2,
+    6,
+    14
+  ],
+  "frames": 15
+}

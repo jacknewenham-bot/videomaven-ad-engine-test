@@ -1,0 +1,12 @@
+{
+  "video": "v1 roaster at the bench (organic outlier)",
+  "seconds": 15,
+  "shots": 4,
+  "cuts_per_10s": 2.0,
+  "cuts_at_s": [
+    1.5,
+    5.5,
+    10.5
+  ],
+  "frames": 15
+}

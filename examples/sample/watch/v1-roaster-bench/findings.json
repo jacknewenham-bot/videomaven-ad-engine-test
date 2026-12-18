@@ -1,0 +1,53 @@
+{
+  "source": "https://example.com/v1",
+  "picked_because": "Outlier: 6x the channel's median views. 41% held to 3 seconds.",
+  "hook_type": "object to lens",
+  "hook_why": "A physical thing (the date stamp) fills the frame before anyone speaks. The eye has a question before the ear does.",
+  "beats": [
+    {
+      "beat": "hook",
+      "at": 0,
+      "len": 1.5,
+      "note": "date stamp held to lens"
+    },
+    {
+      "beat": "problem",
+      "at": 1.5,
+      "len": 4,
+      "note": "'most bags are months old'"
+    },
+    {
+      "beat": "proof",
+      "at": 5.5,
+      "len": 5,
+      "note": "beans pouring, date on bag"
+    },
+    {
+      "beat": "offer",
+      "at": 10.5,
+      "len": 4.5,
+      "note": "first bag free"
+    }
+  ],
+  "strongest_beat": "proof: the date on the bag is checkable, shown not said",
+  "weakest_beat": "offer: said quickly, no reason to act now",
+  "copy": [
+    "object in the first frame",
+    "four shots, no more",
+    "captions low center, word by word"
+  ],
+  "dont_copy": [
+    "their words",
+    "their roastery"
+  ],
+  "buyer_words": [
+    "tastes flat",
+    "when was this roasted"
+  ],
+  "scores": {
+    "hold_3s": 0.41,
+    "outlier_x": 6,
+    "spend_days": null
+  },
+  "video": "v1 roaster at the bench (organic outlier)"
+}

@@ -74,8 +74,9 @@ def watch(video, out_dir, every: float = 1.0) -> dict:
     if has_audio(video):
         audio = out / "audio.wav"
         subprocess.run([ff, "-v", "error", "-y", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(audio)], check=True)
+    ours = any(part in ("cuts", "footage") for part in video.resolve().parts)  # our own video, not a reference
     info = {
-        "video": str(video), "seconds": round(length, 2), "frame_every_s": every, "frames": len(shots),
+        "video": str(video), "ours": ours, "seconds": round(length, 2), "frame_every_s": every, "frames": len(shots),
         "sheet": str(out / "sheet.jpg"), "sheet_layout": f"{cols} across, read left to right, top to bottom; frame k is at {every}*(k-1) seconds",
         "cuts_at_s": cut_times, "cuts_per_10s": round(10 * len(cut_times) / length, 1) if length else 0,
         "audio": str(audio) if audio else None,
@@ -119,5 +120,28 @@ Fill `shots.json` (one row per shot, start and length already measured): framing
 - Proof shown:
 - Call to action:
 - Sound:
+
+## Findings
+
+Fill every line. This is what the run learns from this video. `python -m engine findings RUN` gathers these across all watched videos.
+
+- Why it was picked: (the evidence: outlier multiple, hold rate, spend, purchases, comments)
+- Hook type: (question, callout, number, mistake, object to lens, price shock, demo, before-after)
+- Why the hook works: (one line, mechanism not adjectives)
+- Beats, in order with times: (hook 0-2s, problem 2-6s, proof 6-10s, offer 10-15s)
+- Strongest beat and why:
+- Weakest beat and why:
+- What to copy: (the structure, the shot, the device; never the words)
+- What not to copy:
+- Buyer words heard: ("..." with the time)
+
+### Also fill `findings.json` next to this file. Same content, as data.
 """, encoding="utf-8")
+    fj = out / "findings.json"
+    if not fj.exists() and not ours:
+        fj.write_text(json.dumps({
+            "video": video.name, "source": "", "picked_because": "", "hook_type": "", "hook_why": "",
+            "beats": [{"beat": "hook", "at": 0, "len": 0, "note": ""}], "strongest_beat": "", "weakest_beat": "",
+            "copy": [], "dont_copy": [], "buyer_words": [], "scores": {"hold_3s": None, "outlier_x": None, "spend_days": None},
+        }, indent=2) + "\n", encoding="utf-8")
     return info

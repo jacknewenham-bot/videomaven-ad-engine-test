@@ -1,0 +1,12 @@
+{
+  "video": "v13 word-by-word captions (organic outlier)",
+  "seconds": 15,
+  "shots": 5,
+  "cuts_per_10s": 3.0,
+  "cuts_at_s": [
+    2,
+    7,
+    12
+  ],
+  "frames": 15
+}

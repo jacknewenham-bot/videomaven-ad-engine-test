@@ -126,7 +126,7 @@ Everything you write in the chat, in the visuals, in proposals, and in scripts:
 Follow `skills/choose-test`. This phase narrows everything to one brief VideoClaw can act on.
 - **`shortlist`**: two or three candidates, with the references that fit and a draft hook.
 - **`cp3`** (must have): expert and founder pick one concept.
-- **`references`**: the `reference-board` skill builds eight to 12 primary styles, **each one real video Claude has watched**, with its shots measured, plus videos strong on one element (hook, script, pacing, captions, messenger, proof, call to action, sound).
+- **`references`**: the `reference-board` skill builds eight to 12 primary styles, **each one real video Claude has watched**, with its shots measured, plus videos strong on one element (hook, script, pacing, captions, messenger, proof, call to action, sound). Every candidate on the board has its findings, and the board's `why` for each video comes from them.
 - **`cp3b`** (must have): pick the one video VideoClaw remakes shot for shot, then at most two element borrows. Writes `RUN/style.json`.
 - **`brief`**: one concept, the primary style and element picks, the script wording, and which skill to apply. `python -m engine brief RUN RUN/brief.json` writes `RUN/videoclaw-brief.md`.
 

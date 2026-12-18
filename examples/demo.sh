@@ -25,6 +25,7 @@ cp "$S/scripts/C1.md" "$RUN/scripts/C1.md"
 cp "$S/brief.json" "$RUN/brief.json"
 cp "$S/research/competitors.md" "$RUN/research/competitors.md"
 mkdir -p "$RUN/visuals" && cp "$S"/visuals/*.json "$RUN/visuals/"
+mkdir -p "$RUN/research/watch" && cp -r "$S"/watch/* "$RUN/research/watch/"
 step () { $E done "$RUN" "$1" >/dev/null; echo "  done: $1"; }
 decide () { out=$($E decide "$RUN" "$1" --approve --picks "$2" --reviewer demo --notes "$3"); echo "  ${out%%$'\n'*}"; }
 
