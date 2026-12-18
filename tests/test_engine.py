@@ -681,6 +681,7 @@ def test_final_review_blocks_export_on_a_drifted_script(tmp_path):
         else:
             assert main(["done", str(folder), s.id, "--skip", "test"]) == 0
     assert main(["brief", str(folder), str(folder / "brief.json")]) == 0
+    _watched(folder)
     md, blocking = review_final.run(folder)
     assert blocking == 0, md
     (folder / "scripts" / "C1.md").write_text((folder / "scripts" / "C1.md").read_text(encoding="utf-8").replace(
@@ -816,6 +817,15 @@ def test_dashboard_starts_itself_and_survives(tmp_path, monkeypatch):
                 os.kill(pid, signal.SIGTERM)
             except OSError:
                 pass
+
+
+def _watched(folder):
+    """Mark every source video in style.json as watched, as ./wma watch would."""
+    sj = json.loads((Path(folder) / "style.json").read_text(encoding="utf-8"))
+    for i, src in enumerate((sj.get("primary") or {}).get("sources") or []):
+        d = Path(folder) / "research" / "watch" / f"w{i}"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "findings.json").write_text(json.dumps({"source": src}), encoding="utf-8")
 
 
 def _sample_run(tmp_path):
@@ -1011,6 +1021,12 @@ def test_run_end_says_complete_and_handoff_follows(tmp_path):
         else:
             run.complete(s.id, skip="test")
     (folder / "plan.md").write_text("# plan\n", encoding="utf-8")
+    from engine import export as _ex
+    card = journey.next_card(Run(folder))
+    assert "out of date" in card or "changed since" in card  # plan.md not written by export
+    st = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    st["exported"] = {"fingerprint": _ex._run_fingerprint(folder)}
+    (folder / "state.json").write_text(json.dumps(st), encoding="utf-8")
     card = journey.next_card(Run(folder))
     assert "COMPLETE" in card and "engine export" not in card
     html = handoff.build(folder).read_text(encoding="utf-8")
@@ -1091,6 +1107,7 @@ def _plan_run(tmp_path):
             pass
         if s.id == "brief":
             assert main(["brief", str(folder), str(folder / "brief.json")]) == 0
+    _watched(folder)
     return folder
 
 
@@ -1217,3 +1234,66 @@ def test_the_chosen_video_tool_is_named_everywhere(tmp_path):
     b = brief.prepare(folder, b)
     md = brief.to_markdown(b)
     assert "VideoMaven" in md and "VideoClaw" not in md
+
+
+# ---- from the five-run test report (Dec 18) ----
+
+def test_money_and_counts_refuse_nan_negative_and_inf(tmp_path):
+    folder = tmp_path / "m"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    for bad in ("nan", "-1", "inf"):
+        with pytest.raises(SystemExit):
+            main(["cost", str(folder), "--usd", bad, "--what", "x"])
+        with pytest.raises(SystemExit):
+            main(["budget", str(folder), "--usd", bad])
+    with pytest.raises(SystemExit):
+        main(["searched", str(folder), "--source", "g", "--what", "x", "--found", "-3"])
+
+
+def test_changing_style_or_concepts_after_cp4_blocks_export(tmp_path):
+    from engine import review_final
+    folder = _plan_run(tmp_path)
+    assert review_final.run(folder)[1] == 0
+    c = json.loads((folder / "concepts.json").read_text(encoding="utf-8"))
+    (folder / "concepts.json").write_text(json.dumps(c) + " ", encoding="utf-8")
+    md, blocking = review_final.run(folder)
+    assert blocking >= 1 and "concepts" in md
+
+
+def test_unwatched_video_to_copy_blocks_export(tmp_path):
+    import shutil as _sh
+    from engine import review_final
+    folder = _plan_run(tmp_path)
+    _sh.rmtree(folder / "research" / "watch" / "w0")
+    md, blocking = review_final.run(folder)
+    assert blocking >= 1 and "Not watched" in md
+
+
+def test_broken_production_json_never_switches_the_path(tmp_path):
+    folder = tmp_path / "pj"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    run = Run(folder)
+    (folder / "production.json").write_text(json.dumps({"maker": "film"}), encoding="utf-8")
+    _finish_until(run, "production")
+    run.complete("production")
+    (folder / "production.json").write_text('{"maker": "videoclaw",', encoding="utf-8")
+    assert Run(folder).mode() == "film"
+    assert "valid JSON" in (Run(folder).output_problem("production") or "")
+
+
+def test_watch_refuses_a_non_video_and_leaves_no_folder(tmp_path):
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg")
+    from engine import watch
+    bad = tmp_path / "x.mp4"
+    bad.write_text("not a video", encoding="utf-8")
+    out = tmp_path / "w" / "x"
+    with pytest.raises(ValueError):
+        watch.watch(bad, out)
+    assert not out.exists()
+
+
+def test_film_mode_handoff_and_plan_name_no_tool(tmp_path):
+    from engine import production
+    assert "VideoClaw" not in production.name_tool("Paste the brief into VideoClaw", production.FILM)
+    assert production.name_tool("Paste the brief into VideoClaw", "VideoMaven") == "Paste the brief into VideoMaven"

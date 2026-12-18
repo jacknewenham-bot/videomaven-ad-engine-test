@@ -11,9 +11,9 @@ Claude asks these one group at a time, with choices where possible, and writes t
 
 ## 2. What you can produce (asked early: it reshapes the whole plan)
 Ask these with clear yes or no choices, then save the answers in `production.json`.
-Ask first: **who makes the video?** VideoClaw (AI makes it from the brief, nothing to film), you film it, or both.
+Start by asking **which tool builds the video**: VideoClaw, VideoMaven, another tool they name, or they film it themselves (or both). Save the tool as `tool` and who makes it as `maker`. The output is a script and a shot-for-shot plan either way, named for their tool.
 
-If VideoClaw makes it, ask only these:
+If a tool makes it, ask only these:
 - What brand assets can it use: logo, product images, packaging, existing clips?
 - Can you share screenshots (results, reviews, messages), with details blurred?
 - Do you have client clips or quotes you have permission to use?

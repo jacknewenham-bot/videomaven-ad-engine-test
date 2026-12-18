@@ -34,6 +34,18 @@ def _row(ok, check, detail="", block=True):
     return {"ok": bool(ok), "check": check, "detail": detail, "block": block}
 
 
+def plan_scripts(run_folder) -> tuple:
+    """(scripts in the plan, scripts left over from an earlier concept). The plan's scripts are the concept picked at checkpoint 3."""
+    folder = Path(run_folder)
+    allf = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
+    st = json.loads((folder / "state.json").read_text(encoding="utf-8")) if (folder / "state.json").exists() else {}
+    picks = set((st.get("stages", {}).get("cp3") or {}).get("picks") or [])
+    if not picks:
+        return allf, []
+    keep = [f for f in allf if f.stem in picks]
+    return keep, [f for f in allf if f not in keep]
+
+
 def run_checks(run_folder) -> list:
     folder = Path(run_folder)
     run = Run(folder)
@@ -67,6 +79,13 @@ def run_checks(run_folder) -> list:
         prim = ((json.loads(sj0.read_text(encoding="utf-8")) if sj0.exists() else {}).get("primary") or {}).get("id", "")
         out.append(_row(bool(prim) and prim in picks3b, "The video to copy is the one picked at checkpoint 3b",
                         f"Checkpoint 3b: {', '.join(picks3b) or 'nothing'}. style.json: {prim or 'none'}."))
+        if sj0.exists():
+            from . import media
+            srcs = ((json.loads(sj0.read_text(encoding="utf-8")).get("primary") or {}).get("sources") or [])
+            unwatched = [x for x in srcs if not media.find(folder, x)]
+            out.append(_row(bool(srcs) and not unwatched, "The video to copy was watched, with its shots measured",
+                            ("Not watched: " + ", ".join(unwatched[:2]) + ". Watch it with ./wma watch --source, or pick a watched one at checkpoint 3b.")
+                            if unwatched else ("Watched" if srcs else "style.json names no source video")))
     cp4 = state["stages"].get("cp4", {})
     if cp4.get("status") == APPROVED:
         picks4 = cp4.get("picks") or []
@@ -75,7 +94,7 @@ def run_checks(run_folder) -> list:
         then = cp4.get("hashes") or {}
         now = run.fingerprints(picks4)
         changed = [k for k, v in then.items() if now.get(k) != v]
-        out.append(_row(bool(then) and not changed, "Script and brief unchanged since checkpoint 4",
+        out.append(_row(bool(then) and not changed, "Script, brief, video to copy, and concepts unchanged since checkpoint 4",
                         ("Changed after approval: " + ", ".join(changed) + ". Approve checkpoint 4 again.") if changed
                         else ("Same as approved" if then else "Checkpoint 4 was approved before fingerprints existed. Approve it again.")))
 
@@ -101,8 +120,11 @@ def run_checks(run_folder) -> list:
         out.append(_row(False, "Concepts follow the meta-ad-concepts rules", "concepts.json is missing"))
 
     # 3 and 4. Scripts
-    scripts = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
-    out.append(_row(bool(scripts), "At least one approved script", f"{len(scripts)} script(s)" if scripts else "scripts/ is empty"))
+    scripts, leftover = plan_scripts(folder)
+    out.append(_row(bool(scripts), "A script for the concept picked at checkpoint 3", f"{', '.join(s.stem for s in scripts)}" if scripts else "No script for the picked concept in scripts/"))
+    if leftover:
+        out.append(_row(False, "Scripts from an earlier concept are left out of the plan",
+                        ", ".join(s.name for s in leftover) + " stay in scripts/ but aren't in plan.md or the review.", block=False))
     vale = shutil.which("vale")
     corpus = rules.research_text(folder)
     for sf in scripts:
@@ -200,7 +222,8 @@ def run(run_folder) -> tuple:
     """Returns (markdown, blocking_count). Writes RUN/research/final-review.md."""
     folder = Path(run_folder)
     results = run_checks(folder)
-    md = report(results)
+    from .production import name_tool, tool_of
+    md = name_tool(report(results), tool_of(folder))
     (folder / "research").mkdir(exist_ok=True)
     (folder / "research" / "final-review.md").write_text(md, encoding="utf-8")
     return md, sum(1 for r in results if not r["ok"] and r["block"])

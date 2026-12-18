@@ -34,16 +34,29 @@ def tool_name(profile: dict) -> str:
     return t or "VideoClaw"
 
 
+FILM = "film"  # tool_of's answer when the brand films it: no tool to name
+
+
 def tool_of(run_folder) -> str:
     p = Path(run_folder) / "production.json"
     try:
-        return tool_name(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else "VideoClaw"
+        prof = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     except ValueError:
         return "VideoClaw"
+    if str(prof.get("maker", "")).lower() == "film":
+        return FILM
+    return tool_name(prof)
 
 
 def name_tool(text: str, tool: str) -> str:
-    """Show the person's own tool wherever the process names VideoClaw."""
+    """Show the person's own tool wherever the process names VideoClaw. When they film it, name no tool at all."""
+    if tool == FILM:
+        for a, b in (("Write the VideoClaw brief", "Write the shot-for-shot brief"), ("the VideoClaw brief", "the shot-for-shot brief"),
+                     ("The VideoClaw brief", "The shot-for-shot brief"), ("# VideoClaw brief", "# Shot-for-shot brief"),
+                     ("VideoClaw brief", "shot-for-shot brief"), ("VideoClaw makes the video", "A video tool makes the video"),
+                     ("for VideoClaw", "for the video"), ("VideoClaw", "the video tool")):
+            text = text.replace(a, b)
+        return text
     return text if not tool or tool == "VideoClaw" else text.replace("VideoClaw", tool)
 
 # Asked only if you film (maker "film" or "both").

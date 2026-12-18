@@ -43,6 +43,10 @@ def next_card(run: Run, url: str = None) -> str:
     total = sum(1 for st in statuses.values() if st != SKIPPED)
     if stage is None:
         page = f"Your WMA page: {url}" if url else f"Open your WMA page: ./wma open {run.folder}"
+        from .export import is_current
+        if (run.folder / "plan.md").exists() and not is_current(run.folder):
+            return "\n".join([RULE, "NEXT STEP", "", f"All {total} WMA stages done, but something changed since plan.md was exported.",
+                               f"Export again so the plan matches: ./wma export {run.folder}", page, RULE])
         if (run.folder / "plan.md").exists():
             return "\n".join([RULE, "YOUR WMA RUN IS COMPLETE", "", f"All {total} WMA stages are done and the plan is exported.",
                                f"The plan: {run.folder}/plan.md", f"What to do next: {run.folder}/handoff.html",
@@ -64,8 +68,12 @@ def next_card(run: Run, url: str = None) -> str:
     if stage.output:
         lines.append(f"You'll get:   {run.folder}/{stage.output}")
     st_all = run._load()["stages"]
-    if (st_all.get("cp4") or {}).get("status") == APPROVED and not (run.folder / "plan.md").exists():
-        lines += ["", f"Your plan is approved. Export it any time: ./wma export {run.folder}"]
+    if (st_all.get("cp4") or {}).get("status") == APPROVED:
+        from .export import is_current
+        if not (run.folder / "plan.md").exists():
+            lines += ["", f"Your plan is approved. Export it any time: ./wma export {run.folder}"]
+        elif not is_current(run.folder):
+            lines += ["", f"plan.md is out of date: something changed since it was exported. Export again: ./wma export {run.folder}"]
     if run._load().get("delegate"):
         lines += ["", "Claude decides: Claude takes its recommendation at each checkpoint, recorded as Claude (delegated).",
                   "It still stops for you before any paid call over budget, before launch, and before anything is published."]

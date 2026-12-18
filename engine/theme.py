@@ -401,7 +401,7 @@ def page(title: str, body: str, brand: str = "", crumb: str = "", progress: tupl
 <div class="wshell">{_sidebar(prefix, crumb, brand, demo)}
 <div class="wpanel">{status}
 <main id="main">{body}</main>
-<footer><span>Every number and quote on this page comes from the run's research files.</span></footer>
+<footer><span>Built from this run's research files and proposals. Check anything that matters against its source link.</span></footer>
 </div></div>
 <script>{script}</script></body></html>"""
     if CURRENT_RUN:

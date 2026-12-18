@@ -5,7 +5,7 @@ and each page has a Comments panel. Comments are saved in RUN/comments.jsonl.
 
     ./wma comments RUN                     open comments, grouped by page
     ./wma comments RUN --all               every comment, with replies
-    ./wma comments RUN --reply ID "text"   answer it (it stays open)
+    ./wma comments RUN --id ID --reply "text"   answer it (it stays open)
     ./wma comments RUN --resolve ID [--reply "text"]   answer and close it
 
 Claude checks open comments before every stage and at every checkpoint, acts on them,

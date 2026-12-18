@@ -263,9 +263,13 @@ def check_sources(text: str, corpus: str) -> list:
     """Buyer words and quoted proof must come from the research, word for word. Nothing invented."""
     p = _sections(text)
     words = [w.strip(' "\u201c\u201d\'') for w in _bullets(_find(p, "buyer words"))]
-    quotes = [q for l in _bullets(_find(p, "proof")) for q in re.findall(r"[\"\u201c]([^\"\u201d]{6,})[\"\u201d]", l)]
+    # Anything in quotes of three words or more, anywhere people will read or hear it, is someone's words and must be real.
+    skip = ("variations", "lint notes", "buyer words")
+    copy_lines = [l for k, ls in p.items() if k != "_head" and not any(x in k for x in skip) for l in ls]
+    quotes = [q.strip() for l in copy_lines for q in re.findall(r"[\"\u201c]([^\"\u201d]+)[\"\u201d]", l)
+              if len(re.findall(r"[\w']+", q)) >= 3]
     missing = [q for q in [w for w in words if w] + quotes if _norm(q) and _norm(q) not in corpus]
-    return [_r(not missing, "Buyer words and quoted proof come from the research, word for word", "meta-ad-copy: never invent quotes",
+    return [_r(not missing, "Buyer words and every quote in the copy come from the research, word for word", "meta-ad-copy: never invent quotes",
                "Not found in the run's research: " + "; ".join(f'"{q}"' for q in missing[:4]) + ". Use the exact words from an interview, review, call, or video, or remove them.")]
 
 
@@ -313,7 +317,8 @@ def check_run(run_folder, stage: str = "all") -> tuple:
             res = check_script(sf.read_text(encoding="utf-8"), maker_of(folder)) + check_sources(sf.read_text(encoding="utf-8"), corpus)
             parts.append(report(f"Script {sf.stem} (meta-ad-copy)", res))
             blocking += len(summarize(res)["blocking"])
-    text = "# Skill rules check\n\n" + "\n".join(parts)
+    from .production import name_tool, tool_of
+    text = name_tool("# Skill rules check\n\n" + "\n".join(parts), tool_of(folder))
     (folder / "research").mkdir(exist_ok=True)
     (folder / "research" / "skill-rules.md").write_text(text, encoding="utf-8")
     return text, blocking

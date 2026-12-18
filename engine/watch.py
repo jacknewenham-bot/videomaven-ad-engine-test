@@ -45,11 +45,38 @@ def has_audio(video) -> bool:
     return "Audio:" in out
 
 
-def cuts(video, threshold: float = 0.3) -> list:
-    """Timestamps (seconds) where the picture changes enough to count as a cut."""
-    p = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video), "-vf", f"select='gt(scene,{threshold})',showinfo",
+def scene_scores(video) -> list:
+    """(time, scene change score 0-1) for every frame."""
+    p = subprocess.run([_ffmpeg(), "-hide_banner", "-i", str(video), "-vf", "select='gte(scene,0)',metadata=print:key=lavfi.scene_score",
                         "-an", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return [round(float(t), 2) for t in re.findall(r"pts_time:([\d.]+)", p.stderr)]
+    out, t = [], None
+    for line in p.stderr.splitlines():
+        m = re.search(r"pts_time:([\d.]+)", line)
+        if m:
+            t = float(m.group(1))
+            continue
+        m = re.search(r"lavfi\.scene_score=([\d.]+)", line)
+        if m and t is not None:
+            out.append((t, float(m.group(1))))
+            t = None
+    return out
+
+
+def cuts(video, threshold: float = 0.3) -> list:
+    """Timestamps (seconds) where the shot changes. A big change in the picture always counts. A smaller one
+    counts when it stands well above the frames around it (two shots in similar colors), so quiet cuts aren't missed."""
+    scores = scene_scores(video)
+    found = []
+    for i, (t, sc) in enumerate(scores):
+        if t < 0.05:
+            continue
+        near = sorted(x for _, x in scores[max(0, i - 15): i] + scores[i + 1: i + 16])
+        median = near[len(near) // 2] if near else 0.0
+        local_peak = all(sc >= x for _, x in scores[max(0, i - 3): i + 4])
+        if sc > threshold or (local_peak and sc > 0.02 and sc > 8 * median + 0.01):
+            if not found or t - found[-1] > 0.15:
+                found.append(round(t, 2))
+    return found
 
 
 def _ours(video: Path, out: Path) -> bool:
@@ -72,6 +99,20 @@ def watch(video, out_dir, every: float = 1.0, source: str = "", force: bool = Fa
         if earlier:
             raise ValueError(f"Already watched as {earlier} (same file). Use that one; add this link to its findings.json 'aliases'. --force to watch again.")
     ff = _ffmpeg()
+    # Check it's a real video before making anything, so a bad file leaves no half-made folder behind
+    probe = subprocess.run([ff, "-hide_banner", "-i", str(video)], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    if "Video:" not in probe or not re.search(r"Duration: \d+:\d+:[\d.]+", probe):
+        raise ValueError(f"Can't read {video} as a video. Get the actual video file (mp4, mov, webm) and watch that.")
+    fresh = not out.exists()
+    try:
+        return _watch(video, out, every, source, digest, ff)
+    except BaseException:
+        if fresh and out.exists():
+            shutil.rmtree(out, ignore_errors=True)
+        raise
+
+
+def _watch(video, out, every, source, digest, ff) -> dict:
     frames = out / "frames"
     frames.mkdir(parents=True, exist_ok=True)
     for old in frames.glob("f_*.jpg"):
@@ -132,7 +173,7 @@ def watch(video, out_dir, every: float = 1.0, source: str = "", force: bool = Fa
 
 This file is written by `./wma watch` and only lists what was measured. The record of the video is in two files next to it:
 
-- `shots.json`: one row per shot with its start, length, and a middle frame (`shots/`). Fill framing, what's on screen, on-screen text, and what's said. If this video becomes the one to copy, VideoClaw follows these rows.
+- `shots.json`: one row per shot with its start, length, and a middle frame (`shots/`). Fill framing, what's on screen, on-screen text, and what's said. If this video becomes the one to copy, the brief follows these rows.
 - `findings.json`: hook type, why it works, beats with times, strongest and weakest beat, what to copy, and buyer words heard. `./wma findings RUN` gathers them.
 
 Frames: {sheet_list}, one frame every {every:g} seconds; frame k is at {every:g} x (k - 1) seconds.{' Audio: `audio.wav`, for the transcript.' if audio else ''}

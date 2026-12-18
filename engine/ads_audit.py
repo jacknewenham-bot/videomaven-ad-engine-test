@@ -53,13 +53,35 @@ def _map_columns(header: list) -> dict:
     return found
 
 
+CODES = {"MYR": "RM", "USD": "$", "SGD": "S$", "AUD": "A$", "CAD": "C$", "GBP": "\u00a3", "EUR": "\u20ac", "IDR": "Rp", "INR": "\u20b9", "JPY": "\u00a5",
+         "THB": "\u0e3f", "PHP": "\u20b1", "HKD": "HK$", "NZD": "NZ$"}
+
+
+def _symbol(code: str) -> str:
+    c = str(code or "").strip().upper()
+    sym = CODES.get(c, c)
+    return sym if sym in ("$", "\u00a3", "\u20ac", "\u00a5", "\u20b9", "\u0e3f", "\u20b1") else (sym + " " if sym else "")
+
+
+def _header_currency(header: list) -> str:
+    """Meta puts the account currency in the spend column's name: 'Amount spent (MYR)'."""
+    for h in header:
+        m = re.search(r"\(([A-Z]{3})\)", str(h))
+        if m and "spent" in str(h).lower() or (m and "cost" in str(h).lower()):
+            return m.group(1)
+    return ""
+
+
 def load(path) -> list:
     with Path(path).open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         cols = _map_columns(reader.fieldnames or [])
+        head_cur = _header_currency(reader.fieldnames or [])
+        cur_col = next((h for h in (reader.fieldnames or []) if h.strip().lower() in ("currency", "account currency")), None)
         rows = []
         for r in reader:
             row = {k: r.get(h) for k, h in cols.items()}
+            row["currency"] = (r.get(cur_col) if cur_col else "") or head_cur
             if not (row.get("ad_name") or row.get("ad_id")):
                 continue
             rows.append(row)
@@ -103,12 +125,18 @@ def metrics(rows: list) -> list:
 
 
 def currency(rows: list) -> str:
-    """The currency the export is in, from its symbols or a Currency column."""
+    """The currency the export is in: a Currency column or the spend column's name first, then symbols in the cells. $ if nothing says."""
     for r in rows[:50]:
+        code = str(r.get("currency") or "").strip()
+        if code:
+            return _symbol(code)
         for k, v in r.items():
             if "currency" in str(k).lower() and str(v).strip():
-                return str(v).strip().upper() + " "
-            m = re.match(r"\s*(RM|S\$|A\$|C\$|US\$|\$|\u00a3|\u20ac|\u00a5|\u20b9|Rp)", str(v))
+                return _symbol(str(v))
+            m = re.search(r"\(([A-Z]{3})\)", str(k))
+            if m:
+                return _symbol(m.group(1))
+            m = re.match(r"\s*(RM|S\$|A\$|C\$|US\$|HK\$|\$|\u00a3|\u20ac|\u00a5|\u20b9|Rp)", str(v))
             if m:
                 return m.group(1) + ("" if m.group(1) in ("$", "\u00a3", "\u20ac", "\u00a5", "\u20b9") else " ")
     return "$"

@@ -39,7 +39,7 @@ That builds `RUN/reviews/<checkpoint>.html`: a page showing how the system got h
 | --- | --- | --- | --- | --- |
 | cp1 | Founder | Avatars from the building blocks | problem, awareness, value, beliefs to shift, offer | 2 to 4 |
 | cp2 | Reviewer | Reference ads and videos, plus complaint themes | type, format, hook, label, source | 3 to 8 |
-| cp3 | Reviewer + founder | Concepts from the concept matrix, all producible per production.json | avatar, desire, awareness, format, messenger, proof, production | 2 to 3 |
+| cp3 | Reviewer + founder | Concepts from the concept matrix, all producible per production.json | avatar, desire, awareness, format, messenger, proof, production | 1 |
 | cp4 | Reviewer | Finished scripts, before filming | length, best hook, proof, lint alerts left, production | all that pass |
 | cp5 | Reviewer | First cuts | length, hook in first 3s, captions, sound off works, fixes | all that pass |
 | cp6 | Reviewer | Live concepts with results | spend, cost per result, hook rate, hold rate, action | any |

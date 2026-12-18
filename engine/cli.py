@@ -14,6 +14,28 @@ from .run import GateError, Run
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 
 
+def money(v: str) -> float:
+    """A cost or budget in USD: a real number, zero or more. nan, inf, and negatives are refused."""
+    import math
+    try:
+        x = float(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{v!r} isn't an amount. Use a number like 0.04.")
+    if math.isnan(x) or math.isinf(x) or x < 0:
+        raise argparse.ArgumentTypeError(f"{v!r} isn't an amount. Use zero or more, like 0.04.")
+    return x
+
+
+def count(v: str) -> int:
+    try:
+        n = int(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{v!r} isn't a count. Use a whole number, 0 or more.")
+    if n < 0:
+        raise argparse.ArgumentTypeError(f"{v!r} isn't a count. Use 0 or more.")
+    return n
+
+
 def starter_files(folder: Path, brand: str) -> list:
     """Copy the files a run starts from into the run folder."""
     copied = []
@@ -75,7 +97,7 @@ def _write_or_print(md: str, out: str) -> None:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="engine", description="WMA: research, checkpoints, concepts, scripts, and first cuts.")
+    p = argparse.ArgumentParser(prog="./wma", description="WMA: research, checkpoints, concepts, scripts, and first cuts.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("doctor", help="Check your setup and say what's missing"); s.add_argument("--fix", action="store_true", help="Repair the skill links under .claude/skills")
@@ -83,7 +105,7 @@ def main(argv=None) -> int:
     s.add_argument("folder"); s.add_argument("--brand", required=True); s.add_argument("--offer", default=""); s.add_argument("--market", default="", help="Country the ads run in, e.g. MY or US")
     s.add_argument("--test", action="store_true", help="Test mode: dummy data, Claude fills in every answer, nothing is paid for")
     s.add_argument("--decide", choices=("me", "claude"), default="me", help="Who makes the checkpoint decisions. claude: Claude takes its recommendation, labeled as Claude's")
-    s.add_argument("--budget", type=float, default=None, help="Approved spend on paid data, in USD. Paid calls past it are refused")
+    s.add_argument("--budget", type=money, default=None, help="Approved spend on paid data, in USD. Paid calls past it are refused")
     s = sub.add_parser("next", help="What's next, what happens, and what you need to do"); s.add_argument("folder")
     s = sub.add_parser("status", help="Every stage and its status"); s.add_argument("folder")
     s = sub.add_parser("journey", help="Rebuild the visual journey map"); s.add_argument("folder")
@@ -98,10 +120,10 @@ def main(argv=None) -> int:
     s = sub.add_parser("rules", help="Check concepts and scripts against the meta-ad-concepts and meta-ad-copy rules"); s.add_argument("folder"); s.add_argument("--script", default="")
     s = sub.add_parser("watch", help="Watch a video file: frames, contact sheet, cuts, and audio for transcription"); s.add_argument("video"); s.add_argument("--out", required=True); s.add_argument("--every", type=float, default=1.0); s.add_argument("--source", default="", help="The Ad Library link or post link, for dedupe"); s.add_argument("--force", action="store_true")
     s = sub.add_parser("visual", help="Build the visual summary page for a stage from RUN/visuals/<stage>.json"); s.add_argument("folder"); s.add_argument("stage")
-    s = sub.add_parser("budget", help="Set the approved spend on paid data, in USD"); s.add_argument("folder"); s.add_argument("--usd", type=float, required=True)
+    s = sub.add_parser("budget", help="Set the approved spend on paid data, in USD"); s.add_argument("folder"); s.add_argument("--usd", type=money, required=True)
     s = sub.add_parser("reopen", help="Send a stage back, and every later stage built on it"); s.add_argument("folder"); s.add_argument("stage"); s.add_argument("--dry-run", action="store_true", help="List what would be sent back, change nothing")
     s = sub.add_parser("cost", help="Log a paid data call"); s.add_argument("folder")
-    s.add_argument("--provider", required=True); s.add_argument("--tool", required=True); s.add_argument("--usd", type=float, required=True); s.add_argument("--note", default="")
+    s.add_argument("--provider", required=True); s.add_argument("--tool", required=True); s.add_argument("--usd", type=money, required=True); s.add_argument("--note", default="")
     s = sub.add_parser("audit", help="Audit your own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0, help="Smallest spend to judge an ad, in the export's own currency"); s.add_argument("--out", default="")
     s = sub.add_parser("adfit", help="Keep only competitor ads that fit the ICP and niche"); s.add_argument("csv"); s.add_argument("--named", default="", help="File listing the named competitors, one per line"); s.add_argument("--out", default="")
     s = sub.add_parser("spotcheck", help="Sample AI video labels for the reviewer, or score a filled sample")
@@ -115,7 +137,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("score", help="Rank angles: a run folder (writes ranking.csv and the scoring page) or an angles CSV"); s.add_argument("csv"); s.add_argument("--top", type=int, default=20); s.add_argument("--explain", action="store_true", help="Show the working behind each score")
     s = sub.add_parser("searched", help="Log a search, scrape, or pull: where, what for, the query, how many results, the link, the cost")
     s.add_argument("folder"); s.add_argument("--source", required=True); s.add_argument("--what", required=True); s.add_argument("--query", default="")
-    s.add_argument("--found", type=int, default=0); s.add_argument("--url", default=""); s.add_argument("--usd", type=float, default=0.0)
+    s.add_argument("--found", type=count, default=0); s.add_argument("--url", default=""); s.add_argument("--usd", type=money, default=0.0)
     s.add_argument("--provider", default=""); s.add_argument("--tool", default=""); s.add_argument("--note", default="")
     s = sub.add_parser("research", help="Build the research activity page: every source, what it turned up, and every search"); s.add_argument("folder")
     s = sub.add_parser("matrix", help="The opportunity matrix: buyer group x awareness with scores and evidence, plus format x hook for the top angles"); s.add_argument("folder")
@@ -124,7 +146,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("videoreview", help="Check every structured video review, or print the request for one video"); s.add_argument("folder"); s.add_argument("--prompt", default="", metavar="WATCH_ID")
     s = sub.add_parser("seen", help="Has this source (Ad Library link or ID, post link) been watched already?"); s.add_argument("folder"); s.add_argument("source")
     s = sub.add_parser("cache", help="Look up or save something already paid for, such as an Atria advertiser ID"); s.add_argument("folder"); s.add_argument("kind", nargs="?"); s.add_argument("key", nargs="?"); s.add_argument("value", nargs="?")
-    s = sub.add_parser("comments", help="List the comments left on the dashboard pages, reply, or resolve"); s.add_argument("folder"); s.add_argument("--all", action="store_true"); s.add_argument("--reply", default=None); s.add_argument("--resolve", default=None, metavar="ID"); s.add_argument("--id", default=None)
+    s = sub.add_parser("comments", help="List the comments left on the dashboard pages, reply, or resolve"); s.add_argument("folder"); s.add_argument("--all", action="store_true"); s.add_argument("--reply", default=None, nargs="+", metavar="TEXT"); s.add_argument("--resolve", default=None, metavar="ID"); s.add_argument("--id", default=None)
     s = sub.add_parser("production", help="Show the production questions, or the limits for a profile"); s.add_argument("profile", nargs="?", default="")
     s = sub.add_parser("feasible", help="Check concepts against the production profile"); s.add_argument("concepts"); s.add_argument("profile")
     s = sub.add_parser("diversity", help="Run the diversity test on concepts.json"); s.add_argument("concepts")
@@ -168,13 +190,15 @@ def main(argv=None) -> int:
             _open_comments(a.folder)
         elif a.cmd == "status":
             run = Run(a.folder)
+            from .production import name_tool, tool_of
+            name = lambda t: name_tool(t, tool_of(a.folder))
             phase = None
             for stage, status in run.status():
                 if stage.phase != phase:
                     phase = stage.phase
-                    print(f"\n{phase}")
+                    print(name(f"\n{phase}"))
                 mark = {"done": "[x]", "approved": "[x]", "rejected": "[!]", "pending": "[ ]", "not needed": "[-]"}[status]
-                print(f"  {mark} {stage.id:16} {stage.name}" + ("  <- you" if stage.you_do else ""))
+                print(name(f"  {mark} {stage.id:16} {stage.name}" + ("  <- you" if stage.you_do else "")))
             print()
             print(journey.next_card(run))
         elif a.cmd == "journey":
@@ -423,9 +447,13 @@ def main(argv=None) -> int:
             else:
                 print(json.dumps(cache.load(a.folder), indent=2, ensure_ascii=False) or "{}")
         elif a.cmd == "comments":
+            words = a.reply or []
+            if words and len(words) > 1 and not (a.resolve or a.id):
+                a.id, words = words[0], words[1:]  # --reply ID "text" works too
             cid = a.resolve or a.id
+            text = " ".join(words)
             if cid:
-                comments.reply(a.folder, cid, a.reply or "", resolve=bool(a.resolve))
+                comments.reply(a.folder, cid, text, resolve=bool(a.resolve))
                 print(f"{'Resolved' if a.resolve else 'Replied to'} {cid}.")
             elif a.reply is not None:
                 raise ValueError("Say which comment: --id ID --reply \"text\", or --resolve ID --reply \"text\".")
@@ -433,10 +461,11 @@ def main(argv=None) -> int:
                 print(comments.text_list(a.folder, a.all))
         elif a.cmd == "production":
             if a.profile:
-                print(production.limits_text(production.load(a.profile)))
+                prof = production.load(a.profile)
+                print(production.name_tool(production.limits_text(prof), production.FILM if production.maker(prof) == "film" else production.tool_name(prof)))
             else:
                 key, q = production.MAKER_QUESTION
-                print(f"Ask first:\n  {key:20} {q}\n\nIf VideoClaw makes it (no filming questions):")
+                print(f"Ask first:\n  {key:20} {q}\n\nIf a tool makes it (VideoClaw, VideoMaven, or another; no filming questions):")
                 for key, q in production.VIDEOCLAW_QUESTIONS:
                     print(f"  {key:20} {q}")
                 print("\nIf you film it, or both:")

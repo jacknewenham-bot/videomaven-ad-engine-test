@@ -37,7 +37,8 @@ def render(folder: Path, run: Run) -> str:
     if finished:
         title = "your WMA run is complete"
         headline = (f"{concept} is made, approved, launched, and checked against your baseline. "
-                    + ("The full plan is in plan.md. " if (folder / "plan.md").exists() else "")
+                    + (("The full plan is in plan.md. " if __import__("engine.export", fromlist=["is_current"]).is_current(folder)
+                        else "Something changed since plan.md was exported: export again to bring it up to date. ") if (folder / "plan.md").exists() else "")
                     + "To test another angle, tweak the plan below, or start a new run.")
     elif st["cp5"] == APPROVED:
         title = "your WMA video is approved"
@@ -64,17 +65,29 @@ def render(folder: Path, run: Run) -> str:
     except Exception:
         why_section = ""
 
-    make_card = f"""
+    if maker == "film":
+        make_card = f"""
 <div class="card lift" style="display:flex;flex-direction:column;gap:10px">
-  <span class="label">Path 1</span><h2 style="margin:0">Make the video</h2>
-  <p class="measure" style="margin:0">Hand the brief to VideoClaw. It has the one source video, the shot-by-shot remake map, the script, and the brand assets. Nothing else is needed.</p>
+  <span class="label">Path 1</span><h2 style="margin:0">Film the video</h2>
+  <p class="measure" style="margin:0">Film the shots in the brief's remake map, in order, at the source video's timing. Each row says what's on screen, the on-screen text, and the line said.</p>
   <ul style="margin:0;padding-left:18px">
     <li>Source video to copy: <b>{_e(primary.get('title') or 'see the brief')}</b>{(' (' + str(len(primary.get('shots', []))) + ' shots)') if primary.get('shots') else ''}</li>
-    <li>Brand assets: <code>assets.md</code> and the files it lists</li>
-    <li>Then checkpoint 5: watch the result next to the source</li>
+    <li>Put the takes in <code>footage/</code>. Claude cuts a first draft in 9:16 and 4:5 with captions</li>
+    <li>Then checkpoint 5: watch the first cut next to the source</li>
+  </ul>
+  <div class="btn-row" style="margin-top:auto"><button class="btn primary" id="copybrief">Copy the shot list</button><a class="btn" href="videoclaw-brief.md">Open the brief</a></div>
+</div>"""
+    else:
+        make_card = f"""
+<div class="card lift" style="display:flex;flex-direction:column;gap:10px">
+  <span class="label">Path 1</span><h2 style="margin:0">Make the video</h2>
+  <p class="measure" style="margin:0">Paste the brief into VideoClaw. It has the one source video, the shot-by-shot remake map, the script, and the brand assets. Nothing else is needed.</p>
+  <ul style="margin:0;padding-left:18px">
+    <li>Source video to copy: <b>{_e(primary.get('title') or 'see the brief')}</b>{(' (' + str(len(primary.get('shots', []))) + ' shots)') if primary.get('shots') else ''}</li>
+    <li>Brand assets: <code>assets.md</code> and the files in <code>assets/</code></li>
+    <li>When the video comes back, put it in <code>cuts/</code> or upload it in the chat. Then checkpoint 5: watch it next to the source</li>
   </ul>
   <div class="btn-row" style="margin-top:auto"><button class="btn primary" id="copybrief">Copy the brief</button><a class="btn" href="videoclaw-brief.md">Open the brief</a></div>
-  <p class="muted" style="margin:0;font-size:14px">Not using VideoClaw? Any video tool that takes a shot list works the same way: paste the remake map as the shot list, the script as the voiceover, and the source link as the reference. Then record what came back in <code>cuts/</code>.</p>
 </div>"""
     script_card = f"""
 <div class="card lift" style="display:flex;flex-direction:column;gap:10px">
@@ -123,7 +136,7 @@ def render(folder: Path, run: Run) -> str:
 <textarea id="brieftext" hidden>{_e(brief_text)}</textarea>"""
     script = """
 document.getElementById('copybrief').onclick=async()=>{const t=document.getElementById('brieftext').value;const b=document.getElementById('copybrief');
- try{await navigator.clipboard.writeText(t);b.textContent='Copied: paste it into VideoClaw';}catch(e){b.textContent='Open the brief and copy it there';}};
+ try{await navigator.clipboard.writeText(t);b.textContent=b.textContent.indexOf('shot list')>=0?'Copied: the shot list for filming':'Copied: paste it into VideoClaw';}catch(e){b.textContent='Open the brief and copy it there';}};
 """
     from .matrix import MINI_CSS
     return theme.page(f"{brand}: what to do next", body, brand=brand, crumb="Hand-off", progress=progress, script=script, demo=run.is_demo(),

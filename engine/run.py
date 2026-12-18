@@ -80,10 +80,15 @@ class Run:
         prod = self.folder / "production.json"
         if prod.exists():
             try:
-                maker = str(json.loads(prod.read_text(encoding="utf-8")).get("maker", BOTH)).lower()
-            except ValueError:
-                maker = BOTH
-            return maker if maker in MODES else BOTH
+                data = json.loads(prod.read_text(encoding="utf-8"))
+                maker = str(data.get("maker", BOTH)).lower() if isinstance(data, dict) else ""
+            except (ValueError, OSError):
+                maker = ""
+            if maker in MODES:
+                return maker
+            # A broken or half-edited production.json never switches the run's path silently:
+            # keep the maker recorded when the production check closed.
+            return self._load().get("maker", BOTH) if (self.folder / "state.json").exists() else BOTH
         return BOTH
 
     def applies(self, stage) -> bool:
@@ -130,6 +135,15 @@ class Run:
         text = path.read_text(encoding="utf-8", errors="ignore").strip()
         if not text:
             return f"{out} is empty"
+        if out.endswith(".json"):
+            try:
+                data = json.loads(text)
+            except ValueError as e:
+                return f"{out} isn't valid JSON ({e.msg}, line {e.lineno})"
+            if out == "production.json":
+                maker = str(data.get("maker", "")).lower() if isinstance(data, dict) else ""
+                if maker not in MODES:
+                    return f"production.json needs \"maker\" set to one of {', '.join(sorted(MODES))}"
         tpl = {"brand.md": "brand-brief.md", "production.json": "production-profile.json"}.get(out)
         if tpl:
             t = (TEMPLATES / tpl).read_text(encoding="utf-8").replace("<brand name>", self._load().get("brand", "")).strip()
@@ -151,6 +165,8 @@ class Run:
         if problem and not skip.strip():
             raise GateError(f"'{stage.name}' can't close: {problem}. Do the work first, or close it with --skip \"reason\" if it really isn't needed.")
         state["stages"][stage_id] = {"status": DONE, "output": output, "at": _now(), **({"skipped": skip.strip()} if skip.strip() else {})}
+        if (stage.output or "").startswith("production.json") and not problem:
+            state["maker"] = self.mode()
         self._save(state)
 
     # The step each checkpoint reviews: sending a checkpoint back reopens it, and everything after it.
@@ -224,7 +240,9 @@ class Run:
     def fingerprints(self, script_ids=None) -> dict:
         import hashlib
         out = {}
-        files = [self.folder / "brief.json"] + [self.folder / "scripts" / f"{x}.md" for x in (script_ids or [])]
+        # Everything the approved video is built from: the brief, the video to copy, the concepts, and the scripts
+        files = [self.folder / "brief.json", self.folder / "style.json", self.folder / "concepts.json"] + \
+                [self.folder / "scripts" / f"{x}.md" for x in (script_ids or [])]
         for f in files:
             if f.exists():
                 out[str(f.relative_to(self.folder))] = hashlib.sha256(f.read_bytes()).hexdigest()

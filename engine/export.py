@@ -69,13 +69,40 @@ def build(run_folder) -> Path:
     if concepts_path.exists():
         parts += ["## Concept matrix", "", concept_table(json.loads(concepts_path.read_text(encoding="utf-8")), picks), ""]
 
-    scripts = sorted((folder / "scripts").glob("*.md")) if (folder / "scripts").exists() else []
+    from .review_final import plan_scripts
+    scripts, _ = plan_scripts(folder)
     if scripts:
         parts += ["## Scripts", ""]
         for p in scripts:
             parts += [p.read_text(encoding="utf-8").strip().replace("\n# ", "\n### ").replace("# ", "### ", 1), ""]
 
     out = folder / "plan.md"
-    out.write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8")
+    from .production import name_tool, tool_of
+    out.write_text(name_tool("\n".join(parts).rstrip() + "\n", tool_of(folder)), encoding="utf-8")
+    st = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    st["exported"] = {"at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="seconds"),
+                      "fingerprint": _run_fingerprint(folder)}
+    (folder / "state.json").write_text(json.dumps(st, indent=2) + "\n", encoding="utf-8")
     handoff.build(folder)
     return out
+
+
+def _run_fingerprint(folder: Path) -> str:
+    """One hash of everything the plan is built from, so the end of the run can tell when plan.md is out of date."""
+    import hashlib
+    h = hashlib.sha256()
+    st = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    h.update(json.dumps({k: v for k, v in st.get("stages", {}).items()}, sort_keys=True).encode())
+    for f in [folder / "brief.json", folder / "style.json", folder / "concepts.json", *sorted((folder / "scripts").glob("*.md"))]:
+        if f.exists():
+            h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()
+
+
+def is_current(run_folder) -> bool:
+    """True when plan.md was exported from the run as it is now."""
+    folder = Path(run_folder)
+    if not (folder / "plan.md").exists():
+        return False
+    st = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    return (st.get("exported") or {}).get("fingerprint") == _run_fingerprint(folder)

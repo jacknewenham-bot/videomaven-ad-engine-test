@@ -37,7 +37,9 @@ def log(folder, source: str, what: str, query: str = "", found: int = 0, link: s
            "query": query, "found": int(found or 0), "link": link, "usd": f"{float(usd or 0):.4f}", "note": note}
     p = _path(folder)
     p.parent.mkdir(parents=True, exist_ok=True)
-    if float(usd or 0) > 0:
+    if int(found or 0) < 0:
+        raise ValueError("found can't be below zero.")
+    if float(usd or 0) != 0:
         from . import costs
         costs.check(folder, float(usd))  # before anything is written
     new = not p.exists()
@@ -132,16 +134,15 @@ def sources(folder) -> list:
                       "examples": _quotes(fit)})
     own_ads = _csv(folder, "ads-export.csv")
     if own_ads:
+        from . import ads_audit
         spend = 0.0
         for r in own_ads:
             for k, v in r.items():
                 if k and "spent" in k.lower():
-                    try:
-                        spend += float(str(v).replace(",", "") or 0)
-                    except ValueError:
-                        pass
+                    spend += ads_audit._num(v) or 0  # RM1,234.50 and $1,234 both read
+        cur = ads_audit.currency(own_ads)
         cards.append({"key": "ad-account", "title": "Your ad account", "why": "What's working now: every ad's numbers, and every video watched.",
-                      "count": len(own_ads), "unit": "ads", "facts": [f"${spend:,.0f} spent across them"] + (["See the audit: what won and what lost"] if (folder / "visuals" / "ads-audit.html").exists() else []),
+                      "count": len(own_ads), "unit": "ads", "facts": [f"{cur}{spend:,.0f} spent across them"] + (["See the audit: what won and what lost"] if (folder / "visuals" / "ads-audit.html").exists() else []),
                       "examples": "", "href": "ads-audit.html" if (folder / "visuals" / "ads-audit.html").exists() else "", "href_label": "Open the ads audit"})
     angles = _csv(folder, "angles.csv")
     vol = {}
@@ -200,7 +201,8 @@ def page(run_folder) -> Path:
     cp = folder / "costs.csv"
     if cp.exists():
         with cp.open(newline="", encoding="utf-8") as f:
-            spend = sum(float(r.get("usd") or 0) for r in csv.DictReader(f))
+            from . import costs
+            spend = costs.total(folder)
     items = sum(c["count"] for c in cards if c["unit"] != "monthly searches")
     stats = "".join(f"<div class='card'><b>{v}</b><span>{_e(k)}</span></div>" for v, k in [
         (len(log_rows), "searches and pulls logged"), (len(cards), "sources"), (f"{items:,}", "items found"), (f"${spend:,.2f}", "spent on data")])

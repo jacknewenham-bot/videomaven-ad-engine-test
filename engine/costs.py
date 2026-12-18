@@ -15,11 +15,24 @@ def budget(run_folder):
         b = json.loads(sp.read_text(encoding="utf-8")).get("budget") if sp.exists() else None
     except ValueError:
         b = None
-    return float(b) if b not in (None, "") else None
+    try:
+        b = float(b) if b not in (None, "") else None
+    except (TypeError, ValueError):
+        return 0.0  # unreadable: treat as no money approved, never as unlimited
+    return b if b is None or (b == b and b >= 0) else 0.0
+
+
+def _amount(v) -> float:
+    import math
+    x = float(v)
+    if math.isnan(x) or math.isinf(x) or x < 0:
+        raise ValueError(f"{v!r} isn't a cost. Use zero or more, like 0.04.")
+    return x
 
 
 def check(run_folder, usd: float) -> None:
     """Refuse a paid call that would take the run past its approved budget."""
+    usd = _amount(usd)
     cap = budget(run_folder)
     if cap is not None and total(run_folder) + float(usd) > cap + 1e-9:
         raise ValueError(f"Over the approved budget: ${total(run_folder):.2f} spent of ${cap:.2f}, and this call costs ${float(usd):.2f}. "
@@ -43,4 +56,12 @@ def total(run_folder) -> float:
     if not path.exists():
         return 0.0
     with path.open(newline="", encoding="utf-8") as f:
-        return round(sum(float(r["usd"] or 0) for r in csv.DictReader(f)), 4)
+        out = 0.0
+        for r in csv.DictReader(f):
+            try:
+                x = float(r["usd"] or 0)
+            except ValueError:
+                continue
+            if x == x and x not in (float("inf"),) and x > 0:  # a broken row can't lower or erase the total
+                out += x
+        return round(out, 4)
