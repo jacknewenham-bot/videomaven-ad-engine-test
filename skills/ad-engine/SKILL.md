@@ -113,7 +113,7 @@ Everything you write in the chat, in the visuals, in proposals, and in scripts:
 ### Phase 3. Strategy
 
 - **`cp1`**: founder approves avatars (known and any new ones from listening), value scores, and the offer.
-- **`plan`** and **`evidence`** (layer two: enrich known ICPs): follow `skills/opportunity-research`. Get budget approval first. Search volume through the ICP's own words; a broad competitor ad search sorted by Gemini for ICP fit (`python -m engine adfit`); video labels with a spot-check sample. Show what you found per source.
+- **`plan`** and **`evidence`** (layer two: enrich known ICPs): follow `skills/opportunity-research`. Get budget approval first. Search volume through the ICP's own words; a broad competitor ad search sorted by Gemini for ICP fit (`python -m engine adfit`); video labels with a spot-check sample. Show what you found per source. Every video watched here gets a findings.json (watch-video skill). Close `evidence` with `python -m engine findings RUN` and show `visuals/findings.html`: what worked in each video and the patterns across them. Say the top two or three patterns in the chat.
 - **`cp2`**: ads expert keeps references, spot-checks a random sample of labels (`python -m engine spotcheck`), and ranks complaints and wins.
 - **`rank`**: `python -m engine score RUN/research/angles.csv --explain`. Show the top five with their points, and say the weights are still in progress.
 
