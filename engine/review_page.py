@@ -91,7 +91,7 @@ def _group_block(label: str, rule: str, note: str, options: list, columns: list,
             f"<div class='options' role='group' aria-label='{_e(label)}'>{cards}</div>")
 
 
-def render(proposal: dict, brand: str = "", progress: tuple = None) -> str:
+def render(proposal: dict, brand: str = "", progress: tuple = None, demo: bool = False) -> str:
     cp = proposal.get("checkpoint", "")
     stage = BY_ID.get(cp)
     name = stage.name if stage else cp
@@ -199,7 +199,7 @@ document.getElementById('copycmd').onclick=()=>{if(!D)return;copy('python -m eng
 document.getElementById('save').onclick=()=>{if(!D)return;const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(D,null,2));a.download=D.checkpoint+'-decision.json';a.click();};
 refresh();
 """ % json.dumps(rules)
-    return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script, home="../journey.html")
+    return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script, home="../journey.html", demo=demo)
 
 
 def build(run_folder, checkpoint_id: str) -> Path:
@@ -212,5 +212,5 @@ def build(run_folder, checkpoint_id: str) -> Path:
     out_dir = folder / "reviews"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{checkpoint_id}.html"
-    out.write_text(render(proposal, run._load().get("brand", ""), progress), encoding="utf-8")
+    out.write_text(render(proposal, run._load().get("brand", ""), progress, run.is_demo()), encoding="utf-8")
     return out

@@ -104,7 +104,7 @@ def main(argv=None) -> int:
             print(f"Run started in {a.folder}. Starter files: {', '.join(copied) or 'none'}")
             print()
             print("What to do now")
-            print(f"  1. Open this folder in Claude Code and say: Run the ad-engine skill for {a.folder}")
+            print("  1. Open this folder in Claude Code and say:  run this")
             print(f"  2. In a second terminal, see the run as a web page: python -m engine serve {a.folder}")
             print("  Claude asks the questions and does the work. You answer, and you decide at each checkpoint.")
             _after_change(a.folder)

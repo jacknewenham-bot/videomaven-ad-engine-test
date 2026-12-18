@@ -98,7 +98,7 @@ def _media(media) -> str:
     return "<div class='grid c3'>" + "".join(out) + "</div>"
 
 
-def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None) -> str:
+def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None, demo: bool = False) -> str:
     stage = BY_ID[stage_id]
     kind = "Checkpoint" if stage.kind == "checkpoint" else "Stage"
     secs = []
@@ -126,7 +126,7 @@ def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None) -
   {f"<p class='lead' data-enter='3'>{_e(data['headline'])}</p>" if data.get('headline') else ''}
 </div></section>
 <div class="wrap">{''.join(secs)}</div>"""
-    return theme.page(stage.name, body, brand=brand, crumb=f"{_e(stage.phase)} · {_e(stage.name)}", progress=progress, script=theme.BARS_SCRIPT, home="../journey.html")
+    return theme.page(stage.name, body, brand=brand, crumb=f"{_e(stage.phase)} · {_e(stage.name)}", progress=progress, script=theme.BARS_SCRIPT, home="../journey.html", demo=demo)
 
 
 def checkpoint_data(folder: Path, cp: str) -> dict:
@@ -185,7 +185,7 @@ def build(run_folder, stage_id: str):
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
     (folder / "visuals").mkdir(exist_ok=True)
     out = folder / "visuals" / f"{stage_id}.html"
-    out.write_text(render(stage_id, data, brand, progress), encoding="utf-8")
+    out.write_text(render(stage_id, data, brand, progress, run.is_demo()), encoding="utf-8")
     return out
 
 

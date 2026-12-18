@@ -211,16 +211,25 @@ def e(v) -> str:
     return html.escape(str(v if v is not None else ""), quote=True)
 
 
-def page(title: str, body: str, brand: str = "", crumb: str = "", progress: tuple = None, extra_css: str = "", script: str = "", home: str = "journey.html") -> str:
+DEMO_BANNER = ('<div class="demo-bar"><div class="wrap"><span><b>This is the example run</b>, a made-up coffee brand with every answer filled in. '
+               'Click around to see what you get.</span><span class="demo-cta">Ready to do yours? Open the folder in Claude Code and say <b>run this</b>.</span></div></div>')
+DEMO_CSS = """
+.demo-bar{background:var(--mint);color:var(--ink);border-bottom:1px solid var(--ink);font-size:var(--t-small)}
+.demo-bar .wrap{display:flex;justify-content:space-between;gap:var(--s4);align-items:center;min-height:44px;padding-top:6px;padding-bottom:6px;flex-wrap:wrap}
+.demo-cta{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:999px;padding:6px 14px;background:var(--paper)}
+"""
+
+
+def page(title: str, body: str, brand: str = "", crumb: str = "", progress: tuple = None, extra_css: str = "", script: str = "", home: str = "journey.html", demo: bool = False) -> str:
     prog = ""
     if progress:
         done, total = progress
         pct = round(100 * done / total) if total else 0
         prog = f"<div class='progress'><span>{done} of {total} done</span><i><b style='width:{pct}%'></b></i></div>"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{e(title)}</title>{FONTS}<style>{CSS}{extra_css}</style></head><body>
+<title>{e(title)}</title>{FONTS}<style>{CSS}{DEMO_CSS if demo else ''}{extra_css}</style></head><body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="{home}"><img alt="" src="data:image/png;base64,{BIRD_B64}">Videomaven</a><span class="crumb">{e(brand)}{' · ' if brand and crumb else ''}{crumb}</span><span class="spacer"></span>{prog}</div></header>
+{DEMO_BANNER if demo else ''}<header class="top"><div class="wrap"><a class="brand" href="{home}"><img alt="" src="data:image/png;base64,{BIRD_B64}">Videomaven</a><span class="crumb">{e(brand)}{' · ' if brand and crumb else ''}{crumb}</span><span class="spacer"></span>{prog}</div></header>
 <main id="main">{body}</main>
 <footer><div class="wrap"><span class="brand">Videomaven</span><span>Every number and quote on this page comes from the run's research files.</span></div></footer>
 <script>{script}</script></body></html>"""

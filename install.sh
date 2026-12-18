@@ -51,12 +51,7 @@ if [ -n "$BRAND" ]; then
   fi
 fi
 
-RUN_REF="runs/${SLUG:-my-brand}"
-if [ -n "$SLUG" ]; then
-  PROMPT="Run the ad-engine skill for runs/$SLUG. Start with your first message, then the first question."
-else
-  PROMPT="Start an ad-engine run. Ask me for the brand name and the offer in one question, init the run under runs/, then follow the ad-engine skill from its first message."
-fi
+PROMPT="run this"
 
 # Open Claude Code in the folder with the run started. stdin is the curl pipe, so hand Claude the terminal.
 if [ "$LAUNCH" = 1 ] && command -v claude >/dev/null 2>&1 && ( : < /dev/tty ) 2>/dev/null; then
@@ -78,7 +73,8 @@ else
   echo "  1.  cd \"$DIR\" && claude"
   echo "  2.  Say:  run this"
   echo
-  echo "  Claude asks for your brand and offer, opens your run as a web"
-  echo "  page, asks one question at a time, and stops for you to decide."
+  echo "  Claude offers a two-minute example or starts your run: it asks"
+  echo "  for your brand and offer, opens your run as a web page, asks one"
+  echo "  question at a time, and stops for you to decide."
 fi
 echo "============================================================"

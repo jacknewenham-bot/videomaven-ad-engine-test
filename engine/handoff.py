@@ -86,7 +86,7 @@ def render(folder: Path, run: Run) -> str:
 document.getElementById('copybrief').onclick=async()=>{const t=document.getElementById('brieftext').value;const b=document.getElementById('copybrief');
  try{await navigator.clipboard.writeText(t);b.textContent='Copied: paste it into VideoClaw';}catch(e){b.textContent='Open the brief and copy it there';}};
 """
-    return theme.page(f"{brand}: what to do next", body, brand=brand, crumb="Hand-off", progress=progress, script=script)
+    return theme.page(f"{brand}: what to do next", body, brand=brand, crumb="Hand-off", progress=progress, script=script, demo=run.is_demo())
 
 
 def build(run_folder) -> Path:

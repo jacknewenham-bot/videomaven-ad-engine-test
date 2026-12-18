@@ -52,6 +52,9 @@ class Run:
     def _save(self, state: dict) -> None:
         self.state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
+    def is_demo(self) -> bool:
+        return bool(self._load().get("demo"))
+
     def mode(self) -> str:
         """Who makes the video: "videoclaw", "film", or "both". Before the production check, "both"."""
         prod = self.folder / "production.json"

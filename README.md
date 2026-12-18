@@ -12,7 +12,7 @@ Paste this in Terminal:
 curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash
 ```
 
-It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, links the skills, and opens Claude Code in the folder with your run started. The first thing you see is Claude asking for the brand and the offer. Then it opens your run as a web page (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops six times for you to decide.
+It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, links the skills, and opens Claude Code in the folder. Claude offers you a two-minute look at a finished example or, the recommended choice, to start your run. It then asks for your brand and the offer, opens your run as a web page (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops six times for you to decide.
 
 Already know the brand? Add it and skip that question:
 

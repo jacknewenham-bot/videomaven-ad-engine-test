@@ -156,5 +156,5 @@ def build(run_folder) -> Path:
 </div></section>
 {dec_html}"""
     out = folder / "journey.html"
-    out.write_text(theme.page(f"{brand}: journey", body, brand=brand, crumb="Journey map", progress=(done, total)), encoding="utf-8")
+    out.write_text(theme.page(f"{brand}: journey", body, brand=brand, crumb="Journey map", progress=(done, total), demo=run.is_demo()), encoding="utf-8")
     return out
