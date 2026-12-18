@@ -119,6 +119,7 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 - `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, the transcript, and `findings.json` (hook, beats, what worked)
 - `visuals/videos.html`: every video the run found and watched, playable in the browser, plus the cuts that came back
 - `visuals/research.html` and `research/activity.csv`: what Claude searched and scraped, source by source, with links
+- `visuals/matrix.html`: the opportunity matrix, where every angle sits and what backs it
 - `visuals/scoring.html`: how the angles were ranked, every factor for every angle
 - `visuals/scorecard.html`: each concept scored on eight criteria, with a verdict, before any video
 - `visuals/report.html` and `research/{ranking,video-reviews,cells,picks,sources}.csv`: every video's labels and why it did or didn't count, each concept's gaps, duplicates caught
@@ -152,6 +153,7 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 | `searched RUN --source S --what W --query Q --found N` | Log a search or scrape so it shows on the research page (`--usd` logs the cost too) |
 | `research RUN` | The research activity page: every source, what it turned up, every search |
 | `score RUN` | Rank angles, every factor shown: writes `ranking.csv` and the scoring page |
+| `matrix RUN` | The opportunity matrix: buyer group x awareness with each cell's score and evidence, and format x hook for the top angles |
 | `report RUN` | The research report: ranking, reviews, cells, picks, and sources CSVs, plus the report page |
 | `scorecard RUN` | Score each concept on eight criteria before any video is made |
 | `videoreview RUN [--prompt ID]` | The ten-question structured video review: print the request, or check every review |

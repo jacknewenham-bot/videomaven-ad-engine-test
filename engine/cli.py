@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, activity, cache, comments, dashboard, dedupe, findings, gallery, handoff, pop, report, scorecard, videoreview, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, activity, cache, comments, dashboard, matrix, dedupe, findings, gallery, handoff, pop, report, scorecard, videoreview, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -97,6 +97,7 @@ def main(argv=None) -> int:
     s.add_argument("--found", type=int, default=0); s.add_argument("--url", default=""); s.add_argument("--usd", type=float, default=0.0)
     s.add_argument("--provider", default=""); s.add_argument("--tool", default=""); s.add_argument("--note", default="")
     s = sub.add_parser("research", help="Build the research activity page: every source, what it turned up, and every search"); s.add_argument("folder")
+    s = sub.add_parser("matrix", help="The opportunity matrix: buyer group x awareness with scores and evidence, plus format x hook for the top angles"); s.add_argument("folder")
     s = sub.add_parser("report", help="The research report: ranking, reviews, cells, picks, sources CSVs, and the report and scoring pages"); s.add_argument("folder")
     s = sub.add_parser("scorecard", help="Score each concept on eight criteria before any video is made"); s.add_argument("folder")
     s = sub.add_parser("videoreview", help="Check every structured video review, or print the request for one video"); s.add_argument("folder"); s.add_argument("--prompt", default="", metavar="WATCH_ID")
@@ -310,8 +311,10 @@ def main(argv=None) -> int:
             if run_folder:
                 scoring.write_csv(ranked, run_folder / "research" / "ranking.csv")
                 out = report.scoring_page(run_folder, ranked)
-                print(f"Wrote {run_folder / 'research' / 'ranking.csv'} and {out}")
-                dashboard.ensure(run_folder, "visuals/scoring.html", open_page=True)
+                mx = matrix.page(run_folder)
+                journey.build(run_folder)
+                print(f"Wrote {run_folder / 'research' / 'ranking.csv'}, {mx}, and {out}")
+                dashboard.ensure(run_folder, "visuals/matrix.html", open_page=True)
         elif a.cmd == "searched":
             r = activity.log(a.folder, a.source, a.what, a.query, a.found, a.url, a.usd, a.note, a.provider, a.tool)
             activity.page(a.folder)
@@ -321,6 +324,11 @@ def main(argv=None) -> int:
             out = activity.page(a.folder)
             print(f"Research activity: {out}")
             dashboard.ensure(a.folder, "visuals/research.html", open_page=True)
+        elif a.cmd == "matrix":
+            out = matrix.page(a.folder)
+            journey.build(a.folder)
+            print(f"Opportunity matrix: {out}")
+            dashboard.ensure(a.folder, "visuals/matrix.html", open_page=True)
         elif a.cmd == "report":
             r = report.build(a.folder)
             print(f"Report: {r['angles']} angles ranked, {r['reviews']} videos reviewed ({r['screened']} screened), {r['cells']} cells, {r['picks']} concepts, {r['duplicates']} duplicates caught.")

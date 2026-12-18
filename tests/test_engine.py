@@ -883,3 +883,18 @@ def test_research_activity_shows_every_source_and_search(tmp_path):
     page = (folder / "visuals" / "research.html").read_text(encoding="utf-8")
     assert "What Claude searched and scraped" in page and "Brand A" in page and "https://example.com/r1" in page
     assert "What Claude searched and scraped" in (folder / "journey.html").read_text(encoding="utf-8")
+
+
+def test_opportunity_matrix_shows_cells_scores_and_working(tmp_path):
+    from engine import matrix
+    folder = _sample_run(tmp_path)
+    d = matrix.data(folder)
+    cell = d["cells"][("Home espresso owner", "problem")]
+    assert [r["id"] for r in cell["angles"]] == ["A1"] and "v1-roaster-bench" in cell["screened"]
+    assert d["cells"][("Office manager", "problem")]["angles"][0]["untapped"]
+    assert len(d["grids"]) == 3 and d["grids"][0]["cells"][("Founder-led demo", "Object to lens")]["proven"]
+    page = matrix.page(folder).read_text(encoding="utf-8")
+    assert "How every cell is scored" in page and "scoring.html#angle-A1" in page and "No angle yet" in page
+    concept = json.loads((SAMPLE / "concepts.json").read_text(encoding="utf-8"))[0]
+    why = matrix.why_html(folder, concept)
+    assert "Ranked <b>1 of 7</b>" in why and "110.4" in why and "matrix.html" in why

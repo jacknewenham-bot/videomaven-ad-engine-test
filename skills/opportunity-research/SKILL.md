@@ -90,7 +90,7 @@ Then `python -m engine score RUN --explain`. The score is built in five steps (s
 
 Buyer evidence lifts an angle; its absence never sinks one. A group found only in social listening, search, or Reddit still ranks on demand, value, and fit, and the page marks it **untapped**. That's how new opportunities surface.
 
-`score RUN` writes `research/ranking.csv` and opens `visuals/scoring.html`: the five steps, then every angle with every factor and its working, untapped and best-for-each-audience marked. Show the top three in the chat with their working lines, link the page, and say which ones are untapped. The person can comment on any row; read the comments (`python -m engine comments RUN`) before concepts.
+`score RUN` writes `research/ranking.csv`, builds the opportunity matrix (`visuals/matrix.html`: buyer group x awareness, every cell's score and evidence, then format x hook for the top angles), and `visuals/scoring.html`: the five steps, then every angle with every factor and its working, untapped and best-for-each-audience marked. Show the top three in the chat with their working lines, link the page, and say which ones are untapped. The person can comment on any row; read the comments (`python -m engine comments RUN`) before concepts.
 
 Adjust a score only for a documented reason, in the angle's row and the chat. Check whether one broad keyword or one viral thread is carrying an audience.
 

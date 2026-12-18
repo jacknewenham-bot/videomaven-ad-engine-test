@@ -202,7 +202,16 @@ refresh();
     return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script, home="../journey.html", demo=demo,
                       extra_css=media.CSS + ".opt .player{margin:10px 0}.opt .player video{max-height:300px}"
                       ".scorechip{margin:8px 0;display:flex;flex-direction:column;gap:2px;font-size:13px}.scorechip a{font-weight:600;color:var(--ink);text-decoration:none}"
-                      ".scorechip b{font-size:20px}.scorechip span{color:var(--muted)}")
+                      ".scorechip b{font-size:20px}.scorechip span{color:var(--muted)}"
+                      ".why-angle{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13px;text-align:left}")
+
+
+def _concepts_of(folder: Path) -> list:
+    p = folder / "concepts.json"
+    if not p.exists():
+        return []
+    c = json.loads(p.read_text(encoding="utf-8"))
+    return c.get("concepts", c) if isinstance(c, dict) else c
 
 
 def build(run_folder, checkpoint_id: str) -> Path:
@@ -225,6 +234,10 @@ def build(run_folder, checkpoint_id: str) -> Path:
             cards = {}
     for o in proposal.get("options", []):
         o["_player"] = media.players_for_sources(folder, o.get("sources"), "reviews", str(o.get("watch", "")))
+        if checkpoint_id == "cp3":
+            from . import matrix as mx
+            concept = next((x for x in _concepts_of(folder) if x.get("id") == o.get("id")), None)
+            o["_player"] = mx.why_html(folder, concept, "../") + o["_player"]
         c = cards.get(o.get("id"))
         if c:
             weak = min(c["rows"].items(), key=lambda kv: kv[1][0])

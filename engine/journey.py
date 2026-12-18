@@ -87,7 +87,7 @@ def _who(stage) -> str:
     return "Claude"
 
 
-SPECIAL_PAGES = {"rank": "visuals/scoring.html", "shortlist": "visuals/scorecard.html"}
+SPECIAL_PAGES = {"rank": "visuals/matrix.html", "shortlist": "visuals/scorecard.html"}
 
 
 def _href(folder: Path, stage, status: str):
@@ -185,6 +185,15 @@ def run_data(run: Run) -> dict:
         n_search = len(activity.entries(folder))
     except Exception:
         found, n_search = [], 0
+    try:
+        from . import matrix as _mx
+        mini = _mx.mini_html(folder)
+    except Exception:
+        mini = ""
+    if mini:
+        for p in phases:
+            if p["id"] == "strategy":
+                p["matrix"] = mini
     if found:
         for p in phases:
             if p["id"] == "research":
@@ -194,7 +203,7 @@ def run_data(run: Run) -> dict:
         data["findings_href"] = "visuals/findings.html"
     if (folder / "visuals" / "videos.html").exists():
         data["videos_href"] = "visuals/videos.html"
-    for key, page in (("research_href", "visuals/research.html"), ("report_href", "visuals/report.html"), ("scoring_href", "visuals/scoring.html"), ("scorecard_href", "visuals/scorecard.html")):
+    for key, page in (("matrix_href", "visuals/matrix.html"), ("research_href", "visuals/research.html"), ("report_href", "visuals/report.html"), ("scoring_href", "visuals/scoring.html"), ("scorecard_href", "visuals/scorecard.html")):
         if (folder / page).exists():
             data[key] = page
     from . import comments as cm
@@ -266,6 +275,11 @@ def _attach_videos(folder: Path, phases: list, statuses: dict) -> None:
     total = sum(len(p.get("videos", [])) for p in phases)
     for p in phases:
         p["videos_total"] = total
+
+
+def _mini_css() -> str:
+    from .matrix import MINI_CSS
+    return MINI_CSS
 
 
 def searched_html(p) -> str:
@@ -387,7 +401,7 @@ def phase_html(p):
     gates = f'<div class="gates">{"".join(map(gate_html, p["checkpoints"]))}</div>' if p["checkpoints"] else ""
     return (f'<section class="phase" id="{_e(p["id"])}" aria-labelledby="{_e(p["id"])}-h">'
             f'<h1 id="{_e(p["id"])}-h" tabindex="-1">{_e(p["name"])}</h1>'
-            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div>{searched_html(p)}{videos_html(p)}</section>')
+            f'<div class="cols"><div><ul class="steps">{steps}</ul>{skip}</div>{gates}</div>{p.get("matrix", "")}{searched_html(p)}{videos_html(p)}</section>')
 
 
 def nav_html(p):
@@ -408,6 +422,8 @@ def render(run_data_: dict) -> str:
     links = []
     if run.get("research_href"):
         links.append(f'<a href="{_e(run["research_href"])}">What Claude searched</a>')
+    if run.get("matrix_href"):
+        links.append(f'<a href="{_e(run["matrix_href"])}">Opportunity matrix</a>')
     if run.get("scoring_href"):
         links.append(f'<a href="{_e(run["scoring_href"])}">How angles were ranked</a>')
     if run.get("scorecard_href"):
@@ -439,7 +455,7 @@ def render(run_data_: dict) -> str:
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bruno+Ace&amp;display=swap">
 <style>
 {figtree}
-{css}{VIDEO_CSS}</style>
+{css}{VIDEO_CSS}{_mini_css()}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

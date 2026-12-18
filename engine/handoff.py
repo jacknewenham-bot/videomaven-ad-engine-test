@@ -35,6 +35,21 @@ def render(folder: Path, run: Run) -> str:
     headline = (f"{concept} is approved and briefed. Your WMA plan is done. Pick what happens next." if ready
                 else "The brief isn't approved yet. Finish checkpoint 4 first, then come back here.")
 
+    why_section = ""
+    try:
+        from . import matrix as mx
+        cpath = folder / "concepts.json"
+        cs = json.loads(cpath.read_text(encoding="utf-8")) if cpath.exists() else []
+        cs = cs.get("concepts", cs) if isinstance(cs, dict) else cs
+        c = next((x for x in cs if x.get("id") == concept), None)
+        why = mx.why_html(folder, c, "")
+        mini = mx.mini_html(folder, "")
+        if why:
+            why_section = (f"<section><div class='wrap'><div class='section-head'><h2>Why this angle</h2><p class='muted'>Where {_e(concept)} sits in the opportunity matrix, and how its score was built.</p></div>"
+                           f"{why}{mini}</div></section>")
+    except Exception:
+        why_section = ""
+
     make_card = f"""
 <div class="card lift" style="display:flex;flex-direction:column;gap:10px">
   <span class="label">Path 1</span><h2 style="margin:0">Make the video</h2>
@@ -88,7 +103,7 @@ def render(folder: Path, run: Run) -> str:
   <h1 data-enter="2">{_e(brand)}: time to make your WMA video</h1>
   <p class="lead" data-enter="3">{_e(headline)}</p>
 </div></section>
-<section><div class="wrap"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{make_card}{script_card}{plan_card}{pop_card}</div></div></section>
+{why_section}<section><div class="wrap"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{make_card}{script_card}{plan_card}{pop_card}</div></div></section>
 <section><div class="wrap"><div class="section-head"><h2>What's in the folder</h2></div><div class="scroll"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
 <section><div class="wrap"><div class="card tint next-up"><div><span class="label">After the video</span><p class="lead" style="margin:4px 0 0">Checkpoint 5 compares it with the source. Then launch one campaign for {_e(concept)}, and checkpoint 6 reads the weekly results against your audit baseline.</p></div><div><a class="btn" href="journey.html">Journey map</a></div></div></div></section>
 <textarea id="brieftext" hidden>{_e(brief_text)}</textarea>"""
@@ -96,7 +111,9 @@ def render(folder: Path, run: Run) -> str:
 document.getElementById('copybrief').onclick=async()=>{const t=document.getElementById('brieftext').value;const b=document.getElementById('copybrief');
  try{await navigator.clipboard.writeText(t);b.textContent='Copied: paste it into VideoClaw';}catch(e){b.textContent='Open the brief and copy it there';}};
 """
-    return theme.page(f"{brand}: what to do next", body, brand=brand, crumb="Hand-off", progress=progress, script=script, demo=run.is_demo())
+    from .matrix import MINI_CSS
+    return theme.page(f"{brand}: what to do next", body, brand=brand, crumb="Hand-off", progress=progress, script=script, demo=run.is_demo(),
+                      extra_css=MINI_CSS + ":root{--line:rgba(20,21,26,.16)}")
 
 
 def build(run_folder) -> Path:

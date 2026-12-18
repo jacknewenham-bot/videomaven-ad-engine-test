@@ -209,7 +209,7 @@ def scoring_page(folder: Path, ranked: list) -> Path:
         ])
         pct = max(2, round(100 * r["score"] / top))
         rows.append(
-            f"<div class='angle' data-comment='angle:{_e(r['id'])}' data-comment-label='{_e(r['id'])}: {_e(r['angle'])}'>"
+            f"<div class='angle' id='angle-{_e(r['id'])}' data-comment='angle:{_e(r['id'])}' data-comment-label='{_e(r['id'])}: {_e(r['angle'])}'>"
             f"<div class='rk'>{i}</div>"
             f"<div><h3>{_e(r['angle'])}</h3><div class='chips'>{chips}</div><div class='fx'>{fx}</div>"
             f"<details><summary>See the working</summary><code>{_e(scoring.line(r))}</code></details></div>"
@@ -326,6 +326,8 @@ def build(run_folder) -> dict:
     pick_rows = picks(folder, reviews, t)
     src_rows, dupes = sources(folder)
     scoring_page(folder, ranked)
+    from . import matrix as mx
+    mx.page(folder)
     from . import activity
     activity.page(folder)
     page = report_page(folder, ranked, reviews, cell_rows, pick_rows, src_rows, dupes)
