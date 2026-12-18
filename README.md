@@ -2,35 +2,29 @@
 
 Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude asks the questions, does the research, and stops for you to decide at every checkpoint. You see the whole run as a web page.
 
-## Start here (five minutes)
+## Start here (two minutes)
 
-**You need:** Python 3.10 or later, [Claude Code](https://claude.com/claude-code), and a terminal. macOS, Linux, or Windows (use Git Bash on Windows). If `python` isn't found on your machine, type `python3` instead.
+**You need:** [Claude Code](https://claude.com/claude-code), Python 3.10 or later, and git. macOS, Linux, or Windows (Git Bash).
 
-**1. Get the repo and set it up**
-
-```bash
-git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test
-cd videomaven-ad-engine-test
-./setup.sh
-```
-
-`setup.sh` installs ffmpeg and Vale where it can, links the skills for Claude Code, and ends with "Ready to run."
-
-**2. Start a brand**
+**1. Paste this in Terminal**
 
 ```bash
-python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"
+curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash
 ```
 
-**3. Let Claude run it**
+It downloads the repo to `~/videomaven-ad-engine-test`, installs ffmpeg and Vale where it can, and links the skills. Run it again any time to update.
 
-Open this folder in Claude Code and say:
+**2. Open Claude Code in the folder and say "run this"**
 
-> Run the ad-engine skill for runs/my-brand
+```bash
+cd ~/videomaven-ad-engine-test && claude
+```
 
-Claude starts the dashboard and gives you the link (http://127.0.0.1:8765). That page is your run: the map, every stage's results, and each checkpoint as a page where you click your picks and press Approve. If you'd rather, answer in the chat; both work.
+Then type: **run this**
 
-**That's it.** Claude asks one thing at a time. You answer, and you decide at six checkpoints. Stop whenever you like; next session, say the same sentence and it picks up where you left off.
+That's all. Claude asks for the brand and the offer, starts the dashboard (http://127.0.0.1:8765), asks one thing at a time, does the research, and stops six times for you to decide. Stop whenever you like; next session, say "run this" again and it picks up where you left off.
+
+Prefer to do it by hand? `git clone`, `./setup.sh`, `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`, then in Claude Code: "Run the ad-engine skill for runs/my-brand."
 
 Want to see a finished run first? `./examples/demo.sh && python -m engine serve runs/demo` walks a fictional coffee brand through all 28 stages.
 

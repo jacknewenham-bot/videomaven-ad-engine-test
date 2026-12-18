@@ -3,6 +3,7 @@
 This repo turns buyer research into a full ad plan, approved scripts, and a shot-for-shot VideoClaw brief for any brand, with human checkpoints.
 
 ## How to work here
+- If the user says anything like "run this", "start", "go", or pastes this repo's URL, that means: start an ad-engine run. Don't ask what they mean. Run `python -m engine doctor --fix` quietly, then follow `skills/ad-engine/SKILL.md` from its first message. If no run exists under `runs/`, ask for the brand name and the offer in one question, `init` the run, and begin. If one exists, resume it with `python -m engine next RUN`.
 - When the user wants ads, a plan, or "a run", use `skills/ad-engine/SKILL.md` and guide them step by step. It names the other skills for each stage.
 - At the start of every session with an existing run, run `python -m engine next RUN` and continue from there.
 - Start the dashboard after `init` (`python -m engine serve RUN &`) and give them http://127.0.0.1:8765. It's their run: the map, every stage's page, and the checkpoints as clickable pages that record their decision.
