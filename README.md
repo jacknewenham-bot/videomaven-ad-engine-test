@@ -51,7 +51,7 @@ See the process, original vs proposed: open `docs/process.html` in a browser.
 
 ## Setup details
 
-ffmpeg is needed to watch videos and make first cuts, Vale (3.24 or later) for the writing check. `setup.sh` installs both where it can; on Windows, install them from ffmpeg.org and vale.sh.
+ffmpeg is needed to watch videos and make first cuts, Vale (3.24 or later) for the writing check. `setup.sh` installs both where it can: Vale as a prebuilt binary into `~/.local/bin` on Linux and Intel Macs (Homebrew builds it from source there, which takes 20 minutes), through Homebrew on Apple Silicon. On Windows, install them from ffmpeg.org and vale.sh.
 
 If Claude Code doesn't see the skills (it happens when a clone drops symlinks, mostly on Windows), run `python -m engine doctor --fix`. `init` does this on its own too.
 
