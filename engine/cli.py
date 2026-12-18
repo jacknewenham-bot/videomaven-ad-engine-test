@@ -100,6 +100,9 @@ def main(argv=None) -> int:
             if a.fix:
                 fixed = doctor.fix_skills()
                 print("Skills repaired: " + (", ".join(fixed) if fixed else "nothing to fix"))
+                msg = doctor.fix_styles()
+                if msg:
+                    print(msg)
             return doctor.report()
         if a.cmd == "init":
             Run.init(a.folder, a.brand, a.offer, a.market)

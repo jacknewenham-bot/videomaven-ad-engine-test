@@ -32,6 +32,23 @@ def skills_missing() -> list:
     return out
 
 
+def styles_missing() -> list:
+    styles = [p.name for p in (ROOT / "styles").iterdir() if p.is_dir()] if (ROOT / "styles").exists() else []
+    return [s for s in ("ai-tells", "Fiction", "Voices", "AvoidAIWriting") if s not in styles]
+
+
+def fix_styles() -> str:
+    """Re-run 'vale sync' when a package didn't download (a flaky network leaves a partial set)."""
+    if _vale_version() is None or not styles_missing():
+        return ""
+    try:
+        subprocess.run(["vale", "sync"], cwd=ROOT, capture_output=True, text=True, timeout=180)
+    except Exception:
+        pass
+    left = styles_missing()
+    return "Vale styles synced" if not left else f"Vale styles still missing ({', '.join(left)}): run 'vale sync' in {ROOT} when online"
+
+
 def fix_skills() -> list:
     """Make every skill readable from .claude/skills: a symlink where the OS allows, else a copy."""
     import shutil as _sh
@@ -66,9 +83,8 @@ def checks() -> list:
     elif v < VALE_MIN:
         rows.append(("warn", "Vale (writing check)", f"found {'.'.join(map(str, v))}, need 3.24.0 or later. Update it."))
     else:
-        styles = [p.name for p in (ROOT / "styles").iterdir() if p.is_dir()] if (ROOT / "styles").exists() else []
-        missing = [s for s in ("ai-tells", "Fiction", "Voices", "AvoidAIWriting") if s not in styles]
-        rows.append(("ok" if not missing else "warn", "Vale (writing check)", "styles synced" if not missing else f"run 'vale sync' (missing: {', '.join(missing)})"))
+        missing = styles_missing()
+        rows.append(("ok" if not missing else "warn", "Vale (writing check)", "styles synced" if not missing else f"run 'python -m engine doctor --fix' (missing: {', '.join(missing)})"))
 
     rows.append(("ok" if shutil.which("treg") else "warn", "Treg CLI (keywords, Reddit, reviews, video review)",
                  "found" if shutil.which("treg") else "not found. Optional: install from treg.to, or connect the Treg connector in Claude. Without it, research steps use manual exports."))
