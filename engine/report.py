@@ -227,7 +227,7 @@ def scoring_page(folder: Path, ranked: list) -> Path:
   <p class="lead" data-enter="3">Every score is built the same way, in five steps. Each row shows every number that went in. Disagree with one? Leave a comment on that row and Claude picks it up.</p>
 </div></section>
 <div class="wrap">
-<section><div class="section-head"><h2>The five steps</h2><p class="muted">Weights are editorial assumptions, relative within this run. They don't predict revenue.</p></div><div class="steps5">{steps_html}</div>{untapped_html}</section>
+<section><div class="section-head"><h2>The five steps</h2><p class="muted">Weights are editorial assumptions, relative within this run. They don't predict revenue.</p></div><div class="steps5">{steps_html}</div>{untapped_html}</section><section><p class="lead measure">{_e(scoring.OVER_100)}</p></section>
 <section><div class="section-head"><h2>The ranking</h2><p class="muted">Best first. Open "See the working" for the full sum.</p></div>{''.join(rows) or "<p class='muted'>No angles yet. They arrive at the rank stage.</p>"}</section>
 <section><div class="card tint next-up"><div><span class="label">The data</span><p class="lead" style="margin:4px 0 0">Every factor for every angle, in a spreadsheet.</p></div><div class="btn-row">{'<a class="btn" href="../research/ranking.csv" download>ranking.csv</a>' if ranked else ''}<a class="btn" href="report.html">The research report</a></div></div></section>
 </div>"""

@@ -20,9 +20,17 @@ def starter_files(folder: Path, brand: str) -> list:
         if not target.exists() and (TEMPLATES / src).exists():
             target.write_text((TEMPLATES / src).read_text(encoding="utf-8").replace("<brand name>", brand), encoding="utf-8")
             copied.append(dst)
-    for sub in ("research", "proposals", "reviews", "scripts", "decisions", "footage", "cuts"):
-        (folder / sub).mkdir(parents=True, exist_ok=True)
+    ensure_folders(folder)
     return copied
+
+
+RUN_FOLDERS = ("research", "proposals", "reviews", "scripts", "decisions", "assets", "footage", "cuts", "visuals")
+
+
+def ensure_folders(folder) -> None:
+    """Every folder a stage asks the person to use exists, including in runs started by an older version."""
+    for sub in RUN_FOLDERS:
+        (Path(folder) / sub).mkdir(parents=True, exist_ok=True)
 
 
 def _show_visual(folder, stage_id) -> None:
@@ -36,7 +44,12 @@ def _show_visual(folder, stage_id) -> None:
 
 def _after_change(folder, page: str = "journey.html", open_page: bool = False) -> None:
     """Rebuild the journey map, keep the page up, and print what's next with the page's link."""
+    ensure_folders(folder)
     journey.build(folder)
+    if (Path(folder) / "handoff.html").exists():
+        handoff.build(folder)  # the hand-off page follows the run to its end
+    if (Path(folder) / "reviews" / "cp3.html").exists() and (Path(folder) / "proposals" / "cp3.json").exists():
+        review_page.build(folder, "cp3")  # its "say next" line follows the run too
     print("\n")
     url = dashboard.ensure(folder, page, open_page=open_page, say=False)
     print(journey.next_card(Run(folder), url))
@@ -66,6 +79,8 @@ def main(argv=None) -> int:
     s = sub.add_parser("doctor", help="Check your setup and say what's missing"); s.add_argument("--fix", action="store_true", help="Repair the skill links under .claude/skills")
     s = sub.add_parser("init", help="Start a run for a brand")
     s.add_argument("folder"); s.add_argument("--brand", required=True); s.add_argument("--offer", default=""); s.add_argument("--market", default="US")
+    s.add_argument("--test", action="store_true", help="Test mode: dummy data, Claude fills in every answer, nothing is paid for")
+    s.add_argument("--decide", choices=("me", "claude"), default="me", help="Test mode only: who makes the checkpoint decisions")
     s = sub.add_parser("next", help="What's next, what happens, and what you need to do"); s.add_argument("folder")
     s = sub.add_parser("status", help="Every stage and its status"); s.add_argument("folder")
     s = sub.add_parser("journey", help="Rebuild the visual journey map"); s.add_argument("folder")
@@ -130,7 +145,7 @@ def main(argv=None) -> int:
                     print(msg)
             return doctor.report()
         if a.cmd == "init":
-            Run.init(a.folder, a.brand, a.offer, a.market)
+            Run.init(a.folder, a.brand, a.offer, a.market, test=a.test, decide=a.decide)
             copied = starter_files(Path(a.folder), a.brand)
             print(f"Run started in {a.folder}. Starter files: {', '.join(copied) or 'none'}")
             print()
@@ -309,6 +324,7 @@ def main(argv=None) -> int:
                     raise FileNotFoundError(f"No {src}. Build it at the rank stage (columns in skills/opportunity-research).")
             ranked = scoring.rank_file(src)
             print("Score = demand-weighted opportunity x awareness x desire fit x evidence boost / repeats. Untapped angles rank on demand, value, and fit.")
+            print(scoring.OVER_100)
             for i, r in enumerate(ranked[: a.top], 1):
                 tags = " ".join(t for t, on in (("[untapped]", r["untapped"]), ("[best for audience]", r["first_for_audience"])) if on)
                 print(f"{i:2}. {r['score']:6g}  {r['id']}  {r['audience']} / {r['awareness']} / {r.get('desire', '')}  {r.get('angle', '')} {tags}")
@@ -316,6 +332,8 @@ def main(argv=None) -> int:
                     print(f"      {scoring.line(r)}")
             if run_folder:
                 scoring.write_csv(ranked, run_folder / "research" / "ranking.csv")
+                (run_folder / "visuals").mkdir(exist_ok=True)
+                (run_folder / "visuals" / "rank.json").write_text(json.dumps(scoring.rank_visual(ranked), indent=2) + "\n", encoding="utf-8")
                 out = report.scoring_page(run_folder, ranked)
                 mx = matrix.page(run_folder)
                 journey.build(run_folder)
@@ -438,8 +456,10 @@ def main(argv=None) -> int:
             if blocking:
                 raise ValueError(f"Not exported: {blocking} final-review check(s) failing. Fix them, then run export again. Details: {Path(a.folder) / 'research' / 'final-review.md'}")
             print(f"Wrote {export.build(a.folder)}")
-            if (Path(a.folder) / "handoff.html").exists():
-                dashboard.ensure(a.folder, "handoff.html", open_page=True)
+            handoff.build(a.folder)
+            journey.build(a.folder)
+            url = dashboard.ensure(a.folder, "handoff.html", open_page=True, say=False)
+            print(journey.next_card(Run(a.folder), url))
     except BrokenPipeError:
         return 0
     except FileNotFoundError as e:

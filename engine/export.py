@@ -31,6 +31,8 @@ def build(run_folder) -> Path:
     state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
     picks = state["stages"].get("cp3", {}).get("picks", [])
     parts = [f"# Ad plan: {state['brand']}", ""]
+    if state.get("test"):
+        parts += ["**Test run with dummy data.** Every interview, review, search, and video here was made up to test the WMA process. Don't use it for a real brand.", ""]
     if state.get("offer"):
         parts += [f"Offer: {state['offer']}. Market: {state.get('market', '')}.", ""]
 

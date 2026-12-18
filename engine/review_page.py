@@ -394,7 +394,8 @@ def build_cp3(folder: Path, proposal: dict, brand: str, demo: bool) -> str:
             ang = (f"<details><summary>The angle behind it{plus}</summary><div class='ang'><p>{_e(r['angle'])}. Ranked {rank} of {total}, score {r['score']:g}.{_e(near)}</p>"
                    f"{mx.rows_html(mx.working(r), 'wk')}<a href='../visuals/matrix.html'>See it in the matrix</a> &middot; <a href='../visuals/scorecard.html'>Concept scorecard</a></div></details>")
         if decided:
-            act = f"<p class='done-msg'>{'You approved ' + _e(picked) if st.get('status') == 'approved' else 'You sent it back'}</p>"
+            who = "Claude" if "claude" in str(st.get("reviewer") or "").lower() else "You"
+            act = f"<p class='done-msg'>{who + ' approved ' + _e(picked) if st.get('status') == 'approved' else who + ' sent it back'}</p>"
             reason = ""
         else:
             act = f"<button type='button' class='approve'>Approve {_e(cid)}</button>"
@@ -415,7 +416,9 @@ def build_cp3(folder: Path, proposal: dict, brand: str, demo: bool) -> str:
     if decided:
         nxt = Run(folder).next_stage()
         tail = " Go back to the chat with Claude and say next." if nxt and nxt.id in ("references", "cp3b") else ""
-        lead = f"You picked {picked}.{tail}" if st.get("status") == "approved" else "You sent this back. Claude will rework the concepts."
+        by_claude = "claude" in str(st.get("reviewer") or "").lower()
+        lead = ((f"Claude picked {picked} in test mode, following its recommendation." if by_claude else f"You picked {picked}.") + tail
+                if st.get("status") == "approved" else "This was sent back. Claude will rework the concepts.")
     note = ("<p class='note'>Scores are out of 100 and show how ready each concept is. <a href='../visuals/scorecard.html'>How they're scored</a></p>" if cards else
             "<p class='note'>These scores come from the angle ranking. The concept scorecard, out of 100, replaces them once Claude runs it.</p>")
     body = (f"<div class='cplead'><h1>Pick one concept to test</h1><p>{_e(lead)}</p></div>"

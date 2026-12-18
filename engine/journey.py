@@ -42,9 +42,14 @@ def next_card(run: Run, url: str = None) -> str:
     done = sum(1 for st in statuses.values() if st in (DONE, APPROVED))
     total = sum(1 for st in statuses.values() if st != SKIPPED)
     if stage is None:
-        return "\n".join([RULE, "NEXT STEP", "", f"All {total} WMA stages done.",
+        page = f"Your WMA page: {url}" if url else f"Open your WMA page: python -m engine open {run.folder}"
+        if (run.folder / "plan.md").exists():
+            return "\n".join([RULE, "YOUR WMA RUN IS COMPLETE", "", f"All {total} WMA stages are done and the plan is exported.",
+                               f"The plan: {run.folder}/plan.md", f"What to do next: {run.folder}/handoff.html",
+                               "Nothing else to run. To test another angle, say \"tweak the plan\" in Claude Code, or start a new run.", page, RULE])
+        return "\n".join([RULE, "NEXT STEP", "", f"All {total} WMA stages done. One step left.",
                            f"Build the final plan: python -m engine export {run.folder}",
-                           f"Then open {run.folder}/handoff.html for what to do next.", RULE])
+                           f"Then open {run.folder}/handoff.html for what to do next.", page, RULE])
     rejected = statuses.get(stage.id) == REJECTED
     lines = [
         RULE,
@@ -57,6 +62,11 @@ def next_card(run: Run, url: str = None) -> str:
     ]
     if stage.output:
         lines.append(f"You'll get:   {run.folder}/{stage.output}")
+    tm = run.test_mode()
+    if tm:
+        lines += ["", "Test mode: dummy data. Claude fills in every answer, makes no paid calls, and doesn't ask you questions.",
+                  "Checkpoints: " + ("Claude takes its own recommendation and records it as Claude (test mode). Say stop to decide one yourself."
+                                     if tm.get("decide") == "claude" else "you decide each one, on the page or in the chat.")]
     lines += ["", "In Claude Code, say \"next\" to continue your WMA run, or say what to change.",
               (f"Your WMA page: {url}" if url else f"Open your WMA page: python -m engine open {run.folder}"), RULE]
     return "\n".join(lines)
@@ -230,6 +240,8 @@ def run_data(run: Run) -> dict:
             data[key] = page
     from . import comments as cm
     data["open_comments"] = len(cm.open_comments(folder))
+    if run.test_mode():
+        data["note"] = "Test run with dummy data. Nothing here is real."
     if run.is_demo():
         data["note"] = "A made-up coffee brand, every answer filled in."
         data["run_hint"] = "To do yours, open the folder in Claude Code and say"
@@ -406,7 +418,9 @@ def step_html(s, mixed):
 
 
 def gate_html(g):
-    label = {"done": "You approved" + icon("done"), "now": "Sent back, decide again" if g.get("sent_back") else "Waiting for you", "todo": "You decide"}[g["state"]]
+    by_claude = "claude" in str(g.get("who") or "").lower()
+    label = {"done": ("Claude approved, test mode" if by_claude else "You approved") + icon("done"),
+             "now": "Sent back, decide again" if g.get("sent_back") else "Waiting for you", "todo": "You decide"}[g["state"]]
     out = f'<span class="top"><span>Checkpoint {_e(g["id"])}</span><span class="state">{label}</span></span><span class="t">{_e(g["title"])}</span>'
     if g["state"] == "done":
         if g.get("why"):

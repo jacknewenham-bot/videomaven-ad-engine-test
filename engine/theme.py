@@ -371,7 +371,15 @@ def _sidebar(prefix: str, crumb: str, brand: str, demo: bool) -> str:
                    f"<script src='{prefix}wma-nav.js'></script>")
         except Exception:
             nav = ""
-    note = (f"<p class='wnote'><b>{e(brand)}</b>" + ("A made-up coffee brand, every answer filled in. To do yours, open the folder in Claude Code and say <strong>run this</strong>" if demo else "")
+    test = False
+    if CURRENT_RUN and not demo:
+        try:
+            import json as _j
+            test = bool(_j.loads((Path(CURRENT_RUN) / "state.json").read_text(encoding="utf-8")).get("test"))
+        except (OSError, ValueError):
+            test = False
+    note = (f"<p class='wnote'><b>{e(brand)}</b>" + ("A made-up coffee brand, every answer filled in. To do yours, open the folder in Claude Code and say <strong>run this</strong>" if demo
+                                                      else "Test run with dummy data. Nothing here is real." if test else "")
             + "</p>") if brand else ""
     return (f"<aside class='wside'><div class='wside-in'><a class='wbrand' href='{prefix}journey.html'><span class='wbrand-mark'><img alt='' src='data:image/png;base64,{BIRD_B64}'></span>Videomaven</a>"
             f"{nav}</div>{note}</aside>")

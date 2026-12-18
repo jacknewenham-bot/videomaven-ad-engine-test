@@ -24,7 +24,9 @@ Already know the brand? Add it and skip that question.
 curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash -s -- --brand "My Brand" --offer "What the ads promote"
 ```
 
-**Using the Claude app instead of Terminal?** In the Code tab, open a folder and say "Clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test and set it up." When it finishes, open the new `videomaven-ad-engine-test` folder as your project and say **run this**.
+**Using the Claude app instead of Terminal?** In the Code tab, open any folder on your computer and say "Clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test, set it up, and run this." Claude sets it up and starts your run in the same session. Next time, open the `videomaven-ad-engine-test` folder itself so the skills load from the start.
+
+**Just testing?** Instead of **run this**, say **test WMA with dummy data**. Claude makes up the research and labels it as dummy data. It asks you only who decides the checkpoints, and pays for nothing.
 
 **To come back later**, open the folder in Claude Code and say **run this**. Claude picks up where you left off and opens your page again.
 

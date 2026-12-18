@@ -46,7 +46,27 @@ def _load(folder: Path) -> dict:
     scripts = []
     if (folder / "scripts").exists():
         scripts = [p.read_text(encoding="utf-8") for p in sorted((folder / "scripts").glob("*.md"))]
-    return {"brief": brief, "style": style, "own": own, "scripts": scripts}
+    written = (folder / "videoclaw-brief.md").read_text(encoding="utf-8") if (folder / "videoclaw-brief.md").exists() else ""
+    return {"brief": brief, "style": style, "own": own, "scripts": scripts, "written": written}
+
+
+def _keys(text: str) -> set:
+    return {w[:5] for w in re.findall(r"[a-z]{4,}", str(text).lower())}
+
+
+def _beat_row(beat: str, brief: dict, rows: list, shots: list):
+    """The remake row that carries a beat: the most words shared with the beat's text, extra weight when the source shot names the beat."""
+    if not rows:
+        return None
+    want = _keys(beat) | _keys(brief.get(beat, "")) if isinstance(brief.get(beat), str) else _keys(beat)
+    best, score = None, 0
+    for i, r in enumerate(rows):
+        src = shots[i] if i < len(shots) else {}
+        text = " ".join(str(r.get(k, "")) for k in ("screen", "text", "said")) + " " + " ".join(str(src.get(k, "")) for k in ("screen", "text"))
+        sc = len(want & _keys(text)) + (2 if beat.lower() in str(src.get("text", "")).lower() + str(src.get("screen", "")).lower() else 0)
+        if sc > score:
+            best, score = i, sc
+    return best
 
 
 def _primary_findings(items: list, style: dict) -> dict:
@@ -69,7 +89,8 @@ def measured(folder: Path) -> list:
     done = [i for i in items if i["complete"]]
     primary = _primary_findings(items, style)
     pf = primary.get("findings", {}) if primary else {}
-    brief_text = " ".join([json.dumps(brief), *d["scripts"]]).lower()
+    # everything the video will be made from: the brief input, the written brief, the style picks, the scripts
+    brief_text = " ".join([json.dumps(brief), d["written"], json.dumps(style), *d["scripts"]]).lower()
     recs = []
 
     # 1. Hook length against the references
@@ -85,14 +106,25 @@ def measured(folder: Path) -> list:
             recs.append({"area": "Hook", "title": "Hook length is right", "ok": True,
                          "why": f"{_words(hook)} words, about {secs}s. The references average {pats['hook_seconds']}s.", "do": "Leave it."})
 
-    # 2. The beat the references won on
+    # 2. The beat the references won on: is that shot already the longest?
     if pats.get("strongest_beats"):
         beat, n = pats["strongest_beats"][0]
         rows = brief.get("remake", [])
-        recs.append({"area": "Beats", "title": f"Give the {beat} beat the most screen time",
-                     "why": f"{beat.capitalize()} was the strongest beat in {n} of {len(done)} references" + (f". In the source video: {pf.get('strongest_beat')}" if pf.get("strongest_beat") else "."),
-                     "do": (f"The remake map has {len(rows)} shots. Make the {beat} shot the longest and the most checkable: shown, not said." if rows
-                            else f"Make the {beat} beat the longest and the most checkable: shown, not said.")})
+        shots = (style.get("primary") or {}).get("shots", [])
+        why = f"{beat.capitalize()} was the strongest beat in {n} of {len(done)} references" + (f". In the source video: {str(pf.get('strongest_beat')).rstrip('.')}." if pf.get("strongest_beat") else ".")
+        row = _beat_row(beat, brief, rows, shots)
+        lens = [float(x.get("len") or 0) for x in shots]
+        if row is not None and len(lens) == len(rows) and lens and lens[row] >= max(lens):
+            recs.append({"area": "Beats", "title": f"The {beat} shot is already the longest", "ok": True,
+                         "why": why + f" Shot {row + 1} carries it at {lens[row]:g}s, the longest in the remake map.", "do": "Leave it. Make sure the proof is shown, not said."})
+        elif row is not None and len(lens) == len(rows) and lens:
+            top = lens.index(max(lens))
+            recs.append({"area": "Beats", "title": f"Give the {beat} shot more time",
+                         "why": why + f" Shot {row + 1} carries it at {lens[row]:g}s, but shot {top + 1} runs longer at {lens[top]:g}s.",
+                         "do": f"Move time from shot {top + 1} to shot {row + 1}, or swap which source shot each line sits on."})
+        else:
+            recs.append({"area": "Beats", "title": f"Give the {beat} beat the most screen time", "why": why,
+                         "do": f"Make the {beat} beat the longest and the most checkable: shown, not said."})
 
     # 3. The weak beat to fix
     weak = Counter(str(i["findings"].get("weakest_beat", "")).split(":")[0].strip().lower() for i in done if i["findings"].get("weakest_beat"))
@@ -119,7 +151,7 @@ def measured(folder: Path) -> list:
     # 5. What the references all do that the brief doesn't mention
     def _mentioned(phrase):
         keys = [k for k in re.findall(r"[a-z]{4,}", phrase.lower()) if k not in ("first", "with", "every", "their", "that", "this")]
-        return any(k in brief_text for k in keys[:2]) if keys else True
+        return all(k[:5] in brief_text for k in keys[:2]) if keys else True
     missing = [(c, n) for c, n in pats.get("copy", []) if n >= 2 and not _mentioned(c)]
     for c, n in missing[:2]:
         recs.append({"area": "Pattern", "title": f"Add: {c}", "why": f"{n} of {len(done)} references do this. The brief doesn't mention it.",

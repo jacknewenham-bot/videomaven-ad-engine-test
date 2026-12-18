@@ -191,3 +191,29 @@ def line(r: dict) -> str:
             f"x awareness {r['awareness_w']} x desire fit {r['desire_fit']:g} x boost {r['boost']} "
             f"({r['buyer_mentions']} buyer mention{'s' if r['buyer_mentions'] != 1 else ''}{', complaint match' if r['complaint_match'] else ''})"
             f"{f' / {r['prior_div']} (ran before)' if r['prior'] else ''} = {r['score']}")
+
+
+OVER_100 = ("Scores aren't out of 100. The base opportunity tops out at 100, then buyer evidence can multiply it by up to 1.5, "
+            "so a strong angle can pass 100. Compare angles with each other, not with 100.")
+
+
+def rank_visual(ranked: list) -> dict:
+    """The rank stage's page data, built from the real scores, so the page always matches the formula."""
+    top = ranked[:6]
+    head = (f"\u201c{ranked[0]['angle']}\u201d ranks first at {ranked[0]['score']:g}: {ranked[0]['audience'].lower()}, {ranked[0]['awareness']} aware."
+            if ranked else "No angles yet.")
+    over = [r for r in ranked if r["score"] > 100]
+    return {
+        "headline": head,
+        "flow": [
+            {"label": "Went in", "items": [f"{len(ranked)} angles", "Google and Reddit demand per buyer group", "Buyer mentions and complaint matches"]},
+            {"label": "What happened", "items": ["Opportunity = 100 x value/5 x confidence x (0.70 + 0.30 x demand/100), 6% off with 3 or more advertisers",
+                                                 "Times awareness weight and desire fit", "Times an evidence boost of up to 1.5x, divided by 1 + times it ran before"]},
+            {"label": "Came out", "items": ["research/ranking.csv", "The opportunity matrix"]},
+        ],
+        "chart": {"title": "Angle scores", "unit": "", "bars": [
+            {"label": f"{r['id']} \u00b7 {r['angle']}", "value": r["score"], "highlight": i < 3} for i, r in enumerate(top)]},
+        "choices": [{"choice": f"{r['id']}: {r['angle']} ({r['score']:g})", "why": line(r), "by": "Claude"} for r in ranked[:3]],
+        "table": {"title": "Why some scores pass 100" if over else "How to read the scores", "columns": ["Note"], "rows": [[OVER_100]]},
+        "next": "The concept matrix builds concepts from the top angles. The opportunity matrix shows where each angle sits.",
+    }

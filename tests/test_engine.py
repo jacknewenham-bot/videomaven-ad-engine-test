@@ -931,3 +931,47 @@ def test_dashboard_ignores_a_server_for_another_run(tmp_path, monkeypatch):
         assert dashboard.running(a) and not dashboard.running(b)
     finally:
         srv.shutdown()
+
+
+def test_test_mode_labels_dummy_data_and_claude_decisions(tmp_path):
+    from engine import journey
+    folder = tmp_path / "t"
+    env = dict(os.environ, ENGINE_NO_DASHBOARD="1")
+    out = subprocess.run([sys.executable, "-m", "engine", "init", str(folder), "--brand", "Test Co (dummy data)", "--test", "--decide", "claude"],
+                         capture_output=True, text=True, cwd=ROOT, env=env)
+    assert out.returncode == 0, out.stderr
+    assert "Test mode: dummy data" in out.stdout and "Claude takes its own recommendation" in out.stdout
+    assert (folder / "assets").is_dir() and (folder / "visuals").is_dir()
+    run = Run(folder)
+    assert run.test_mode() == {"decide": "claude"}
+    for sid in ("kickoff", "production", "listening", "primary-research", "ads-audit", "competitors", "reviews", "own-reviews", "building-blocks"):
+        run.complete(sid)
+    run.review("cp1", "Claude (test mode)", True, "the recommendation", ["A1"])
+    page = journey.build(folder).read_text(encoding="utf-8")
+    assert "Claude approved, test mode" in page and "Test run with dummy data" in page
+
+
+def test_run_end_says_complete_and_handoff_follows(tmp_path):
+    from engine import handoff, journey
+    folder = tmp_path / "e"
+    run = Run.init(folder, "Endco")
+    for s, st in run.status():
+        if st == "not needed":
+            continue
+        if s.kind == "checkpoint":
+            run.review(s.id, "Jo", True, "ok", ["C1"])
+        else:
+            run.complete(s.id)
+    (folder / "plan.md").write_text("# plan\n", encoding="utf-8")
+    card = journey.next_card(Run(folder))
+    assert "COMPLETE" in card and "engine export" not in card
+    html = handoff.build(folder).read_text(encoding="utf-8")
+    assert "your WMA run is complete" in html and "time to make your WMA video" not in html
+
+
+def test_rank_visual_matches_formula_and_explains_over_100():
+    from engine import scoring
+    ranked = scoring.rank_file(SAMPLE / "research" / "angles.csv")
+    v = scoring.rank_visual(ranked)
+    assert ranked[0]["score"] > 100 and "aren't out of 100" in v["table"]["rows"][0][0]
+    assert "0.70 + 0.30" in " ".join(v["flow"][1]["items"]) and "50 points" not in json.dumps(v)

@@ -32,8 +32,22 @@ def render(folder: Path, run: Run) -> str:
     progress = (sum(1 for st in statuses if st in (DONE, APPROVED)), sum(1 for st in statuses if st != SKIPPED))
 
     ready = cp4.get("status") == APPROVED and brief.exists()
-    headline = (f"{concept} is approved and briefed. Your WMA plan is done. Pick what happens next." if ready
-                else "The brief isn't approved yet. Finish checkpoint 4 first, then come back here.")
+    st = {s: (state["stages"].get(s) or {}).get("status") for s in ("cp5", "launch", "cp6")}
+    finished = run.next_stage() is None
+    if finished:
+        title = "your WMA run is complete"
+        headline = (f"{concept} is made, approved, launched, and checked against your baseline. "
+                    + ("The full plan is in plan.md. " if (folder / "plan.md").exists() else "")
+                    + "To test another angle, tweak the plan below, or start a new run.")
+    elif st["cp5"] == APPROVED:
+        title = "your WMA video is approved"
+        headline = f"The {concept} video passed checkpoint 5. Next, launch one campaign for it, then read the weekly results at checkpoint 6."
+    elif ready:
+        title = "time to make your WMA video"
+        headline = f"{concept} is approved and briefed. Your WMA plan is done. Pick what happens next."
+    else:
+        title = "your hand-off"
+        headline = "The brief isn't approved yet. Finish checkpoint 4 first, then come back here."
 
     why_section = ""
     try:
@@ -100,7 +114,7 @@ def render(folder: Path, run: Run) -> str:
     body = f"""
 <section class="hero"><div class="wrap">
   <div class="kicker" data-enter="1"><span class="pill teal">Hand-off</span><span class="pill">{_e({'videoclaw': 'VideoClaw makes the video', 'film': 'You film the video', 'both': 'VideoClaw and your filming'}[maker])}</span></div>
-  <h1 data-enter="2">{_e(brand)}: time to make your WMA video</h1>
+  <h1 data-enter="2">{_e(brand)}: {_e(title)}</h1>
   <p class="lead" data-enter="3">{_e(headline)}</p>
 </div></section>
 {why_section}<section><div class="wrap"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{make_card}{script_card}{plan_card}{pop_card}</div></div></section>

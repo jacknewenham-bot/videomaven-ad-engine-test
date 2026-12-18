@@ -33,7 +33,7 @@ class Run:
         self.log_path = self.folder / "decisions.jsonl"
 
     @classmethod
-    def init(cls, folder, brand: str, offer: str = "", market: str = "US"):
+    def init(cls, folder, brand: str, offer: str = "", market: str = "US", test: bool = False, decide: str = "me"):
         run = cls(folder)
         if run.state_path.exists():
             raise FileExistsError(f"A run already exists in {run.folder}")
@@ -45,6 +45,9 @@ class Run:
             "created": _now(),
             "stages": {s.id: {"status": PENDING} for s in STAGES},
         }
+        if test:
+            # Test mode: dummy data, Claude fills in every answer; decide="claude" also takes the recommendation at each checkpoint
+            state["test"] = {"decide": decide if decide in ("me", "claude") else "me"}
         run._save(state)
         return run
 
@@ -53,6 +56,10 @@ class Run:
 
     def _save(self, state: dict) -> None:
         self.state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+
+    def test_mode(self) -> dict:
+        """{} for a real run; {"decide": "me"|"claude"} for a test run with dummy data."""
+        return self._load().get("test") or {}
 
     def is_demo(self) -> bool:
         return bool(self._load().get("demo"))

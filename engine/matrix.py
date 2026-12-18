@@ -316,6 +316,8 @@ def _detail(d: dict, key: str, a: str, s: str, c: dict, rank_of: dict, n: int, c
     if others:
         rows.append(("Also in this cell", ", ".join(f"{x['id']} ({x['score']:g})" for x in others)))
     flag = "<span class='flag'>Untapped: no buyers, advertisers, or past ads on it yet.</span>" if r["untapped"] else ""
+    if r["score"] > 100:
+        flag += f"<span class='flag'>Over 100 because buyer evidence boosted it x{r['boost']:g}. Scores aren't capped.</span>"
     return (f"<section class='detail' data-cell='{key}'{off} {label}><div class='head'><span class='where'>{_e(where)}</span>"
             f"<span class='ttl'>{_e(r['angle'])}</span><span class='sc'><b>{r['score']:g}</b><span>Ranked {rank_of[r['id']]} of {n}</span></span>{flag}</div>"
             f"<div>{rows_html(rows)}</div>"
@@ -405,7 +407,7 @@ def page(run_folder) -> Path:
 <div class="mxlead"><h1>Where the opportunities are</h1><p>{_e(lead)}</p></div>
 {grid}
 <div class="more">
-<details><summary>How every score is worked out{PLUS}</summary><div class="in"><ol class="steps">{steps}</ol><a href="scoring.html">How each score is built, factor by factor</a></div></details>
+<details><summary>How every score is worked out{PLUS}</summary><div class="in"><ol class="steps">{steps}</ol><p class="note">{_e(scoring.OVER_100)}</p><a href="scoring.html">How each score is built, factor by factor</a></div></details>
 <details><summary>Format x hook, for the top angles{PLUS}</summary><div class="in">{fh}</div></details>
 <details><summary>The data behind it{PLUS}</summary><div class="in">{data_links}<a href="report.html">Research report</a>{rank_link}</div></details>
 </div>"""
