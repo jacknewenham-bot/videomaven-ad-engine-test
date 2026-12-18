@@ -24,7 +24,7 @@ curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engi
 
 Prefer to do it by hand? `git clone`, `./setup.sh`, `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`, then in Claude Code: "Run the ad-engine skill for runs/my-brand." The install line with `--no-launch` does the first two steps without opening Claude Code.
 
-Want to see a finished run first? `./examples/demo.sh && python -m engine serve runs/demo` walks a fictional coffee brand through all 28 stages.
+Want to see a finished run first? `./examples/demo.sh && python -m engine serve runs/demo` walks a fictional coffee brand through all 28 stages with every answer pre-filled. It's a tour, not your run; it never asks you anything.
 
 ## What happens in a run
 
