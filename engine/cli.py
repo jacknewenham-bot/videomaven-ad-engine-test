@@ -102,6 +102,11 @@ def main(argv=None) -> int:
             Run.init(a.folder, a.brand, a.offer, a.market)
             copied = starter_files(Path(a.folder), a.brand)
             print(f"Run started in {a.folder}. Starter files: {', '.join(copied) or 'none'}")
+            print()
+            print("What to do now")
+            print(f"  1. Open this folder in Claude Code and say: Run the ad-engine skill for {a.folder}")
+            print(f"  2. In a second terminal, see the run as a web page: python -m engine serve {a.folder}")
+            print("  Claude asks the questions and does the work. You answer, and you decide at each checkpoint.")
             _after_change(a.folder)
         elif a.cmd == "next":
             journey.build(a.folder)
@@ -279,7 +284,22 @@ def main(argv=None) -> int:
             print(f"Hand-off page: {handoff.build(a.folder)}")
         elif a.cmd == "export":
             print(f"Wrote {export.build(a.folder)}")
-    except (GateError, ValueError, FileNotFoundError, FileExistsError, KeyError, RuntimeError) as e:
+    except BrokenPipeError:
+        return 0
+    except FileNotFoundError as e:
+        missing = str(getattr(e, "filename", "") or e)
+        hint = ""
+        if "/proposals/" in missing.replace("\\", "/"):
+            cp = Path(missing).stem
+            hint = f" Write it first from templates/proposals/{cp}.json (Claude does this at the checkpoint), then run this again."
+        elif missing.endswith("state.json") or "state.json" in missing:
+            hint = " That folder isn't a run. Start one with: python -m engine init RUN --brand \"Name\""
+        print(f"Error: missing file {missing}.{hint}", file=sys.stderr)
+        return 2
+    except KeyError as e:
+        print(f"Error: {str(e).strip(chr(39) + chr(34))}", file=sys.stderr)
+        return 2
+    except (GateError, ValueError, FileExistsError, RuntimeError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 2
     return 0

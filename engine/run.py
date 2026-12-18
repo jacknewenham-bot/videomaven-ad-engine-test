@@ -87,6 +87,7 @@ class Run:
                 )
 
     def complete(self, stage_id: str, output: str = "") -> None:
+        index_of(stage_id)  # a clear message for an unknown stage
         stage = BY_ID[stage_id]
         if stage.kind == "checkpoint":
             raise ValueError("Checkpoints are approved or rejected, not completed.")

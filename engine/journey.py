@@ -36,7 +36,8 @@ def next_card(run: Run) -> str:
     total = sum(1 for st in statuses.values() if st != SKIPPED)
     if stage is None:
         return "\n".join([RULE, "NEXT STEP", "", f"All {total} stages done.",
-                           f"Reply \"export\" to build the final plan: python -m engine export {run.folder}", RULE])
+                           f"Build the final plan: python -m engine export {run.folder}",
+                           f"Then open {run.folder}/handoff.html for what to do next.", RULE])
     rejected = statuses.get(stage.id) == REJECTED
     lines = [
         RULE,
@@ -49,7 +50,8 @@ def next_card(run: Run) -> str:
     ]
     if stage.output:
         lines.append(f"You'll get:   {run.folder}/{stage.output}")
-    lines += ["", "Reply \"next\" to continue, or tell me what to change.", f"Dashboard: http://127.0.0.1:8765 (python -m engine serve {run.folder}) or {run.folder}/journey.html", RULE]
+    lines += ["", "In Claude Code, say \"next\" to continue, or say what to change.",
+              f"See the run: python -m engine serve {run.folder}   (opens the map in your browser)", RULE]
     return "\n".join(lines)
 
 

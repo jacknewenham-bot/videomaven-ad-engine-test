@@ -1,21 +1,63 @@
-# Ad engine (test)
+# Ad engine
 
-Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude guides you step by step, asks only what it needs, shows you a visual map of where you are and a visual summary of every stage, and stops for a person to decide at every key point.
+Buyer research in, approved scripts and a shot-for-shot VideoClaw brief out. Works for any brand. Claude asks the questions, does the research, and stops for you to decide at every checkpoint. You see the whole run as a web page.
+
+## Start here (five minutes)
+
+**You need:** Python 3.10 or later, [Claude Code](https://claude.com/claude-code), and a terminal. macOS, Linux, or Windows (use Git Bash on Windows). If `python` isn't found on your machine, type `python3` instead.
+
+**1. Get the repo and set it up**
+
+```bash
+git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test
+cd videomaven-ad-engine-test
+./setup.sh
+```
+
+`setup.sh` installs ffmpeg and Vale where it can, links the skills for Claude Code, and ends with "Ready to run."
+
+**2. Start a brand**
+
+```bash
+python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"
+```
+
+**3. Let Claude run it**
+
+Open this folder in Claude Code and say:
+
+> Run the ad-engine skill for runs/my-brand
+
+Claude starts the dashboard and gives you the link (http://127.0.0.1:8765). That page is your run: the map, every stage's results, and each checkpoint as a page where you click your picks and press Approve. If you'd rather, answer in the chat; both work.
+
+**That's it.** Claude asks one thing at a time. You answer, and you decide at six checkpoints. Stop whenever you like; next session, say the same sentence and it picks up where you left off.
+
+Want to see a finished run first? `./examples/demo.sh && python -m engine serve runs/demo` walks a fictional coffee brand through all 28 stages.
+
+## What happens in a run
+
+1. **Kickoff.** The business, the offer these ads promote, and **who makes the video**: VideoClaw (nothing to film) or you. If VideoClaw, nobody ever asks you to shoot or record.
+2. **Research.** Open social listening, your customer interviews and sales calls, your own ads watched one by one, competitors' negative reviews (where they lose), your own reviews (where you win).
+3. **Strategy.** Checkpoint 1: you approve the buyers and the offer. Then layer two: search in the buyer's words, communities, competitor ads sorted for fit, outlier videos. Checkpoint 2: you spot-check the labels.
+4. **Concepts.** A matrix of different ad concepts, checked against the meta-ad-concepts rules.
+5. **Choose what to test.** Checkpoint 3: one concept. Then a board of 8 to 12 real videos, each watched with every shot measured. Checkpoint 3b: the one video VideoClaw copies shot for shot.
+6. **Scripts.** Hooks, script, and ad copy, checked against the meta-ad-copy rules and four Vale writing layers. Checkpoint 4: you read it aloud and approve.
+7. **Video.** The hand-off page: make the video (copy the brief into VideoClaw), tweak the script, or tweak the plan. Checkpoint 5: the result next to the source.
+8. **Launch.** One campaign per concept. Checkpoint 6: weekly results against your baseline.
+
+Every stage gets its own page: what went in, what happened, what came out, a chart, and the choices made and why.
 
 See the process, original vs proposed: open `docs/process.html` in a browser.
 
-## How a run feels
+## Setup details
 
-1. You say: "Run the ad-engine skill for runs/my-brand."
-2. Claude asks the kickoff questions, a few at a time: the business, **the offer these ads promote**, **who makes the video (VideoClaw, or you film it)**, customers, proof, ad data, competitors.
-3. Claude opens your run as a local web page (`python -m engine serve runs/my-brand`, at http://127.0.0.1:8765). It updates itself as each stage finishes.
-4. At every checkpoint the page shows what to weigh, what Claude recommends, and the options as clickable cards with the evidence one click away. Click your picks, give a one-line reason, press Approve. It's recorded. Or answer in the chat; both work.
-5. `runs/my-brand/journey.html` updates after every step: a map of all eight phases, what's done, what's next, and every place you come in.
-6. Every stage gets its own page in `runs/my-brand/visuals/`: what went in, what happened, what came out, a chart of what stood out, and the choices made and why. The map links to each one.
-7. Once the script is approved, a hand-off page gives you three paths: make the video (copy the brief into VideoClaw), tweak the script, or tweak the plan.
-8. You end with a plan, approved scripts, and a VideoClaw brief that remakes one proven video shot for shot (or captioned first cuts, if you film your own).
+ffmpeg is needed to watch videos and make first cuts, Vale (3.24 or later) for the writing check. `setup.sh` installs both where it can; on Windows, install them from ffmpeg.org and vale.sh.
 
-Stop any time. Next session, Claude picks up where you left off.
+If Claude Code doesn't see the skills (it happens when a clone drops symlinks, mostly on Windows), run `python -m engine doctor --fix`. `init` does this on its own too.
+
+Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
+
+The run's pages follow videomaven.com's branding (paper, ink, mint, Figtree, a squared all-caps display face) in one system dealt with the `design-taste-frontend` skill (tasteskill). It's baked into `engine/theme.py`; install the skill itself only if you want to restyle: `./setup.sh --design`. Figtree ships in the repo under its OFL license; the site's licensed display face is replaced by Bruno Ace from Google Fonts, with a system fallback offline.
 
 ## The flow
 
@@ -70,27 +112,6 @@ flowchart TD
 ```
 
 Hexagons are where you come in. Dotted steps run only if you film your own video. If VideoClaw makes it, nothing asks you to shoot or record.
-
-## Quick start
-
-Needs Python 3.10 or later and nothing else to plan. ffmpeg is needed to watch videos and make first cuts, Vale for the writing check; `setup.sh` installs both where it can. macOS, Linux, and Windows (run the shell scripts from Git Bash). If `python` isn't found on your machine, use `python3`.
-
-```bash
-git clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test
-cd videomaven-ad-engine-test
-./setup.sh                 # installs ffmpeg and Vale if it can, links the skills, checks your setup
-./examples/demo.sh         # walks every stage with a fictional brand (MAKER=film for the filming path)
-python -m engine serve runs/demo    # opens the demo run as a web page
-python -m engine init runs/my-brand --brand "My Brand" --offer "What we sell"
-```
-
-Then open the folder in Claude Code and say: "Run the ad-engine skill for runs/my-brand." Claude starts the dashboard and gives you the link.
-
-If Claude Code doesn't see the skills (it happens when a clone drops symlinks, mostly on Windows), run `python -m engine doctor --fix`. `init` does this on its own too.
-
-Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
-
-The run's pages follow videomaven.com's branding (paper, ink, mint, Figtree, a squared all-caps display face) in one system dealt with the `design-taste-frontend` skill (tasteskill). It's baked into `engine/theme.py`; install the skill itself only if you want to restyle: `./setup.sh --design`. Figtree ships in the repo under its OFL license; the site's licensed display face is replaced by Bruno Ace from Google Fonts, with a system fallback offline.
 
 ## What you get
 

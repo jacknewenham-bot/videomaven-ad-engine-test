@@ -13,11 +13,17 @@ You are guiding a person through the whole process. They should always know thre
 
 Whenever a stage needs to understand a video, use the `watch-video` skill. Get the video through a connector, then Claude in Chrome, then by asking the user to upload the file. **Never ask the user to describe or explain what happens in a video.**
 
-## The dashboard (open it first)
+## The first message of a run
 
-Right after `init`, start the live dashboard in the background and give them the link:
+Before any question, orient them in under 80 words. Run `python -m engine doctor` quietly first; if it says anything is missing, say so in one line and carry on with the fallback. If `RUN` doesn't exist yet, run `init` for them. Then start the dashboard in the background (`python -m engine serve RUN &`) and send this shape, in your own words, no more:
 
-`python -m engine serve RUN &` then say: **Open http://127.0.0.1:8765. That page is your run.** It shows the journey map, updates itself as each stage finishes, and every checkpoint opens as a page where they click their picks and press Approve. Their click is recorded into the run; nothing needs pasting back. If the port is taken, use `--port`. If they'd rather stay in the chat, everything works there too.
+> **Your run is set up.** Open **http://127.0.0.1:8765**: that page is your run. It updates as I work, and each checkpoint is a page where you click your picks and press Approve.
+>
+> Here's how this goes: I ask a few questions, do the research, and stop six times for you to decide. Each stage ends with a short "Next step" note telling you what I need, if anything. Say "next" to keep going, or tell me what to change. Stop any time; we pick up where we left off.
+>
+> First question: …
+
+If the port is taken, `serve` picks the next one and prints it; give them that link. If they'd rather stay in the chat, everything works there too. On a returning session, skip the orientation: run `python -m engine next RUN`, say "Picking up at <stage>", and continue.
 
 ## How to guide (apply at every stage)
 

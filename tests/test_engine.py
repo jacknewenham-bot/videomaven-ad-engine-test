@@ -221,7 +221,7 @@ def test_journey_map_and_next_card(tmp_path):
     card = journey.next_card(Run(folder))
     lines = card.splitlines()
     assert lines[0].startswith("---") and lines[1].startswith("NEXT STEP") and lines[-1].startswith("---")
-    assert "What you do:" in card and 'Reply "next" to continue' in card
+    assert "What you do:" in card and 'say "next" to continue' in card
 
 
 def test_decide_with_flags_and_cost_log(tmp_path):
@@ -557,6 +557,9 @@ def test_serve_opens_the_browser_with_a_plain_url(monkeypatch, tmp_path):
 
 @pytest.mark.skipif(not __import__("shutil").which("vale"), reason="needs Vale")
 def test_lint_stage_refuses_a_script_with_alerts(tmp_path):
+    import subprocess
+    if not (ROOT / "styles" / "ai-tells").exists():
+        subprocess.run(["vale", "sync"], cwd=ROOT, capture_output=True)
     folder = tmp_path / "r"
     assert main(["init", str(folder), "--brand", "B"]) == 0
     run = Run(folder)
