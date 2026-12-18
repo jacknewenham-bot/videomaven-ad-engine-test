@@ -45,7 +45,8 @@ def _phase_strip(stage) -> str:
     out = []
     for i, ph in enumerate(PHASES):
         cls = "now" if i == idx else ("done" if i < idx else "")
-        out.append(f"<a class='{cls}' href='../journey.html#{_e(ph.split('. ')[0])}'>{_e(ph)}</a>")
+        from .journey import phase_id
+        out.append(f"<a class='{cls}' href='../journey.html#{phase_id(ph)}'>{_e(ph)}</a>")
     return "<div class='phases'>" + "".join(out) + "</div>"
 
 

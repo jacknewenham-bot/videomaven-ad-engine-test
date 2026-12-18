@@ -218,7 +218,8 @@ def test_journey_map_and_next_card(tmp_path):
     folder = tmp_path / "r"
     assert main(["init", str(folder), "--brand", "Acme"]) == 0
     page = (folder / "journey.html").read_text(encoding="utf-8")
-    assert "Kickoff interview" in page and "Up next" in page and "You" in page
+    assert "Kickoff interview" in page and "Waiting for you" not in page and 'class="step is-now"' in page and ">You<" in page
+    assert 'id="choose-what-to-test"' in page and "Previous phase" in page
     card = journey.next_card(Run(folder))
     lines = card.splitlines()
     assert lines[0].startswith("---") and lines[1].startswith("NEXT STEP") and lines[-1].startswith("---")
@@ -403,7 +404,7 @@ def test_every_stage_can_have_a_visual(tmp_path):
             assert html.escape(s.name, quote=True) in page and "Choices made" in page and "javascript:" not in page
     assert main(["done", str(folder), "kickoff"]) == 0
     assert (folder / "visuals" / "kickoff.html").exists()
-    assert "See what happened" in (folder / "journey.html").read_text(encoding="utf-8")
+    assert 'href="visuals/kickoff.html"' in (folder / "journey.html").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(not __import__("shutil").which("ffmpeg"), reason="needs ffmpeg")
@@ -451,7 +452,7 @@ def test_videoclaw_mode_never_asks_to_film(tmp_path):
     assert "Never ask them to shoot" in production.limits_text({"maker": "videoclaw"})
     from engine import journey
     journey.build(tmp_path / "r")
-    assert "Not needed: VideoClaw makes the video" in (tmp_path / "r" / "journey.html").read_text(encoding="utf-8")
+    assert "Not needed, because VideoClaw makes the video" in (tmp_path / "r" / "journey.html").read_text(encoding="utf-8")
 
 
 def test_film_mode_keeps_recording(tmp_path):
