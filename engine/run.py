@@ -27,6 +27,8 @@ def _now() -> str:
 class Run:
     def __init__(self, folder):
         self.folder = Path(folder)
+        from . import theme
+        theme.CURRENT_RUN = self.folder  # pages built next get this run's sidebar
         self.state_path = self.folder / "state.json"
         self.log_path = self.folder / "decisions.jsonl"
 

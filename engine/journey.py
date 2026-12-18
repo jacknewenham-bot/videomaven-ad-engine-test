@@ -464,9 +464,25 @@ def render(run_data_: dict) -> str:
 """
 
 
+NAV_JS = """(function(){var D=%s;
+var nav=document.currentScript&&document.currentScript.previousElementSibling;if(!nav||!nav.classList.contains('wnav'))nav=document.querySelector('.wnav');if(!nav)return;
+var P=nav.getAttribute('data-prefix')||'',H=nav.getAttribute('data-here')||'';
+nav.innerHTML=D.phases.map(function(p){var h=p.html.replace('href="#','href="'+P+'journey.html#');if(p.id===H)h=h.replace('<a ','<a aria-current="page" ');return h;}).join('');
+function prog(){var pr=document.querySelector('.wstatus .progress');if(pr&&D.total){pr.querySelector('span').textContent=D.done+' of '+D.total+' done';var b=pr.querySelector('b');if(b)b.style.width=Math.round(100*D.done/D.total)+'%%';}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prog);else prog();
+})();"""
+
+
 def build(run_folder) -> Path:
+    import json as _json
     run = Run(run_folder)
     folder = Path(run_folder)
+    data = run_data(run)
     out = folder / "journey.html"
-    out.write_text(render(run_data(run)), encoding="utf-8")
+    out.write_text(render(data), encoding="utf-8")
+    # every other page loads this, so its sidebar and progress always match the journey
+    statuses = [st for _, st in run.status()]
+    nav = {"phases": [{"id": p["id"], "html": nav_html(p)} for p in data["phases"]],
+           "done": sum(1 for st in statuses if st in (DONE, APPROVED)), "total": sum(1 for st in statuses if st != SKIPPED)}
+    (folder / "wma-nav.js").write_text(NAV_JS % _json.dumps(nav), encoding="utf-8")
     return out
