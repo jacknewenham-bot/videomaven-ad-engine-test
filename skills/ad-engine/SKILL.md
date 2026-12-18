@@ -148,6 +148,7 @@ Follow `skills/choose-test`. This phase narrows everything to one brief VideoCla
 ### Phase 8. Launch
 
 - **`launch`**: give them, per concept, the campaign name, ad names, primary text, headlines, descriptions, and CTA, ready to paste. One campaign per concept.
+- **Before export: the final review.** `python -m engine export RUN` runs `final` first: every stage done, concepts against the meta-ad-concepts rules and the diversity test, every script against the meta-ad-copy rules and the four Vale layers, the brief (one concept, one source video, a remake row per shot, every line placed, lines matching the approved script), no filming asks in VideoClaw mode, and production fit. It refuses to write plan.md while anything fails. Show the table; fix every FAIL at its stage (`reopen`, fix, `done`), then export again.
 - **`cp6`**: weekly. Ask for results, compare with the audit baseline, and recommend scale, fix, or stop per concept.
 
 ### Finish
