@@ -52,6 +52,6 @@ echo "6. Skills and setup check"
 $PY -m engine doctor --fix
 
 echo
-echo "Try the demo:   ./examples/demo.sh && $PY -m engine serve runs/demo"
-echo "Start a brand:  $PY -m engine init runs/my-brand --brand \"My Brand\" --offer \"What we sell\""
-echo "Then open the folder in Claude Code and say: Run the ad-engine skill for runs/my-brand."
+echo "Next: open this folder in Claude Code and say:  run this"
+echo "Claude asks for your brand and offer, then guides you through every step."
+echo "(Just looking? ./examples/demo.sh shows a finished example. It asks nothing.)"

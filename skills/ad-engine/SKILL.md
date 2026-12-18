@@ -15,15 +15,18 @@ Whenever a stage needs to understand a video, use the `watch-video` skill. Get t
 
 ## The first message of a run
 
-Before any question, orient them in under 80 words. Run `python -m engine doctor` quietly first; if it says anything is missing, say so in one line and carry on with the fallback. If `RUN` doesn't exist yet, run `init` for them. Then start the dashboard in the background (`python -m engine serve RUN &`) and send this shape, in your own words, no more:
+Before any question, orient them in under 100 words. Run `python -m engine doctor --fix` quietly first; if it says anything is missing, say so in one line and carry on with the fallback. If no run exists yet, ask for the brand name and the offer in one question (clickable isn't possible for free text; ask plainly), then `init`. Start the dashboard in the background (`python -m engine serve RUN &`). Then send this shape, in your own words:
 
-> **Your run is set up.** Open **http://127.0.0.1:8765**: that page is your run. It updates as I work, and each checkpoint is a page where you click your picks and press Approve.
+> **Your run is set up.** Here's how this works:
 >
-> Here's how this goes: I ask a few questions, do the research, and stop six times for you to decide. Each stage ends with a short "Next step" note telling you what I need, if anything. Say "next" to keep going, or tell me what to change. Stop any time; we pick up where we left off.
+> 1. **Your page:** http://127.0.0.1:8765. It shows where we are and updates as I work.
+> 2. **I ask, you answer.** A few questions now, then I do the research.
+> 3. **You decide six times.** At each checkpoint the page shows what to weigh, what I recommend, and the options. Click your picks and press Approve, or answer here.
+> 4. **Say "next" to keep going**, or tell me what to change. Stop any time; we pick up where we left off.
 >
-> First question: …
+> **Question 1 of about 12:** …
 
-If the port is taken, `serve` picks the next one and prints it; give them that link. If they'd rather stay in the chat, everything works there too. On a returning session, skip the orientation: run `python -m engine next RUN`, say "Picking up at <stage>", and continue.
+Number the kickoff questions ("Question 3 of about 12") so they can see the end. Never offer the demo here. On a returning session skip the orientation: `python -m engine next RUN`, then "Picking up at <stage>. Here's where we are:" and the next-step block.
 
 ## How to guide (apply at every stage)
 

@@ -67,13 +67,18 @@ fi
 echo
 echo "============================================================"
 echo "  Installed in $DIR"
+echo
 if ! command -v claude >/dev/null 2>&1; then
-  echo
-  echo "  Claude Code isn't installed yet. Get it: https://claude.com/claude-code"
-  echo "  Then paste the install line again and it opens straight into your run."
+  echo "  You need Claude Code to run it: https://claude.com/claude-code"
+  echo "  Install it, then paste the same install line again. It will"
+  echo "  open straight into your run."
 else
+  echo "  Next, two steps:"
   echo
-  echo "  To start:   cd $DIR && claude"
-  echo "  Then say:   Run the ad-engine skill for $RUN_REF"
+  echo "  1.  cd \"$DIR\" && claude"
+  echo "  2.  Say:  run this"
+  echo
+  echo "  Claude asks for your brand and offer, opens your run as a web"
+  echo "  page, asks one question at a time, and stops for you to decide."
 fi
 echo "============================================================"

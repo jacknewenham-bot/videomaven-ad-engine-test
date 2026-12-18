@@ -20,11 +20,11 @@ Already know the brand? Add it and skip that question:
 curl -fsSL https://raw.githubusercontent.com/jacknewenham-bot/videomaven-ad-engine-test/main/install.sh | bash -s -- --brand "My Brand" --offer "What the ads promote"
 ```
 
-**Coming back later:** `cd ~/videomaven-ad-engine-test && claude`, then say **run this**. It picks up where you left off. Pasting the install line again also works, and updates the repo first.
+**Using the Claude app instead of Terminal?** In the Code tab, open a folder and say "Clone https://github.com/jacknewenham-bot/videomaven-ad-engine-test and set it up". When it finishes, open the new `videomaven-ad-engine-test` folder as your project and say **run this**.
+
+**Coming back later:** open the folder in Claude Code and say **run this**. It picks up where you left off.
 
 Prefer to do it by hand? `git clone`, `./setup.sh`, `python -m engine init runs/my-brand --brand "My Brand" --offer "What the ads promote"`, then in Claude Code: "Run the ad-engine skill for runs/my-brand." The install line with `--no-launch` does the first two steps without opening Claude Code.
-
-Want to see a finished run first? `./examples/demo.sh && python -m engine serve runs/demo` walks a fictional coffee brand through all 28 stages with every answer pre-filled. It's a tour, not your run; it never asks you anything.
 
 ## What happens in a run
 
@@ -201,6 +201,10 @@ Numbers in the skills come from auto-captions and creators' own claims, so check
 ## Privacy
 
 Runs hold customer interviews and call recordings. Keep them in `runs/`, which git ignores. Never commit them to a public repo.
+
+## A finished example
+
+`./examples/demo.sh && python -m engine serve runs/demo` walks a made-up coffee brand through all 28 stages with every answer pre-filled, so you can see what a finished run looks like. It's a tour, not a run: it asks nothing. To do it for real, open the folder in Claude Code and say "run this".
 
 ## Tests
 
