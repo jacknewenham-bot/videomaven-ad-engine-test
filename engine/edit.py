@@ -88,6 +88,34 @@ def captions(clips: list, style: dict) -> tuple:
     return "\n".join(ass) + "\n", "\n".join(srt)
 
 
+def _filters_available() -> set:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return {line.split()[1] for line in r.stdout.splitlines() if len(line.split()) > 1 and line.strip()[0] in ".TSC"}
+
+
+def _drawtext_escape(text: str) -> str:
+    return text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\u2019").replace("%", "\\%")
+
+
+def drawtext_captions(clips: list, style: dict, tmp: Path) -> str:
+    """Burn captions with drawtext, which every ffmpeg build has (Homebrew's lacks the subtitles filter).
+    Each caption's text goes in its own file so quoting never bites."""
+    size = int(style.get("size", 66))
+    color = style.get("color", "#FFFFFF")
+    outline = style.get("outline", "#000000")
+    parts, t = [], 0.0
+    for i, c in enumerate(clips):
+        length = float(c["out"]) - float(c["in"])
+        text = str(c.get("caption", "")).strip()
+        if text:
+            f = tmp / f"cap{i:03d}.txt"
+            f.write_text(text, encoding="utf-8")
+            parts.append(f"drawtext=textfile=cap{i:03d}.txt:fontsize={size}:fontcolor={color}:borderw=5:bordercolor={outline}"
+                         f":x=(w-text_w)/2:y=h-{H - (H - 520)}-text_h:line_spacing=8:enable='between(t,{t:.3f},{t + length:.3f})'")
+        t += length
+    return ",".join(parts)
+
+
 def validate(cut: dict, run_folder: Path) -> list:
     problems = []
     if not cut.get("clips"):
@@ -150,9 +178,17 @@ def build(run_folder, cutlist_path) -> dict:
         inputs = ["-i", str(joined)]
         n = 1
         audio_src = "0:a"  # an input stream; mapped without brackets
-        # Run from the temp folder and name the file bare: ffmpeg's filter parser chokes on quoted
+        # Run from the temp folder and name files bare: ffmpeg's filter parser chokes on quoted
         # absolute paths on macOS, and on drive letters on Windows.
-        filters = ["[0:v]subtitles=filename=captions.ass[v]"]
+        available = _filters_available()
+        if "subtitles" in available:
+            filters = ["[0:v]subtitles=filename=captions.ass[v]"]
+        elif "drawtext" in available:
+            chain = drawtext_captions(cut["clips"], cut.get("caption_style", {}), tmp)
+            filters = [f"[0:v]{chain}[v]" if chain else "[0:v]null[v]"]
+        else:
+            print("This ffmpeg can't burn captions (no subtitles or drawtext filter). The .srt is next to the video; add it in your editor.")
+            filters = ["[0:v]null[v]"]
         if cut.get("voiceover"):
             inputs += ["-i", str((folder / cut["voiceover"]).resolve())]
             audio_src = f"{n}:a"

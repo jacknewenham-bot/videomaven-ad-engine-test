@@ -82,7 +82,7 @@ def build(run_folder) -> Path:
                      f"<div>{action}</div></div>")
     else:
         next_html = ("<div class='card inv next-up' data-enter='3'><div><span class='label'>Run complete</span><h2 style='margin:4px 0 6px'>Everything is approved</h2>"
-                     "<p style='margin:0'>The plan, the scripts, and the VideoClaw brief are in this folder.</p></div><div><a class='btn' style='color:var(--inv-ink);border-color:var(--inv-ink)' href='handoff.html'>What to do next</a></div></div>")
+                     "<p style='margin:0'>The plan, the scripts, and the VideoClaw brief are in this folder.</p></div><div><a class='btn' href='handoff.html'>What to do next</a></div></div>")
 
     done_ids = [s.id for s in STAGES if statuses[s.id] in (DONE, APPROVED) and (folder / "visuals" / f"{s.id}.html").exists()]
     last_html = ""

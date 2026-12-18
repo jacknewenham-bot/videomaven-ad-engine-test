@@ -90,7 +90,7 @@ If Claude Code doesn't see the skills (it happens when a clone drops symlinks, m
 
 Full setup, which tools to connect, and what to do without them: [docs/setup.md](docs/setup.md). Check your setup any time with `python -m engine doctor`.
 
-The run's pages use one design system dealt with the `design-taste-frontend` skill (tasteskill). It's baked in; install the skill itself only if you want to restyle: `./setup.sh --design`.
+The run's pages follow videomaven.com's branding (paper, ink, mint, Figtree, a squared all-caps display face) in one system dealt with the `design-taste-frontend` skill (tasteskill). It's baked into `engine/theme.py`; install the skill itself only if you want to restyle: `./setup.sh --design`. Figtree ships in the repo under its OFL license; the site's licensed display face is replaced by Bruno Ace from Google Fonts, with a system fallback offline.
 
 ## What you get
 

@@ -126,7 +126,7 @@ def render(stage_id: str, data: dict, brand: str = "", progress: tuple = None) -
   {f"<p class='lead' data-enter='3'>{_e(data['headline'])}</p>" if data.get('headline') else ''}
 </div></section>
 <div class="wrap">{''.join(secs)}</div>"""
-    return theme.page(stage.name, body, brand=brand, crumb=f"{_e(stage.phase)} · {_e(stage.name)}", progress=progress, script=theme.BARS_SCRIPT)
+    return theme.page(stage.name, body, brand=brand, crumb=f"{_e(stage.phase)} · {_e(stage.name)}", progress=progress, script=theme.BARS_SCRIPT, home="../journey.html")
 
 
 def checkpoint_data(folder: Path, cp: str) -> dict:

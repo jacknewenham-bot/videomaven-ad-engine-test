@@ -199,7 +199,7 @@ document.getElementById('copycmd').onclick=()=>{if(!D)return;copy('python -m eng
 document.getElementById('save').onclick=()=>{if(!D)return;const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(D,null,2));a.download=D.checkpoint+'-decision.json';a.click();};
 refresh();
 """ % json.dumps(rules)
-    return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script)
+    return theme.page(f"{name}: decide", body, brand=brand, crumb=f"{_e(stage.phase) if stage else ''} · {_e(name)}", progress=progress, script=script, home="../journey.html")
 
 
 def build(run_folder, checkpoint_id: str) -> Path:
