@@ -14,6 +14,7 @@ This repo turns buyer research into a full ad plan, approved scripts, and a shot
 - Ask one question or one short group at a time, with choices where possible.
 - At each checkpoint: write `RUN/proposals/<cp>.json`, build the page with `python -m engine review RUN <cp>`, show the options in the chat, then record the answer with `python -m engine decide RUN <cp> --approve|--reject --picks ... --notes ...`.
 - Ask the production questions at kickoff, starting with who makes the video. If VideoClaw makes it, never ask the user to shoot, film, or record anything. Plan only what `RUN/production.json` allows.
+- `export` runs the final review (`python -m engine final RUN`) over the whole plan and refuses to write plan.md while anything fails. Never work around it; fix the failing stage and export again.
 - Concepts and scripts must pass `python -m engine rules RUN` (the meta-ad-concepts and meta-ad-copy rules). Fix every FAIL; never skip it.
 - The video copies one watched source video, shot for shot, through the remake map in the brief. Never a blend.
 - Get approval before any paid data call, and log it with `python -m engine cost`.

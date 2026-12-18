@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, handoff, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, handoff, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -89,6 +89,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("edit", help="Cut real footage into a captioned 9:16 and 4:5 first cut"); s.add_argument("folder"); s.add_argument("cutlist")
     s = sub.add_parser("serve", help="Open the run as a live local web page: click decisions, watch it update"); s.add_argument("folder"); s.add_argument("--port", type=int, default=8765); s.add_argument("--no-open", action="store_true")
     s = sub.add_parser("handoff", help="Build the what-to-do-next page (make the video, tweak the script, or tweak the plan)"); s.add_argument("folder")
+    s = sub.add_parser("final", help="Final review: every skill rule, the four Vale layers, the brief, and production fit, over the finished plan"); s.add_argument("folder")
     s = sub.add_parser("export", help="Assemble plan.md for the run"); s.add_argument("folder")
 
     a = p.parse_args(argv)
@@ -282,7 +283,15 @@ def main(argv=None) -> int:
             serve.serve(a.folder, a.port, not a.no_open)
         elif a.cmd == "handoff":
             print(f"Hand-off page: {handoff.build(a.folder)}")
+        elif a.cmd == "final":
+            md, blocking = review_final.run(a.folder)
+            print(md)
+            return 1 if blocking else 0
         elif a.cmd == "export":
+            md, blocking = review_final.run(a.folder)
+            print(md)
+            if blocking:
+                raise ValueError(f"Not exported: {blocking} final-review check(s) failing. Fix them, then run export again. Details: {Path(a.folder) / 'research' / 'final-review.md'}")
             print(f"Wrote {export.build(a.folder)}")
     except BrokenPipeError:
         return 0

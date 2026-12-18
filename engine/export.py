@@ -52,6 +52,9 @@ def build(run_folder) -> Path:
         if body:
             parts += [f"## {title}", "", body.split("\n", 1)[-1] if body.startswith("# ") else body, ""]
 
+    final_md = _read(folder / "research" / "final-review.md")
+    if final_md:
+        parts += ["## Final review", "", final_md.split("\n", 1)[-1].strip(), ""]
     rules_md = _read(folder / "research" / "skill-rules.md")
     if rules_md:
         parts += ["## Skill rules check", "", rules_md.split("\n", 1)[-1].strip(), ""]

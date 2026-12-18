@@ -37,6 +37,8 @@ Prefer to do it by hand? `git clone`, `./setup.sh`, `python -m engine init runs/
 7. **Video.** The hand-off page: make the video (copy the brief into VideoClaw), tweak the script, or tweak the plan. Checkpoint 5: the result next to the source.
 8. **Launch.** One campaign per concept. Checkpoint 6: weekly results against your baseline.
 
+Before the plan is written, a final review runs every check once more over the whole thing: the skill rules, the four writing layers, the brief against the approved script, and production fit. Nothing ships while a check fails.
+
 Every stage gets its own page: what went in, what happened, what came out, a chart, and the choices made and why.
 
 See the process, original vs proposed: open `docs/process.html` in a browser.
@@ -129,6 +131,7 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 | `doctor` | Check your setup and say what's missing |
 | `init RUN --brand --offer` | Start a run, with starter files and the journey map |
 | `serve RUN` | Open the run as a live local web page: the map, every stage, and clickable checkpoints that record your decision |
+| `final RUN` | Final review of the finished plan: every skill rule, the four Vale layers, the brief, production fit. `export` runs it and refuses while anything fails |
 | `handoff RUN` | Build the what-to-do-next page: make the video, tweak the script, or tweak the plan |
 | `next RUN` | Where you are, what happens next, what you need to do |
 | `status RUN` | Every stage by phase, with where you come in |

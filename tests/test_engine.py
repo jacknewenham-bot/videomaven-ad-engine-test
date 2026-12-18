@@ -571,3 +571,37 @@ def test_lint_stage_refuses_a_script_with_alerts(tmp_path):
     bad = (SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8").replace("| 1.5-5.5s | Problem | Most", "| 1.5-5.5s | Problem | This is why it matters. Most")
     (folder / "scripts" / "C1.md").write_text(bad, encoding="utf-8")
     assert main(["done", str(folder), "lint"]) != 0
+
+
+def test_final_review_blocks_export_on_a_drifted_script(tmp_path):
+    import shutil as _sh
+    import subprocess
+    from engine import review_final
+    folder = tmp_path / "r"
+    # Build a finished run the way demo.sh does, without ffmpeg steps
+    assert main(["init", str(folder), "--brand", "B", "--offer", "First bag free"]) == 0
+    (folder / "production.json").write_text(json.dumps({"maker": "videoclaw", "existing_footage": ["logo"]}), encoding="utf-8")
+    for sub in ("scripts", "proposals"):
+        (folder / sub).mkdir(exist_ok=True)
+    (folder / "concepts.json").write_text((SAMPLE / "concepts.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (folder / "scripts" / "C1.md").write_text((SAMPLE / "scripts" / "C1.md").read_text(encoding="utf-8"), encoding="utf-8")
+    (folder / "brief.json").write_text((SAMPLE / "brief.json").read_text(encoding="utf-8"), encoding="utf-8")
+    for cp in ("cp1", "cp2", "cp3", "cp3b", "cp4", "cp5", "cp6"):
+        (folder / "proposals" / f"{cp}.json").write_text((SAMPLE / "proposals" / f"{cp}.json").read_text(encoding="utf-8"), encoding="utf-8")
+    run = Run(folder)
+    picks = {"cp1": ["A1", "A2"], "cp2": ["R1"], "cp3": ["C1"], "cp3b": ["S1", "CA1"], "cp4": ["C1"], "cp5": ["C1"], "cp6": ["C1"]}
+    for s in STAGES:
+        if not run.applies(s):
+            continue
+        if s.kind == "checkpoint":
+            assert main(["decide", str(folder), s.id, "--approve", "--picks", ",".join(picks[s.id]), "--reviewer", "J", "--notes", "ok"]) == 0
+        else:
+            assert main(["done", str(folder), s.id]) == 0
+    assert main(["brief", str(folder), str(folder / "brief.json")]) == 0
+    md, blocking = review_final.run(folder)
+    assert blocking == 0, md
+    (folder / "scripts" / "C1.md").write_text((folder / "scripts" / "C1.md").read_text(encoding="utf-8").replace(
+        "1. When was your coffee roasted?", "1. Hi, I am Sam, the founder, and today I want to tell you our story"), encoding="utf-8")
+    md, blocking = review_final.run(folder)
+    assert blocking >= 1 and "FAIL" in md
+    assert main(["export", str(folder)]) != 0
