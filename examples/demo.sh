@@ -123,6 +123,8 @@ step launch
 cp "$S/proposals/cp6.json" "$RUN/proposals/cp6.json"; $E review "$RUN" cp6 >/dev/null
 decide cp6 "C1" "Beats the audit baseline"
 
+[ -f "$S/pop.json" ] && cp "$S/pop.json" "$RUN/pop.json"
+$E pop "$RUN"
 $E export "$RUN"
 echo
 echo "=================================================================="

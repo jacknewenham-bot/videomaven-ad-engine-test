@@ -71,7 +71,7 @@ flowchart TD
   subgraph P3[3. Strategy]
     CP1{{Checkpoint 1: founder}} --> F[Plan layer 2]
     F --> G[Layer 2, enrich known ICPs: keywords in ICP words, Reddit, broad competitor ads sorted for ICP fit, outlier videos, video review]
-    G --> CP2{{Checkpoint 2: ads expert, spot-check labels}}
+    G --> CP2{{Checkpoint 2: reviewer, spot-check labels}}
     CP2 --> H[Rank angles]
   end
   subgraph P4[4. Concepts]
@@ -111,6 +111,7 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 
 - `journey.html`: the visual map of the run, rebuilt after every step (the dashboard's home page)
 - `handoff.html`: what to do next once the script is approved
+- `visuals/pop.html` (optional): how to make the video land harder, each change with its evidence
 - `visuals/<stage>.html`: a visual summary of each stage and the choices made
 - `style.json`: the one video to copy, its measured shots, and any borrowed elements, from checkpoint 3b
 - `research/watch/<video>/`: what Claude saw in each video: frames, a contact sheet, cut timings, the shot list, the transcript, and `findings.json` (hook, beats, what worked)
@@ -133,7 +134,8 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 | `init RUN --brand --offer` | Start a run, with starter files and the journey map |
 | `serve RUN` | Open the run as a live local web page: the map, every stage, and clickable checkpoints that record your decision |
 | `final RUN` | Final review of the finished plan: every skill rule, the four Vale layers, the brief, production fit. `export` runs it and refuses while anything fails |
-| `handoff RUN` | Build the what-to-do-next page: make the video, tweak the script, or tweak the plan |
+| `handoff RUN` | Build the what-to-do-next page: make the video, tweak the script, tweak the plan, or make it pop |
+| `pop RUN` | Optional: recommendations to make the video land harder, measured against the references plus Claude's own from `pop.json` |
 | `next RUN` | Where you are, what happens next, what you need to do |
 | `status RUN` | Every stage by phase, with where you come in |
 | `journey RUN` | Rebuild the visual map |
@@ -152,7 +154,7 @@ Hexagons are where you come in. Dotted steps run only if you film your own video
 | `themes reviews.csv` | Competitors' negative reviews: where they lose |
 | `themes own-reviews.csv --positive` | Your positive reviews: where you win |
 | `listen listening.csv --known ...` | Open social listening: which groups show up, which are new |
-| `spotcheck video-labels.csv` | Random sample of AI labels for the expert; `--score` reports accuracy |
+| `spotcheck video-labels.csv` | Random sample of AI labels for the reviewer; `--score` reports accuracy |
 | `score angles.csv --explain` | Rank angles, showing the points (weights in progress) |
 | `brief RUN brief.json` | Write the single VideoClaw brief |
 | `production [profile.json]` | The production questions, or the limits to give the AI |

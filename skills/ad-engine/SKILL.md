@@ -114,7 +114,7 @@ Everything you write in the chat, in the visuals, in proposals, and in scripts:
 
 - **`cp1`**: founder approves avatars (known and any new ones from listening), value scores, and the offer.
 - **`plan`** and **`evidence`** (layer two: enrich known ICPs): follow `skills/opportunity-research`. Get budget approval first. Search volume through the ICP's own words; a broad competitor ad search sorted by Gemini for ICP fit (`python -m engine adfit`); video labels with a spot-check sample. Show what you found per source. Every video watched here gets a findings.json (watch-video skill). Close `evidence` with `python -m engine findings RUN` and show `visuals/findings.html`: what worked in each video and the patterns across them. Say the top two or three patterns in the chat.
-- **`cp2`**: ads expert keeps references, spot-checks a random sample of labels (`python -m engine spotcheck`), and ranks complaints and wins.
+- **`cp2`**: reviewer keeps references, spot-checks a random sample of labels (`python -m engine spotcheck`), and ranks complaints and wins.
 - **`rank`**: `python -m engine score RUN/research/angles.csv --explain`. Show the top five with their points, and say the weights are still in progress.
 
 ### Phase 4. Concepts
@@ -125,7 +125,7 @@ Everything you write in the chat, in the visuals, in proposals, and in scripts:
 
 Follow `skills/choose-test`. This phase narrows everything to one brief VideoClaw can act on.
 - **`shortlist`**: two or three candidates, with the references that fit and a draft hook.
-- **`cp3`** (must have): expert and founder pick one concept.
+- **`cp3`** (must have): reviewer and founder pick one concept.
 - **`references`**: the `reference-board` skill builds eight to 12 primary styles, **each one real video Claude has watched**, with its shots measured, plus videos strong on one element (hook, script, pacing, captions, messenger, proof, call to action, sound). Every candidate on the board has its findings, and the board's `why` for each video comes from them.
 - **`cp3b`** (must have): pick the one video VideoClaw remakes shot for shot, then at most two element borrows. Writes `RUN/style.json`.
 - **`brief`**: one concept, the primary style and element picks, the script wording, and which skill to apply. `python -m engine brief RUN RUN/brief.json` writes `RUN/videoclaw-brief.md`.
@@ -136,7 +136,8 @@ Follow `skills/choose-test`. This phase narrows everything to one brief VideoCla
 - **`brand-assets`** (only if VideoClaw makes it): ask only for files that go into the video: logo, product images, packaging, screenshots, existing clips. Nothing to film or record. Save the list in `RUN/assets.md`.
 - **`copy`**: follow `skills/meta-ad-copy` within the production limits. Then `python -m engine rules RUN` and fix every FAIL before anything else: at least five hooks that open a question in about two seconds with no intro, beats in the order of persuasion, proof, copyboarding, a reason to act now, buyer words used in the hooks or script, five primary texts, headlines, and descriptions, a real CTA button, the ad name, and who it's for and not for. `done copy` and the VideoClaw brief refuse a script that fails. Show the user the table. Write on-camera questions first. One file per concept at `RUN/scripts/<id>.md` using `templates/script.md`.
 - **`lint`**: follow `skills/script-lint` (four Vale linters, up to three passes).
-- **`cp4`** (must have): script review before anything is made. Approving it builds `RUN/handoff.html`: three paths, make the video, tweak the script, or tweak the plan. Point them to it and ask which path.
+- **`cp4`** (must have): script review before anything is made. Approving it builds `RUN/handoff.html`: three paths, make the video, tweak the script, or tweak the plan, plus an optional fourth, make it pop. Point them to it and ask which path, with clickable choices and "Make the video" first.
+- **Make it pop (optional, after cp4 or after export).** Offer it once, never push it: "Want a short list of changes that would make the video land harder, with the evidence? Optional." If yes: read `research/findings.md`, the source video's findings, the brief, and the script. Write three to five recommendations of your own to `RUN/pop.json` as `{"recommendations": [{"area", "title", "why", "do"}]}`: things the numbers can't see (the first frame, what the proof shot needs to be checkable, a second-cut hook nobody in the niche uses, a line that reads as a claim). Each `why` names its evidence (a video, a time, a number, a buyer phrase). Then `python -m engine pop RUN`: it adds the measured checks (hook length against the references, the beat they won on, the weak beat, unused buyer words, patterns the brief skips, pacing against the source, sound-off text, a hook variant) and builds `visuals/pop.html`. Show the page, say the top three in the chat, and ask which, if any, to take. Nothing is applied until they pick; a script change goes through "tweak the script", a plan change through its checkpoint. If they say no, move on and don't offer again.
 
 ### Phase 7. Video
 

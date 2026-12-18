@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, findings, handoff, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
+from . import adfit, ads_audit, brief, style, listening, spotcheck, costs, diversity, doctor, findings, handoff, pop, review_final, rules, serve, visual, watch, edit, export, journey, lint, production, review_page, reviews, scoring
 from .run import GateError, Run
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -73,7 +73,7 @@ def main(argv=None) -> int:
     s.add_argument("--provider", required=True); s.add_argument("--tool", required=True); s.add_argument("--usd", type=float, required=True); s.add_argument("--note", default="")
     s = sub.add_parser("audit", help="Audit your own ads from an Ads Manager export"); s.add_argument("csv"); s.add_argument("--min-spend", type=float, default=50.0); s.add_argument("--out", default="")
     s = sub.add_parser("adfit", help="Keep only competitor ads that fit the ICP and niche"); s.add_argument("csv"); s.add_argument("--named", default="", help="File listing the named competitors, one per line"); s.add_argument("--out", default="")
-    s = sub.add_parser("spotcheck", help="Sample AI video labels for the expert, or score a filled sample")
+    s = sub.add_parser("spotcheck", help="Sample AI video labels for the reviewer, or score a filled sample")
     s.add_argument("csv"); s.add_argument("--out", default=""); s.add_argument("--n", type=int, default=0); s.add_argument("--seed", type=int, default=0)
     s.add_argument("--score", action="store_true", help="Score a filled spot-check sheet")
     s = sub.add_parser("listen", help="Open social listening: which groups show up around the problem"); s.add_argument("csv"); s.add_argument("--known", default="", help="Comma-separated known ICPs"); s.add_argument("--out", default="")
@@ -89,6 +89,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("edit", help="Cut real footage into a captioned 9:16 and 4:5 first cut"); s.add_argument("folder"); s.add_argument("cutlist")
     s = sub.add_parser("serve", help="Open the run as a live local web page: click decisions, watch it update"); s.add_argument("folder"); s.add_argument("--port", type=int, default=8765); s.add_argument("--no-open", action="store_true")
     s = sub.add_parser("handoff", help="Build the what-to-do-next page (make the video, tweak the script, or tweak the plan)"); s.add_argument("folder")
+    s = sub.add_parser("pop", help="Optional: recommendations to make the video land harder, measured against the references plus Claude's own from RUN/pop.json"); s.add_argument("folder")
     s = sub.add_parser("findings", help="Gather what every watched video taught us: hooks, beats, what to copy, patterns across them"); s.add_argument("folder")
     s = sub.add_parser("final", help="Final review: every skill rule, the four Vale layers, the brief, and production fit, over the finished plan"); s.add_argument("folder")
     s = sub.add_parser("export", help="Assemble plan.md for the run"); s.add_argument("folder")
@@ -245,7 +246,7 @@ def main(argv=None) -> int:
                 return 0 if r["passes"] else 1
             out = a.out or str(Path(a.csv).with_name("spotcheck.csv"))
             picked = spotcheck.sample(a.csv, out, a.n, a.seed)
-            print(f"Spot-check sheet with {len(picked)} random clips: {out}\nThe expert marks each 'correct' yes or no, then: python -m engine spotcheck {out} --score")
+            print(f"Spot-check sheet with {len(picked)} random clips: {out}\nThe reviewer marks each 'correct' yes or no, then: python -m engine spotcheck {out} --score")
         elif a.cmd == "listen":
             _write_or_print(listening.to_markdown(listening.groups(listening.load(a.csv), [k for k in a.known.split(",") if k.strip()])), a.out)
         elif a.cmd == "brief":
@@ -296,6 +297,10 @@ def main(argv=None) -> int:
             print(f"Findings: {r['with_findings']} of {r['videos']} watched videos. {r['md']} and {r['html']}")
             if r["incomplete"]:
                 print("No findings yet for: " + ", ".join(r["incomplete"]) + ". Fill research/watch/<id>/findings.json for each.")
+        elif a.cmd == "pop":
+            r = pop.build(a.folder)
+            print(f"Make it pop: {r['own']} from the analysis, {r['measured']} measured, {r['ok']} already right. {r['md']} and {r['html']}")
+            handoff.build(a.folder)
         elif a.cmd == "final":
             md, blocking = review_final.run(a.folder)
             print(md)

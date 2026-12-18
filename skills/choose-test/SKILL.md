@@ -1,6 +1,6 @@
 ---
 name: choose-test
-description: Use after the concept matrix to narrow everything down to one test: shortlist two or three concepts, have the expert and founder pick one at checkpoint 3, then, after the style pick at checkpoint 3b, write a single brief VideoClaw can act on.
+description: Use after the concept matrix to narrow everything down to one test: shortlist two or three concepts, have the reviewer and founder pick one at checkpoint 3, then, after the style pick at checkpoint 3b, write a single brief VideoClaw can act on.
 ---
 
 # Choose what to test
@@ -22,7 +22,7 @@ Save `RUN/research/shortlist.md` as a table: concept, why it's a candidate, the 
 
 ## 2. Checkpoint 3: pick one
 
-Write `RUN/proposals/cp3.json` from `templates/proposals/cp3.json`, with each candidate as an option, and recommend one. In the chat, show the shortlist and ask the expert and founder to pick **one** concept. Record it with `python -m engine decide RUN cp3 --approve --picks C1 --notes "why"`.
+Write `RUN/proposals/cp3.json` from `templates/proposals/cp3.json`, with each candidate as an option, and recommend one. In the chat, show the shortlist and ask the reviewer and founder to pick **one** concept. Record it with `python -m engine decide RUN cp3 --approve --picks C1 --notes "why"`.
 
 ## 3. Pick the style (steps `references` and `cp3b`)
 

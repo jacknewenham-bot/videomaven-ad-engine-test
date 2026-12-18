@@ -30,7 +30,7 @@ Connect what you have. Each skill says what to do when a tool is missing.
 | Treg | Keyword volume (DataForSEO), Reddit, review scraping, video files, Gemini video review | Connect the Treg connector in Claude, or install the CLI from treg.to and run `treg login` | Paste keyword exports, review exports, and links by hand |
 | Atria | Your ad account (own ads audit), competitor ad library | Connect the Atria connector in Claude, then connect the Meta ad account inside Atria | Ads Manager export plus video files (`templates/ads-export-checklist.md`) |
 | Sandcastles | Organic outlier videos | Connect the Sandcastles connector in Claude | Pick outlier videos by hand and paste links |
-| Vale | The four-layer writing check | `brew install vale`, then `vale sync` | Skip lint; the expert reads aloud at checkpoint 4 |
+| Vale | The four-layer writing check | `brew install vale`, then `vale sync` | Skip lint; the reviewer reads aloud at checkpoint 4 |
 | ffmpeg | Watching videos (frames, cuts, audio) and first cuts if you film | `brew install ffmpeg` | An editor cuts from the cut list |
 
 ## 4. Try the demo
@@ -56,5 +56,5 @@ This creates `runs/my-brand/` with starter files, folders, and `journey.html`, t
 - Ad data: connected account, or an Ads Manager export plus video files
 - Three to five direct competitors
 - Production answers, asked at kickoff: who makes the video (VideoClaw or you), then brand assets, or who's on camera and who records voice if you film
-- Someone to make each checkpoint decision (founder and an ads expert)
+- Someone to make each checkpoint decision (founder and a reviewer)
 - People to film the approved scripts, only if you film your own video

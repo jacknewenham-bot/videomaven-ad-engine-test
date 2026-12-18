@@ -19,7 +19,7 @@ Start from `templates/cutlist.json` and save `RUN/cuts/<concept>.json`:
 - `voiceover`: only if the script uses a separately recorded human voice track.
 - `music`: optional, mixed quietly under the voice.
 
-Aim for the length the expert approved (usually 15 to 25 seconds). The hook must land in the first three seconds.
+Aim for the length the reviewer approved (usually 15 to 25 seconds). The hook must land in the first three seconds.
 
 ## 3. Cut
 

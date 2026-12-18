@@ -1,7 +1,7 @@
 """Spot-check AI video labels on a random sample, instead of checking every one.
 
 1. sample(): pick a random sample of labeled clips and write a sheet with a blank
-   'correct' column (yes or no) for the ads expert.
+   'correct' column (yes or no) for the reviewer.
 2. score(): read the filled sheet and report label accuracy.
 
 Below the accuracy bar, labeling needs work before you scale it up: fix the

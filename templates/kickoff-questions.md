@@ -51,5 +51,5 @@ If nobody can be on camera or record voice, say so now: the plan will lean on sc
 ## 7. Rules and people
 - Any claims you can't make (legal, platform, or industry rules)?
 - Words or tones to avoid?
-- Who should make the checkpoint decisions: founder, ads expert, both?
+- Who should make the checkpoint decisions: founder, reviewer, both?
 - What's the budget for paid data calls in this run?

@@ -22,7 +22,7 @@ Install Vale 3.24.0 or later from vale.sh, then run `vale sync` in the repo root
    It checks only the Voiceover and On-screen text columns, plus lines under Hook, Primary text, Headline, and Description headings. Shot directions are skipped.
 2. For each alert, rewrite the line. Keep the meaning, the proof, and the buyer's words.
 3. Run it again. Stop after three passes.
-4. List any alerts left, with a one-line reason to keep each, in the script's "Lint notes" section. The expert decides at checkpoint 4.
+4. List any alerts left, with a one-line reason to keep each, in the script's "Lint notes" section. The reviewer decides at checkpoint 4.
 
 ## Limits
 

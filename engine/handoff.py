@@ -4,6 +4,7 @@ Three paths, each with its exact next step:
 1. Make the video: send the brief to VideoClaw (or another tool that takes a shot list).
 2. Tweak the script: reopen the copy stage, change a line, rerun the checks.
 3. Tweak the plan: reopen a checkpoint and pick differently.
+4. Make it pop (optional): recommendations from the research, `python -m engine pop`.
 Built after checkpoint 4 and at export: RUN/handoff.html.
 """
 
@@ -66,11 +67,20 @@ def render(folder: Path, run: Run) -> str:
   <p style="margin:0"><b>In the chat, say:</b> "Go back to checkpoint 3b, I want S2 instead."</p>
   <div class="btn-row" style="margin-top:auto"><a class="btn" href="journey.html">Open the journey map</a></div>
 </div>"""
+    pop_exists = (folder / "visuals" / "pop.html").exists()
+    pop_card = f"""
+<div class="card lift" style="display:flex;flex-direction:column;gap:10px;border-style:dashed">
+  <span class="label">Path 4, optional</span><h2 style="margin:0">Make it pop</h2>
+  <p class="measure" style="margin:0">Before the video is made, a short list of changes the research argues for: hook length against the references, the beat they won on, buyer words the script skips, a second hook worth a cheap test. Each with its evidence. Nothing is applied until you say so.</p>
+  <p style="margin:0"><b>In the chat, say:</b> "Make it pop."</p>
+  <p class="muted" style="margin:0;font-size:14px">What Claude runs for you: reads the findings and the brief, writes its own recommendations to <code>pop.json</code>, then <code>python -m engine pop</code> builds the page.</p>
+  <div class="btn-row" style="margin-top:auto">{'<a class="btn primary" href="visuals/pop.html">Open the recommendations</a>' if pop_exists else '<span class="muted">Not built yet. Say "Make it pop" in the chat.</span>'}</div>
+</div>"""
     folder_rows = [("videoclaw-brief.md", "The brief: one concept, one video to copy, the remake map, the script"),
                    ("plan.md", "Everything in one document"), ("journey.html", "The map of the run"),
                    ("research/skill-rules.md", "The pass/fail table for the two Meta skills"),
                    ("research/reference-board.md", "The videos considered, with their shots"),
-                   ("assets.md", "Brand assets for the video")]
+                   ("assets.md", "Brand assets for the video"), ("visuals/pop.html", "Optional: how to make the video land harder, with the evidence")]
     rows = "".join(f"<tr><td><a href='{_e(p)}'>{_e(p)}</a></td><td>{_e(d)}</td></tr>" for p, d in folder_rows if (folder / p).exists())
     body = f"""
 <section class="hero"><div class="wrap">
@@ -78,7 +88,7 @@ def render(folder: Path, run: Run) -> str:
   <h1 data-enter="2">{_e(brand)}: what to do next</h1>
   <p class="lead" data-enter="3">{_e(headline)}</p>
 </div></section>
-<section><div class="wrap"><div class="grid c3">{make_card}{script_card}{plan_card}</div></div></section>
+<section><div class="wrap"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">{make_card}{script_card}{plan_card}{pop_card}</div></div></section>
 <section><div class="wrap"><div class="section-head"><h2>What's in the folder</h2></div><div class="scroll"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
 <section><div class="wrap"><div class="card tint next-up"><div><span class="label">After the video</span><p class="lead" style="margin:4px 0 0">Checkpoint 5 compares it with the source. Then launch one campaign for {_e(concept)}, and checkpoint 6 reads the weekly results against your audit baseline.</p></div><div><a class="btn" href="journey.html">Journey map</a></div></div></div></section>
 <textarea id="brieftext" hidden>{_e(brief_text)}</textarea>"""

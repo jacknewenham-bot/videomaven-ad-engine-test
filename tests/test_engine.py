@@ -635,3 +635,30 @@ def test_findings_gathers_watched_videos_and_gates_the_stage(tmp_path):
     (w / "mine").mkdir()
     (w / "mine" / "cuts.json").write_text(json.dumps({"video": "cuts/C1.mp4", "ours": True, "seconds": 15}), encoding="utf-8")
     assert findings.build(folder)["videos"] == 5
+
+
+def test_pop_recommends_from_findings_and_brief(tmp_path):
+    from engine import pop
+    folder = tmp_path / "r"
+    assert main(["init", str(folder), "--brand", "B"]) == 0
+    w = folder / "research" / "watch"
+    for d in (SAMPLE / "watch").iterdir():
+        (w / d.name).mkdir(parents=True)
+        for f in d.iterdir():
+            (w / d.name / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+    (folder / "brief.json").write_text((SAMPLE / "brief.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (folder / "pop.json").write_text((SAMPLE / "pop.json").read_text(encoding="utf-8"), encoding="utf-8")
+    r = pop.build(folder)
+    assert r["own"] == 3 and r["measured"] >= 2
+    md = (folder / "research" / "pop.md").read_text(encoding="utf-8")
+    assert "From the analysis" in md and "Measured against the references" in md and "Second cut" in md
+    page = (folder / "visuals" / "pop.html").read_text(encoding="utf-8")
+    assert "Make the video land harder" in page and "Do:" in page
+    # without pop.json, the measured list still stands
+    (folder / "pop.json").unlink()
+    r2 = pop.build(folder)
+    assert r2["own"] == 0 and r2["measured"] == r["measured"]
+    # the hand-off page offers it as path 4
+    from engine import handoff
+    handoff.build(folder)
+    assert "Make it pop" in (folder / "handoff.html").read_text(encoding="utf-8")

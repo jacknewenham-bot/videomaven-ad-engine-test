@@ -50,11 +50,11 @@ Quality is the sum of the four scores times 0.625 (out of 10). A reference count
 
 ### Label spot checks
 
-Save every clip's labels in `RUN/research/video-labels.csv`. Then build a random sample for the expert:
+Save every clip's labels in `RUN/research/video-labels.csv`. Then build a random sample for the reviewer:
 
 `python -m engine spotcheck RUN/research/video-labels.csv --out RUN/research/spotcheck.csv`
 
-The expert marks each sampled clip correct or not at checkpoint 2, and `python -m engine spotcheck RUN/research/spotcheck.csv --score` reports accuracy. Below 90%, labeling needs work before you scale: fix the labeling prompt, re-label, and spot-check again. STATUS: in progress. Until labels clear the bar on two runs in a row, treat them as drafts.
+The reviewer marks each sampled clip correct or not at checkpoint 2, and `python -m engine spotcheck RUN/research/spotcheck.csv --score` reports accuracy. Below 90%, labeling needs work before you scale: fix the labeling prompt, re-label, and spot-check again. STATUS: in progress. Until labels clear the bar on two runs in a row, treat them as drafts.
 
 Write `RUN/proposals/cp2.json` and stop for checkpoint 2.
 
@@ -70,7 +70,7 @@ The weights are spelled out in `engine/scoring.py` (STATUS: in progress):
 
 Then multiplied by value / 5, confidence, and the awareness weight, and divided by (1 + prior). Run `score --explain` to show the points behind each angle.
 
-Build `RUN/research/angles.csv` with columns `id, avatar, awareness, angle, value, confidence, demand, buyer_mentions, complaint_match, prior`, using the expert's checkpoint 2 picks. `prior` is how many ads the brand already ran on that angle (from the ads audit); repeats score lower. Then:
+Build `RUN/research/angles.csv` with columns `id, avatar, awareness, angle, value, confidence, demand, buyer_mentions, complaint_match, prior`, using the reviewer's checkpoint 2 picks. `prior` is how many ads the brand already ran on that angle (from the ads audit); repeats score lower. Then:
 
 `python -m engine score RUN/research/angles.csv`
 

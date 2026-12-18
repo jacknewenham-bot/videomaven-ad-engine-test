@@ -9,7 +9,7 @@ Proposal format:
 {
   "checkpoint": "cp3",
   "question": "Which one concept should VideoClaw make first?",
-  "decider": "ads expert and founder",          optional, defaults to the stage owner
+  "decider": "reviewer and founder",          optional, defaults to the stage owner
   "time": "20 minutes",                          optional
   "path": [{"step": "Angles ranked", "detail": "42 angles"}, ...],
   "considerations": [{"title": "Closest to buying", "detail": "..."}],   optional, 2 to 4
